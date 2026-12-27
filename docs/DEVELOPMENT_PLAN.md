@@ -1,7 +1,7 @@
 # Development plan
 
-Phases 1 and 2 followed the owner's instructions. The
-split of phases 3 to 5 below is a proposal, and can be changed before each phase starts.
+Phases 1 to 3 followed the owner's instructions. The
+split of phases 4 and 5 below is a proposal, and can be changed before each phase starts.
 
 ## Phase 1: foundation (done)
 
@@ -14,10 +14,11 @@ Calling, detail and decision agents in one graph, human handoff, optional langua
 rule-based fallback, API, and the AI Calling, Conversations, Human Escalations and Agent Activity
 pages, with spoken calls. See [PHASE_2_REPORT.md](PHASE_2_REPORT.md).
 
-## Phase 3: customer questions
+## Phase 3: language model and customer questions (done)
 
-Write a short FAQ and price list, and answer questions from it. If the answer is not there, say so
-and hand the question to a person. Save each question in `rag_interaction_logs`.
+Qwen on Groq's free plan, privacy masking, a request budget, fixed safeguards, answers from an approved
+fictional FAQ and price list, and the owner's booking and safety decisions. See
+[PHASE_3_REPORT.md](PHASE_3_REPORT.md).
 
 ## Phase 4: complete the dashboard
 
@@ -32,5 +33,5 @@ Live updates without reloading, and a schedule view that shows changes.
 
 ## Assignment test cases
 
-All eight are handled and tested. The results are in [PHASE_2_REPORT.md](PHASE_2_REPORT.md). Case 7
-changes in Phase 3, when known prices can be answered.
+All eight are handled and tested. The results are in [PHASE_2_REPORT.md](PHASE_2_REPORT.md). Since
+Phase 3, known prices are answered, and the cost of an unknown repair still goes to a person.

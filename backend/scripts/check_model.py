@@ -311,10 +311,11 @@ def _wait_for_a_place() -> None:
 
 
 def _visits() -> dict[str, str]:
-    """One demo visit for each appliance."""
+    """One demo visit for each appliance, not in the slots that the benchmark cases ask for."""
     with get_session_factory()() as session:
         rows = session.scalars(select(Visit).where(Visit.reference.like("SHR-%")))
-        return {visit.appliance_type.value: str(visit.id) for visit in rows}
+        latest_last = sorted(rows, key=lambda visit: visit.starts_at.time())
+        return {visit.appliance_type.value: str(visit.id) for visit in latest_last}
 
 
 def _load(name: str) -> Json:

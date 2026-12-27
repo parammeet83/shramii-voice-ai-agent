@@ -88,6 +88,10 @@ Both refuse requests for host names that are not in `ALLOWED_HOSTS`. Otherwise a
 could point its own name at this computer and reach them through the visitor's browser. The API reads
 the setting from `.env`, and the dashboard from its own environment, such as `frontend/.env.local`.
 
+The API key of the language model is read only by the backend. It is never sent to the browser or
+written to a log. Error messages from the provider are reduced to their type and status, because the
+full text could repeat what a customer said.
+
 ## Logging
 
 Every request gets an id, returned in the `X-Request-ID` header and attached to each log line

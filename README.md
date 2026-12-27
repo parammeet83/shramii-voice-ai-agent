@@ -7,9 +7,12 @@ details a technician needs, rebuilds the schedule, and hands unclear or urgent c
 All customers, technicians and phone numbers are fictional. The numbers start with 0 after the
 country code, so they cannot be dialled.
 
-**Status: Phase 2 of 5.** The calling, detail and decision agents work, as a simulated call by voice
-or text. Without a language model key they use a rule-based fallback. See
+**Status: Phase 3 of 5.** The calling, detail and decision agents work, as a simulated call by voice
+or text. Qwen on Groq's free plan reads replies and answers questions from an approved FAQ and price
+list. Fixed rules decide about bookings, danger and do-not-call. See
 [docs/DEVELOPMENT_PLAN.md](docs/DEVELOPMENT_PLAN.md).
+
+**The prices and policies are fictional sample data.** They are not real Shramii prices or policies.
 
 ## Architecture
 
@@ -22,7 +25,7 @@ flowchart LR
     API --> Agents["LangGraph agents"]
     Agents --> PG
     Agents --> Mongo
-    Agents -.->|optional| LLM["Language model"]
+    Agents -.->|masked text only| LLM["Qwen on Groq, free plan"]
 ```
 
 | Folder | Contents |
@@ -30,11 +33,13 @@ flowchart LR
 | `frontend/` | Next.js, TypeScript, Tailwind CSS, shadcn/ui, Recharts |
 | `backend/app/` | FastAPI application: `api`, `services`, `models`, `schemas`, `database`, `core` |
 | `backend/app/agents`, `graph` | The three agents and the LangGraph workflow |
-| `backend/app/rag` | Reserved for a later phase |
+| `backend/app/rag` | Search in the FAQ and price list, and checked answers |
 | `backend/migrations/` | Alembic migrations |
 | `backend/scripts/` | Database setup, checks and local database control |
 | `scripts/` | PowerShell shortcuts |
 | `data/seed/` | Fictional demo data |
+| `data/knowledge/` | Fictional prices, FAQ and the bilingual word list |
+| `data/evaluation/` | Test cases and questions, and the results with the real model |
 | `data/training/` | Fine-tuning samples, added in a later phase |
 | `docs/` | Architecture, database schema and development plan |
 | `tools/` | Portable MongoDB and local database files. Not in git |
@@ -82,7 +87,8 @@ Set-ExecutionPolicy -Scope Process Bypass
 ```
 
 To try the agents, open **AI Calling**, press **Call** beside a customer, press a key, then
-answer aloud as that customer. Use Chrome or Edge, and allow the microphone. Cases for a person appear under **Human Escalations**.
+answer aloud as that customer. Use Chrome or Edge, and allow the microphone. **Say only fictional
+details.** Cases for a person appear under **Human Escalations**.
 
 The script starts PostgreSQL and MongoDB, waits until both answer, applies migrations, adds missing demo
 data, then opens the backend and the frontend in their own windows.
@@ -136,8 +142,19 @@ npm run build
 ## Configuration
 
 Every setting is in `.env`, and [.env.example](.env.example) explains each one. The backend
-connects to MongoDB with `MONGODB_URI`. AI keys are optional.
-[docs/AGENTS.md](docs/AGENTS.md) explains how to use a language model.
+connects to MongoDB with `MONGODB_URI`.
+
+**To use Qwen:** create a Groq account on the free plan, without a payment method. Then fill in these
+lines in `.env` and restart the backend. Without them, a keyword reader is used.
+
+```
+LLM_PROVIDER=groq
+LLM_MODEL=qwen/qwen3.8-27b
+LLM_API_KEY=your key
+```
+
+The application sends at most 80 requests in 24 hours and five a minute.
+[docs/AGENTS.md](docs/AGENTS.md) explains how replies are masked and checked.
 
 If you change a database password in `.env` after the first start, the existing database still has
 the old one.
@@ -151,3 +168,4 @@ the old one.
 - [Development plan](docs/DEVELOPMENT_PLAN.md)
 - [Phase 1 report](docs/PHASE_1_REPORT.md) and [verification report](docs/PHASE_1_VERIFICATION.md)
 - [Phase 2 report](docs/PHASE_2_REPORT.md) and [verification report](docs/PHASE_2_VERIFICATION.md)
+- [Phase 3 report](docs/PHASE_3_REPORT.md), with all test results and a demo script

@@ -6,7 +6,7 @@ Three agents work in one LangGraph graph. They share a typed state, `CallState` 
 | Agent | Job | Code |
 | --- | --- | --- |
 | Calling | Checks the do-not-call registry, plays the menu, reads the key or speech | `agents/calling.py` |
-| Detail | Asks for the problem, landmark and time, and turns replies into JSON | `agents/detail.py` |
+| Detail | Asks for the problem, landmark and time, turns replies into JSON, and answers questions | `agents/detail.py`, `rag/` |
 | Decision | Decides, changes the schedule, fills freed slots, hands cases to the customer care executive | `agents/decision.py`, rules in `agents/policy.py` |
 
 `agents/handoff.py` holds the steps that work with the executive and call the customer back.
@@ -23,6 +23,8 @@ flowchart TD
     read_key -->|2, wrong key, no answer,<br/>do not call, danger| decide
     ask_details --> wait_for_reply[/wait_for_reply/]
     wait_for_reply --> read_details
+    read_key & read_details -->|asks a question| answer_question
+    answer_question --> ask_details & decide
     read_details -->|something is missing| ask_details
     read_details -->|all known, urgent,<br/>or call ended| decide
 
@@ -69,6 +71,7 @@ its state is saved in PostgreSQL. It continues when an answer arrives, even afte
 | `ask_details` | Asks for everything at first, then only for what is missing |
 | `wait_for_reply` | Pause: waits for the customer's reply |
 | `read_details` | Turns the reply into JSON and combines it with what is known |
+| `answer_question` | Answers from the approved FAQ and price list, or passes the question on |
 | `decide` | Reads the schedule and applies the rules. Changes nothing |
 | `change_schedule` | Confirms, cancels or moves the visit in one transaction, then tells the customer |
 | `suppress_calls` | Adds the number to the do-not-call registry |
@@ -104,11 +107,17 @@ customer hears the safety advice without a promise to call, and an urgent case i
 NOT PHONE. Nobody is called again: no new call, call back or retry. The executive settles the case
 without a phone call.
 
+**No more calls and no service wanted** in one reply: the number is registered and the visit is
+cancelled at once, without a case for a person.
+
+**"Cancel this and arrange another day"** goes to the executive. The visit and its slot stay booked
+until a new day is agreed.
+
 Only a clear cancellation cancels a visit. "No need to come" or "it is repaired already" goes to the
 executive, because a wrong cancellation is worse than one more call.
 
 The latest clear statement wins. "1" followed by "I will not be home" is a request to reschedule.
-A question the system cannot answer, such as the price, goes to a person but does not hold up the
+A question the system cannot answer, such as the cost of an unknown repair, goes to a person but does not hold up the
 visit.
 
 ## The executive and the call back
@@ -118,41 +127,67 @@ whole conversation. They can accept or reject the request, ask a question, propo
 themselves, or propose cancelling. The agent calls the customer back, and the visit changes only if
 the customer accepts. [EXECUTIVE_REVIEW.md](EXECUTIVE_REVIEW.md) describes the whole workflow.
 
-## Language model and fallback
+## Language model
 
-| Setting in `.env` | Example |
+Qwen, on the free plan of Groq, reads spoken and typed replies and puts approved answers into words.
+It never decides anything. Without a key, a keyword reader is used, and the page says so.
+
+| Setting in `.env` | Value |
 | --- | --- |
-| `LLM_PROVIDER` | `openai`, `google_genai` or `anthropic` |
-| `LLM_MODEL` | The model's name at that provider |
-| `LLM_API_KEY` | Your key |
+| `LLM_PROVIDER` | `groq`. No other provider is accepted, because it could cost money |
+| `LLM_MODEL` | `qwen/qwen3.8-27b` |
+| `LLM_API_KEY` | Your key. Never put it in chat or in Git |
+| `LLM_DAILY_REQUEST_BUDGET` | `80` in any 24 hours |
+| `LLM_REQUESTS_PER_MINUTE` | `5` |
 
-Install the provider's package too: `uv sync --directory backend --extra dev --extra openai`, or
-`google` or `anthropic`. Then restart the backend.
+Keep the Groq account on the free plan, without a payment method. Restart the backend after a change.
 
-The model reads free text, and chooses among waiting customers when several suit a slot. It never
-decides about a booking directly. The rules do that, so a wrong reading cannot book a full slot or
-hide a burning smell. Keyword checks for danger and do-not-call always run beside the model.
+### What happens to a reply
 
-If an answer is invalid or the model fails, it is asked once more with the problem explained. If
-that fails too, the fallback reader takes over and the call continues. The fallback matches known
-Hindi, Hinglish and English phrases. It does not understand language, so unusual wording is often
-"not understood" and goes to a person.
+1. **Danger and do-not-call** are found by fixed rules. Then the model is not asked at all.
+2. **Personal details are masked** by `agents/privacy.py`: name, phone, address, places, PIN code,
+   identity numbers, email, UPI and links. "Near City Mall" is sent as "near [PLACE_1]", and the real
+   words are put back on this computer. If something personal may remain, nothing is sent. Only the
+   fictional customers in `data/seed` may be used.
+3. **The budget** in `agents/budget.py` takes a place in MongoDB before each request, also for a
+   repeat. The count survives restarts and `-ResetDemo`. If it cannot be read, nothing is sent. If
+   Groq reports another daily limit than the free plan's, requests stop.
+4. **Qwen fills in a form**, checked with Pydantic. An invalid answer is asked for once more.
+5. **Fixed checks** in `agents/safeguards.py` compare the form with the words. Clock times, dates and
+   cancellations must agree.
 
-Every saved result says how it was made, and the dashboard shows it:
+If a step fails, or the checks disagree, the visit stays unchanged. The executive gets the customer's
+own words and the reason. The keyword reader never replaces a failed model.
 
 | `method` | Meaning |
 | --- | --- |
-| `language_model` | Made by the configured model |
-| `fallback_no_model` | Read by the fallback, because no model is configured |
-| `fallback_model_error` | Read by the fallback, because the model failed |
+| `language_model` | Read or worded by Qwen, and checked |
 | `rules` | Fixed rules, which are used on purpose |
+| `fallback_no_model` | Read by keywords, because no model is configured |
+| `fallback_model_error` | The model failed or was disputed, so a person decides |
 | `human` | Decided by a person |
 
-With a model, the customer's reply is sent to the provider. The customer's name, phone number and
-address are not, unless the reply contains them.
+### Questions about prices and policies
 
-If `LANGSMITH_TRACING=true` and a LangSmith key is set, runs are traced there, **including the
-customer's name and phone number**, which are part of the state. The demo data is fictional.
+`answer_question` searches `data/knowledge` on this computer: eight prices and twelve FAQ entries, in
+English and Hindi. **All of them are fictional sample data, not real Shramii prices or policies**, and
+the agent says so with every answer.
+
+- The score is 0.6 for words and 0.4 for three-letter pieces (TF-IDF), and must reach 0.45.
+- The question must contain every subject an entry requires, and none that it does not cover.
+- Two entries with almost the same score mean that the question is unclear.
+- Qwen sees markers such as `[PRICE_1]` instead of numbers. Code fills in the amounts.
+- An answer with a number, a promise, or words that are not in the entry is rejected.
+
+A question without a clear answer goes to a person and does not hold up the visit.
+
+### Trying the real model
+
+`uv run python -m scripts.check_model benchmark` runs the nine benchmark cases. `connection`,
+`replies` and `faq` are the other parts. They use the same budget, and save their results in
+`data/evaluation/results`.
+
+LangSmith tracing must stay off, because a trace contains what customers said.
 
 ## Voice
 
@@ -181,6 +216,8 @@ starts. The code is in `frontend/src/hooks/use-voice.ts`.
 | Conversation | MongoDB, `call_transcripts` |
 | Extracted JSON | MongoDB, `extracted_customer_details` |
 | Every choice with its reason | MongoDB, `agent_decision_logs` |
+| Questions, answers and scores | MongoDB, `rag_interaction_logs` |
+| Requests to the model in the last 24 hours | MongoDB, `model_usage` |
 
 ## Failures
 

@@ -109,6 +109,9 @@ An example `agent_decision_logs` document, shortened:
 }
 ```
 
+`model_usage` is one more small document. It holds the time, purpose and tokens of each request to the
+language model in the last 24 hours, and no customer data. `-ResetDemo` does not change it.
+
 ### Query: cases sent to a human
 
 ```javascript
