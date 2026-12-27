@@ -1,7 +1,7 @@
 """The request budget, the handling of provider errors, and what happens to a call then."""
 
 from concurrent.futures import ThreadPoolExecutor
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 from typing import Any
 
 import httpx
@@ -12,15 +12,17 @@ from pydantic import SecretStr, ValidationError
 from pymongo.database import Database
 from pymongo.errors import ServerSelectionTimeoutError
 
-from app.agents import budget, model
+from app.agents import budget, detail, fallback, model, policy, safeguards
 from app.agents.budget import BudgetError
 from app.agents.model import ModelError, ask_model
-from app.agents.types import ReplyReading
+from app.agents.types import AssignedSlot, DecisionType, ReplyReading
 from app.core.config import Settings, get_settings
-from app.core.enums import EscalationReason
+from app.core.enums import ApplianceType, EscalationReason, SlotCode
+from app.graph.state import CallState
 from app.models import Customer
 from scripts.setup_databases import main as setup_databases
 from tests.helpers import Desk, key, kinds, says
+from tests.test_unexpected_replies import NEW_REQUESTS
 
 GOOD = ReplyReading(problem_description="No cooling", address_landmark="City Mall", confidence=0.9)
 
@@ -357,3 +359,24 @@ def test_trying_a_message_uses_the_same_checks(desk: Desk, use: Any) -> None:
     result = desk.client.post("/api/v1/agents/process", json=body).json()
     assert (result["method"], result["decision"]) == ("fallback_model_error", "HUMAN_HANDOFF")
     assert "TimeoutError" in result["errors"][0]
+
+
+@pytest.mark.parametrize("said", NEW_REQUESTS)
+def test_a_model_that_notices_nothing_never_confirms(said: str) -> None:
+    """The worst case: the model reports a plain, confident yes to every unusual reply."""
+    day = date(2030, 1, 15)
+    reading = ReplyReading(
+        problem_description="Not heating", address_landmark="SBI", intent="confirm", confidence=1.0
+    )
+    rules = fallback.read_reply(f"not heating, near SBI, {said}", "all", day)
+    if safeguards.reconcile(reading, rules, day):
+        return  # A conflict goes to the executive
+    state: CallState = {
+        "customer_choice": "confirm",
+        "last_input": {"type": "text", "value": said},
+        "times_asked": {"all": 1},
+    }
+    state |= detail.merge(state, reading)  # type: ignore[typeddict-item]
+    booked = AssignedSlot(day=day, slot=SlotCode.EVENING)
+    choice = policy.choose(state, policy.Facts(day, ApplianceType.MICROWAVE, booked))
+    assert choice.decision is DecisionType.HUMAN_HANDOFF

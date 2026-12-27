@@ -83,7 +83,7 @@ def plan_decision(
         "action": body.action.value,
         "change": "none",
         "agreed": body.agreed,
-        "slot": body.slot,
+        "slot": body.slot.value if body.slot else None,
         "day": (body.day or case.requested_day or first_day).isoformat(),
         "address": body.address,
         "message": body.message,
@@ -117,7 +117,7 @@ def _accept(case: HumanEscalation, body: OperatorDecisionIn) -> dict[str, Any]:
         slot = body.slot or (slots[0] if len(slots) == 1 else None)
         if slot is None:
             raise InvalidStateError("Choose which time to offer, as the request fits several")
-        return {"change": "move", "slot": slot}
+        return {"change": "move", "slot": str(slot)}
     if not body.address and not body.message:
         raise InvalidStateError("Write what the agent should tell the customer about the request")
     return {"change": "keep"}

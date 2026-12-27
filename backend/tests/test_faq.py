@@ -7,11 +7,15 @@ from typing import Any
 import pytest
 from langchain_core.runnables import RunnableLambda
 
+from app.agents import detail
 from app.agents.types import ReplyReading
 from app.core.config import REPO_ROOT
+from app.graph import workflow
 from app.rag.answer import FaqAnswer, find_problem
 from app.rag.knowledge import KNOWLEDGE_DIR, Entry, _get_index, search
+from app.services import calls
 from tests.helpers import Desk, Json, key, kinds, says
+from tests.test_recovery import Crash, crash_once_after
 
 EVALUATION = REPO_ROOT / "data" / "evaluation"
 PRICES = {
@@ -262,3 +266,20 @@ def test_a_hindi_answer(desk: Desk, use: Any) -> None:
     assert "₹299" in agent_words(call)
     assert "दूसरी विज़िट पर कोई अतिरिक्त विज़िट चार्ज नहीं लगता" in agent_words(call)
     assert "काल्पनिक" in agent_words(call)
+
+
+@pytest.mark.parametrize("step", ["read_details", "answer_question"])
+def test_a_crash_never_asks_the_model_twice(
+    desk: Desk, use: Any, monkeypatch: pytest.MonkeyPatch, step: str
+) -> None:
+    stand_in = use(asks(ASKED, ASKED), VISIT_ANSWER)
+    call = desk.call("SHR-1001", key("1"))
+    crash_once_after(monkeypatch, detail, step)
+    with pytest.raises(Crash):
+        desk.respond(call, says(f"Not cooling, near the mall. {ASKED}"))
+    assert calls.recover_calls() == 1
+    workflow.get_workflow.cache_clear()
+    assert len(stand_in.sent) == 2
+    ended = desk.client.get(f"/api/v1/agents/runs/{call['call_id']}").json()
+    assert kinds(ended) == ["CONFIRM_VISIT"]
+    assert agent_words(ended).count("₹299") == 1
