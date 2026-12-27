@@ -72,6 +72,14 @@ class ReplyReading(ExtractedDetails):
         description="Only if the reply states it. reschedule includes not being home at the booked "
         "time. do_not_call means never phone again. decline means not wanting to talk now",
     )
+    cancels_and_rearranges: bool = Field(
+        False,
+        description="True if the reply gives up this appointment and also asks for another day or "
+        "time",
+    )
+    refuses_service: bool = Field(
+        False, description="True only if the reply clearly says the repair is not wanted any more"
+    )
     keeps_booked_time: bool = Field(
         False, description="True only if the reply clearly wants the time that is already booked"
     )
@@ -103,6 +111,9 @@ class ReplyReading(ExtractedDetails):
     )
     question: str | None = Field(
         None, max_length=300, description="A question the customer asks, such as the repair cost"
+    )
+    question_in_english: str | None = Field(
+        None, max_length=300, description="The same question in simple English"
     )
 
 
@@ -139,10 +150,3 @@ class Handoff(BaseModel):
     reason: str
     recommended_action: str
     priority: Priority = Priority.NORMAL
-
-
-class WaitingChoice(BaseModel):
-    """Which waiting customer should get a freed slot."""
-
-    number: int = Field(description="The number of the chosen customer in the list")
-    reason: str = Field(max_length=200, description="One short sentence explaining the choice")

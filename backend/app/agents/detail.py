@@ -112,14 +112,22 @@ def read_details(state: CallState) -> dict[str, Any]:
         return {}
     text = state["last_input"]["value"]
     sequence = state.get("responses", 0) + 1
-    reading = reader.read_reply(text, state["asking"], service_day(state))
+    saved_as = f"{state['call_session_id']}:{sequence}"
+    reading = reader.read_reply(
+        text, state["asking"], service_day(state), state["visit_id"], saved_as
+    )
     new = reading.details
 
     update: dict[str, Any] = {
         "responses": sequence,
         "conversation_language": reply_language(state["conversation_language"], new, text),
         **merge(state, new),
+        "model_failure": reading.error,
     }
+    if reading.method == "rules" and state["asking"] == "landmark":
+        # Naming a place says nothing about how well the earlier replies were understood.
+        details = update["extracted_details"]
+        details["confidence"] = min(_confidence(state), details["confidence"])
     after: CallState = {**state, **update}  # type: ignore[typeddict-item]
     update["extracted_details"]["missing_fields"] = missing_fields(after)
 
@@ -129,6 +137,7 @@ def read_details(state: CallState) -> dict[str, Any]:
         text,
         {**update["extracted_details"], "reply": _reply_only(new)},
         reading.method,
+        **reading.to_document(),
     )
     with get_session_factory().begin() as session:
         call_records.save_response(session, state, sequence, _outcome(after, new), reply_text=text)
@@ -137,9 +146,10 @@ def read_details(state: CallState) -> dict[str, Any]:
         f"response-{sequence}",
         agent="detail",
         decision="DETAILS_EXTRACTED" if new.confidence >= MIN_CONFIDENCE else "NOT_UNDERSTOOD",
-        reason=_describe(new, update["extracted_details"]["missing_fields"]),
+        reason=reading.error or _describe(new, update["extracted_details"]["missing_fields"]),
         method=reading.method,
         confidence=new.confidence,
+        model_failure=reading.error,
     )
     if reading.error:
         update["errors"] = [error("read_details", reading.error)]
@@ -201,6 +211,9 @@ def merge(state: CallState, new: ReplyReading) -> dict[str, Any]:
         "questions": [*questions, new.question] if new.question else questions,
         "new_location": new.new_location or state.get("new_location"),
         "other_request": new.other_request or state.get("other_request"),
+        "cancels_and_rearranges": new.cancels_and_rearranges
+        or state.get("cancels_and_rearranges", False),
+        "refuses_service": new.refuses_service,
     }
 
 
@@ -238,11 +251,13 @@ def after_reply(state: CallState) -> str:
     """Go to the decision agent when the call ended, something urgent was said, or all is known."""
     if state["last_input"]["type"] in CALL_ENDED:
         return "decide"
+    if state.get("model_failure"):
+        return "decide"
     if state.get("safety_risk") or state["extracted_details"]["requires_human"]:
         return "decide"
     if state["urgency_level"] == Priority.URGENT.value or state.get("new_location"):
         return "decide"
-    if state.get("other_request"):
+    if state.get("other_request") or state.get("cancels_and_rearranges"):
         return "decide"
     if state["intent"] in (Intent.CANCEL, Intent.DO_NOT_CALL, Intent.DECLINE):
         return "decide"

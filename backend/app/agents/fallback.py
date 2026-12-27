@@ -56,6 +56,22 @@ _CANCEL = _any(
     r"(कैंसल|कैंसिल|रद्द)(?!\s+(मत|न|ना|नहीं)(?!\S))",
     r"(विज़िट|विजिट|रिपेयर)\s+नहीं\s+चाहिए",
 )
+# Together with a cancellation, these ask for a new appointment, and a person must arrange it.
+_ANOTHER_VISIT = _any(
+    r"\b(another|other|different|new|next|some other) "
+    r"(day|date|time|slot|appointment|week|month)\b",
+    r"\b(re-?arrange|re-?book|re-?schedule|book again)",
+    r"\b(d(oo|u)sr[aei]|kisi aur|kisi dusre|agl[ei]) (din|samay|time|hafte|date)\b|\bphir se book",
+    r"(दूसर[ेाी]|किसी और|अगल[ेी]) (दिन|समय|टाइम|हफ्ते|तारीख)|फिर से बुक",
+)
+_REFUSES_SERVICE = _any(
+    r"\b(service|repair|visit|technician|mechanic)( abhi| ab)? nah?in?"
+    r" (chaht[aei]|chahiye|karwan[aei]|karan[aei])\b",
+    r"\b(do not|don'?t|no longer) (want|need) (any |the |a |this )?"
+    r"(service|repair|visit|technician)\b",
+    r"\bnot interested in (the |any )?(service|repair|visit)\b",
+    r"(सर्विस|मरम्मत|रिपेयर|विज़िट|विजिट)( अभी| अब)? नहीं (चाहत[ाेी]|चाहिए|करवान[ाीे]|करान[ाीे])",
+)
 _RESCHEDULE = _any(
     # "This time is not suitable." It must never be read as "this time is" fine.
     r"\b(time|timing|slot|booking)\b[^,.;।?\n]{0,40}\b(not|won'?t|doesn'?t|isn'?t|cannot"
@@ -378,6 +394,15 @@ def read_reply(text: str, asked: Asked, tomorrow: date) -> ReplyReading:
     wanted, mentions_booked, refuses, remaining = _read_times(text, bare_hours=asked == "time")
     slots: set[SlotCode] = set().union(*wanted)
     other_day = reading.preferred_date is None and bool(_SOME_OTHER_DAY.search(text))
+    if reading.intent is Intent.CANCEL:
+        names_a_day = reading.preferred_date not in (None, tomorrow)
+        if _ANOTHER_VISIT.search(text) or other_day or names_a_day:
+            reading.cancels_and_rearranges = True
+            reading.intent = Intent.RESCHEDULE
+            if not names_a_day:  # "I cannot attend tomorrow" names the day to avoid
+                reading.preferred_date = None
+    if not reading.cancels_and_rearranges:
+        reading.refuses_service = bool(_REFUSES_SERVICE.search(text) or _CANCEL.search(text))
     # A time outside working hours, a refused time or "next week" is not a yes to the booked time.
     unusable_time = not slots and (bool(wanted) or (refuses and not mentions_booked))
     if (unusable_time or other_day) and reading.intent in (None, Intent.CONFIRM):

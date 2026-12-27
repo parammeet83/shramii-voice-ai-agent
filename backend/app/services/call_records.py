@@ -99,15 +99,27 @@ def log_decision(
 
 
 def save_extraction(
-    state: CallState, sequence: int, source_text: str, extracted: Document, method: str
+    state: CallState,
+    sequence: int,
+    source_text: str,
+    extracted: Document,
+    method: str,
+    **extra: Any,
 ) -> None:
     document = {
         **_identity(state),
         "source_text": source_text,
         "extracted": extracted,
         "method": method,
+        **extra,
     }
     _insert_once(EXTRACTED_CUSTOMER_DETAILS, f"{state['call_session_id']}:{sequence}", document)
+
+
+def find_extraction(key: str) -> Document | None:
+    """A reply that was already read, when a step runs twice."""
+    query = {"_id": key, "reading": {"$exists": True}}
+    return get_mongo_database()[EXTRACTED_CUSTOMER_DETAILS].find_one(query)
 
 
 def open_transcript(state: CallState) -> None:

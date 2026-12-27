@@ -74,6 +74,12 @@ class CallState(TypedDict, total=False):
     new_location: str | None
     # Set when the customer asks for something this service does not arrange
     other_request: str | None
+    # Why a reply could not be read safely. The executive then reads the customer's own words.
+    model_failure: str | None
+    # The customer gives up this appointment and wants another, which only the executive arranges
+    cancels_and_rearranges: bool
+    # The customer clearly does not want the repair any more
+    refuses_service: bool
     # Filled by the FAQ and price-list search in Phase 3
     rag_answer: str | None
 

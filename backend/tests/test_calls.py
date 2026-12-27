@@ -12,7 +12,7 @@ from sqlalchemy import delete, func, select
 from sqlalchemy.exc import OperationalError
 
 from app.agents import decision as decision_agent
-from app.agents.types import ReplyReading, WaitingChoice
+from app.agents.types import ReplyReading
 from app.core.enums import (
     AllocationStatus,
     CallOutcome,
@@ -33,6 +33,7 @@ from app.models import (
 )
 from app.services import call_records
 from app.services.scheduling import allocate_visit
+from app.services.waiting_list import eligible_entries
 from tests.helpers import HANG_UP, NO_ANSWER, Desk, Json, key, kinds, says
 
 TZ = ZoneInfo("Asia/Kolkata")
@@ -686,8 +687,7 @@ class FakeModel(BaseChatModel):
 def use_model(monkeypatch: pytest.MonkeyPatch) -> Iterator[Any]:
     def install(*answers: Any) -> FakeModel:
         model = FakeModel(answers=list(answers), prompts=[])
-        for module in ("reader", "decision"):
-            monkeypatch.setattr(f"app.agents.{module}.get_chat_model", lambda: model)
+        monkeypatch.setattr("app.agents.reader.get_chat_model", lambda: model)
         return model
 
     yield install
@@ -709,21 +709,25 @@ def test_model_result_is_used_and_labelled(desk: Desk, use_model: Any) -> None:
 
 def test_model_is_asked_again_after_an_invalid_answer(desk: Desk, use_model: Any) -> None:
     good = ReplyReading(problem_description="a", address_landmark="b", confidence=0.9)
-    model = use_model(ValueError("confidence must be below 1"), good)
+    invalid = {"raw": None, "parsed": None, "parsing_error": ValueError("not a number")}
+    model = use_model(invalid, good)
     call = desk.call("SHR-1001", key("1"), says("Not cooling, near City Mall"))
     assert call["errors"] == []
-    assert "confidence must be below 1" in str(model.prompts[1])
+    assert "the answer did not fit the form" in str(model.prompts[1])
 
 
-def test_model_failure_uses_the_fallback(desk: Desk, use_model: Any) -> None:
+def test_model_failure_goes_to_a_person(desk: Desk, use_model: Any) -> None:
     use_model(TimeoutError("no response"), TimeoutError("no response"))
+    before = desk.booked_slot("SHR-1001")
     call = desk.call("SHR-1001", key("1"), says("Not cooling, near City Mall"))
-    assert kinds(call) == ["CONFIRM_VISIT"]
-    assert call["extracted_details"]["problem_description"] == "Not cooling"
+    assert kinds(call) == ["HUMAN_HANDOFF"]
+    assert desk.case(call).reason is EscalationReason.LOW_CONFIDENCE
+    assert desk.booked_slot("SHR-1001") == before
     assert "TimeoutError" in call["errors"][0]["message"]
     saved = desk.mongo["extracted_customer_details"].find_one()
     assert saved is not None
     assert saved["method"] == "fallback_model_error"
+    assert saved["extracted"]["problem_description"] is None
 
 
 def test_model_cannot_hide_a_danger(desk: Desk, use_model: Any) -> None:
@@ -740,23 +744,19 @@ def test_low_model_confidence_goes_to_a_person(desk: Desk, use_model: Any) -> No
     assert desk.visit("SHR-1001").issue_description != "Guess"
 
 
-def test_model_picks_from_the_waiting_list(desk: Desk, use_model: Any) -> None:
-    model = use_model(WaitingChoice(number=2, reason="Has waited longest"))
+def test_the_waiting_list_follows_fixed_rules(desk: Desk, use_model: Any) -> None:
+    model = use_model()  # It would fail if it were asked
     call = desk.call("SHR-1003", key("2"))
-    assert call["decisions"][1]["reason"] == "Has waited longest"
-    assert call["decisions"][1]["method"] == "language_model"
-    entry = desk.session.scalars(
-        select(WaitingListEntry).where(WaitingListEntry.status == WaitingStatus.SCHEDULED)
-    ).one()
-    assert entry.customer.full_name == "Aditya Rao"
-    assert "Aditya" not in str(model.prompts)  # Names are not sent
+    assert kinds(call) == ["CANCEL_VISIT", "ASSIGN_WAITLIST_CUSTOMER"]
+    assert call["decisions"][1]["method"] == "rules"
+    assert call["errors"] == []
+    assert model.prompts == []
 
 
-def test_model_choosing_nobody_real_is_ignored(desk: Desk, use_model: Any) -> None:
-    use_model(WaitingChoice(number=99, reason="?"))
+def test_the_most_urgent_suitable_customer_gets_the_slot(desk: Desk) -> None:
+    first = eligible_entries(desk.session, desk.visit("SHR-1003").starts_at)[0].customer_id
     call = desk.call("SHR-1003", key("2"))
-    assert call["decisions"][1]["method"] == "fallback_model_error"
-    assert call["errors"][0]["step"] == "fill_freed_slot"
+    assert call["decisions"][1]["customer_id"] == str(first)
 
 
 def test_empty_waiting_list_leaves_the_slot_open(desk: Desk) -> None:

@@ -101,11 +101,18 @@ def read_key(state: CallState) -> dict[str, Any]:
     elif kind in CALL_ENDED:
         reason, outcome = "The customer did not choose an option", CallOutcome.NO_ANSWER
     else:
-        reading = reader.read_reply(value, "menu", service_day(state))
+        saved_as = f"{state['call_session_id']}:{sequence}"
+        reading = reader.read_reply(value, "menu", service_day(state), state["visit_id"], saved_as)
         method = reading.method
         call_records.save_extraction(
-            state, sequence, value, reading.details.model_dump(mode="json"), method
+            state,
+            sequence,
+            value,
+            reading.details.model_dump(mode="json"),
+            method,
+            **reading.to_document(),
         )
+        update["model_failure"] = reading.error
         intent = reading.details.intent
         reason = "The customer spoke instead of pressing a key"
         outcome = OUTCOMES[intent] if intent else CallOutcome.UNCLEAR
@@ -113,6 +120,8 @@ def read_key(state: CallState) -> dict[str, Any]:
         update["safety_risk"] = reading.details.safety_risk
         update["new_location"] = reading.details.new_location
         update["other_request"] = reading.details.other_request
+        update["cancels_and_rearranges"] = reading.details.cancels_and_rearranges
+        update["refuses_service"] = reading.details.refuses_service
         # "Yes, but at 10" must not be taken as a yes to the booked time.
         spoken = reading.details.model_dump(mode="json")
         update |= {
@@ -155,7 +164,12 @@ def read_key(state: CallState) -> dict[str, Any]:
 
 
 def _is_request(state: Any) -> bool:
-    return bool(state.get("new_location") or state.get("other_request"))
+    return bool(
+        state.get("new_location")
+        or state.get("other_request")
+        or state.get("cancels_and_rearranges")
+        or state.get("model_failure")
+    )
 
 
 def after_registry(state: CallState) -> str:

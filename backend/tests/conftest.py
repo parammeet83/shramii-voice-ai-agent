@@ -19,6 +19,9 @@ from app.core.config import REPO_ROOT, Settings, get_settings
 _base = Settings()
 os.environ["APP_ENV"] = "test"
 os.environ["ALLOWED_HOSTS"] = "testserver"
+# Tests never use the real model, whatever .env says. They install a stand-in.
+os.environ["LLM_PROVIDER"] = os.environ["LLM_API_KEY"] = ""
+os.environ["LLM_REQUESTS_PER_MINUTE"] = "10"
 os.environ["POSTGRES_DB"] = f"{_base.postgres_db}_test"
 os.environ["MONGODB_DB"] = f"{_base.mongodb_db}_test"
 get_settings.cache_clear()

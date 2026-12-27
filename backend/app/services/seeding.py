@@ -96,6 +96,12 @@ def customer_id(phone: str) -> uuid.UUID:
     return _seed_id("customer", phone)
 
 
+def is_demo_customer(customer: uuid.UUID, phone: str) -> bool:
+    """True only for the fictional customers in data/seed."""
+    phones = {row["phone_number"] for row in _load("customers.json")}
+    return phone in phones and customer == customer_id(phone)
+
+
 def _technician_id(employee_code: str) -> uuid.UUID:
     return _seed_id("technician", employee_code)
 

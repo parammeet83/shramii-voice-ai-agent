@@ -2,10 +2,10 @@
 
 from functools import lru_cache
 from pathlib import Path
-from typing import Literal
+from typing import Literal, Self
 from zoneinfo import ZoneInfo
 
-from pydantic import Field, SecretStr, field_validator
+from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy import URL
 
@@ -39,9 +39,17 @@ class Settings(BaseSettings):
     mongodb_uri: SecretStr = Field(min_length=1)
     mongodb_db: str = "shramii"
 
-    llm_provider: str = ""
+    # Only the free plan of Groq. Another provider could cost money, so none is accepted.
+    llm_provider: Literal["", "groq"] = ""
     llm_model: str = ""
     llm_api_key: SecretStr = SecretStr("")
+    llm_reasoning_effort: Literal["none", "default", "low", "medium", "high"] = "none"
+    llm_timeout_seconds: float = Field(10, gt=0, le=60)
+    # Requests in any 24 hours and in any minute, counted in MongoDB
+    llm_daily_request_budget: int = Field(80, ge=1)
+    llm_requests_per_minute: int = Field(5, ge=1, le=10)
+    # What the provider allows on the free plan. Another number in its answers stops all requests.
+    llm_provider_daily_limit: int = Field(100, ge=1)
     langsmith_tracing: bool = False
     langsmith_api_key: SecretStr = SecretStr("")
     langsmith_project: str = "shramii-ai"
@@ -54,6 +62,14 @@ class Settings(BaseSettings):
         except (KeyError, ValueError) as exc:
             raise ValueError(f"unknown time zone: {value}") from exc
         return value
+
+    @model_validator(mode="after")
+    def _budget_is_below_the_free_limit(self) -> Self:
+        if self.llm_daily_request_budget > self.llm_provider_daily_limit * 0.9:
+            raise ValueError("LLM_DAILY_REQUEST_BUDGET must be at most 90% of the provider's limit")
+        if self.llm_provider and not self.llm_model:
+            raise ValueError("LLM_MODEL is missing")
+        return self
 
     @property
     def tz(self) -> ZoneInfo:

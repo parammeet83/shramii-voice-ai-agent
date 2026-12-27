@@ -17,6 +17,7 @@ from app.graph.state import CallState
 MAX_INVALID_ATTEMPTS = 3
 MAX_UNANSWERED_CALLS = 3
 
+OPTED_OUT_AND_REFUSED = "The customer asked for no more calls and does not want the repair"
 DO_NOT_PHONE = (
     "DO NOT PHONE. Handle this without a phone call. Use another contact method only if the "
     "customer explicitly permitted it"
@@ -89,7 +90,11 @@ def _choose(state: CallState, facts: Facts) -> Choice:
             return _danger_without_phone(said)
         return _hand_off(EscalationReason.SAFETY_RISK, f"Possible danger: {said}", Priority.URGENT)
     if intent == Intent.DO_NOT_CALL:
-        return _opted_out(wants)
+        return _opted_out(wants, refuses=state.get("refuses_service", False))
+    if failure := state.get("model_failure"):
+        return _hand_off(EscalationReason.LOW_CONFIDENCE, f"The reply was not read: {failure}")
+    if state.get("cancels_and_rearranges"):
+        return _rearrange(state, facts)
     if wants is None and ended:
         if facts.unanswered_calls >= MAX_UNANSWERED_CALLS:
             reason = f"No answer after {facts.unanswered_calls} calls"
@@ -217,8 +222,26 @@ def _danger_without_phone(said: str) -> Choice:
     return Choice(DecisionType.DO_NOT_CALL, reason, handoff=handoff)
 
 
-def _opted_out(wants: str | None) -> Choice:
-    """An opt-out is about phone calls, so it does not cancel a visit."""
+def _rearrange(state: CallState, facts: Facts) -> Choice:
+    """ "Cancel this and arrange another day". Nothing is cancelled until a new day is agreed."""
+    reason = "The customer cannot keep this appointment and wants another one"
+    if day := state.get("requested_day"):
+        reason += f": {date.fromisoformat(day):%d %b}"
+    if facts.booked and facts.booked.slot:
+        booked = messages.slot_period("en", facts.booked.slot)
+        reason += f". Booked, and unchanged until settled: {facts.booked.day:%d %b}, {booked}"
+    handoff = Handoff(
+        category=EscalationReason.DIFFERENT_TIME,
+        reason=reason,
+        recommended_action="Agree on a new day, then move the visit. Do not cancel it before that",
+    )
+    return Choice(DecisionType.HUMAN_HANDOFF, reason, handoff=handoff)
+
+
+def _opted_out(wants: str | None, *, refuses: bool) -> Choice:
+    """An opt-out is about phone calls. It cancels the visit only if the repair is refused too."""
+    if refuses:
+        return Choice(DecisionType.DO_NOT_CALL, OPTED_OUT_AND_REFUSED)
     if wants in (Intent.CONFIRM, Intent.CANCEL):
         done = "confirming" if wants == Intent.CONFIRM.value else "cancelling"
         return Choice(

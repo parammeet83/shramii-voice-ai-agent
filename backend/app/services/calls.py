@@ -200,18 +200,20 @@ def resolve_escalation(escalation_id: uuid.UUID, body: OperatorDecisionIn) -> Ca
 def process_message(body: ProcessIn) -> ProcessOut:
     """Show what the agents would make of a message, without saving or changing anything."""
     first_day = tomorrow(get_settings().tz)
-    reading = reader.read_reply(body.message, "all", first_day)
+    with get_session_factory()() as session:
+        if session.get(Visit, body.visit_id) is None:
+            raise NotFoundError(f"Visit {body.visit_id} does not exist")
+    reading = reader.read_reply(body.message, "all", first_day, str(body.visit_id))
     state: CallState = {
         "customer_choice": body.customer_choice,
         "last_input": {"type": "text", "value": body.message},
         "times_asked": {"all": 1},
+        "model_failure": reading.error,
     }
     state |= merge(state, reading.details)  # type: ignore[typeddict-item]
     state["extracted_details"]["missing_fields"] = missing_fields(state)
     with get_session_factory()() as session:
-        visit = session.get(Visit, body.visit_id)
-        if visit is None:
-            raise NotFoundError(f"Visit {body.visit_id} does not exist")
+        visit = session.get_one(Visit, body.visit_id)
         booking = get_booking(session, visit.id)
         booked = None
         if booking:

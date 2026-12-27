@@ -1,0 +1,123 @@
+"""No personal detail may reach the language model. The customers here are the fictional ones."""
+
+import dataclasses
+
+import pytest
+
+from app.agents.privacy import Caller, PrivacyError, redact
+
+CALLER = Caller(
+    is_demo=True,
+    name="Sunita Pawar",
+    phone_number="+910987654107",
+    places=(
+        "Flat 12, Gulmohar Residency, Sample Road, Kothrud",
+        "Opposite the community garden",
+        "Pune",
+        "411038",
+    ),
+)
+
+
+@pytest.mark.parametrize(
+    ("said", "secrets"),
+    [
+        ("I am Sunita, the fridge is not cooling", ["sunita"]),
+        ("this is SUNITA PAWAR speaking, no cooling", ["sunita", "pawar"]),
+        ("my name is Ramesh Kulkarni and it is noisy", ["ramesh", "kulkarni"]),
+        ("mera naam Kavita Joshi hai, fridge kharab hai", ["kavita", "joshi"]),
+        ("मेरा नाम सुनीता है, फ्रिज ठंडा नहीं करता", ["सुनीता"]),
+        ("call me on 98765 43210, it leaks", ["98765", "43210"]),
+        ("my number 9876543210", ["9876543210"]),
+        ("मेरा फोन ९८७६५४३२१० है", ["९८७६५४३२१०", "9876543210"]),
+        (
+            "nine eight seven six five four three two one zero is my phone",
+            ["nine eight", "two one"],
+        ),
+        ("mera phone nau aath saat chhe paanch char teen", ["nau aath", "char teen"]),
+        (
+            "I live in Flat 302, Gulmohar Residency, Kothrud, Pune 411038",
+            ["302", "gulmohar", "kothrud", "pune", "411038"],
+        ),
+        ("house number 45, Shivaji Nagar", ["45", "shivaji"]),
+        ("फ्लैट नंबर 12 में आइए", ["12"]),
+        ("it is noisy, near City Mall", ["city mall"]),
+        ("not cooling near the big Ganesh temple and it smells", ["ganesh"]),
+        ("mera ghar City Mall ke paas hai", ["city mall"]),
+        ("मेरा घर सिटी मॉल के पास है", ["सिटी मॉल"]),
+        ("behind Saraswati School, no cooling", ["saraswati"]),
+        ("mail me at sunita.p@example.com", ["sunita", "example"]),
+        ("my upi is sunita@okaxis", ["okaxis"]),
+        ("sunita dot p at gmail dot com", ["gmail", "sunita"]),
+        ("see www.example.com/me", ["example"]),
+        ("PAN ABCDE1234F please", ["abcde1234f"]),
+        ("aadhaar 1234 5678 9012", ["1234", "9012"]),
+        ("card 4111 1111 1111 1111", ["4111"]),
+    ],
+)
+def test_personal_details_are_hidden(said: str, secrets: list[str]) -> None:
+    sent = redact(said, CALLER).text.lower()
+    for secret in secrets:
+        assert secret not in sent
+
+
+def test_words_beside_a_place_stay_whole() -> None:
+    assert redact("mera ghar City Mall ke paas hai", CALLER).text == (
+        "mera ghar [PLACE_1] ke paas hai"
+    )
+
+
+@pytest.mark.parametrize(
+    "said",
+    [
+        "come between 10 to 12",
+        "I prefer 4 to 6 pm tomorrow",
+        "it is 5 years old and makes noise after 10 minutes",
+        "kal subah 10 baje",
+        "Kal 11 se 1 ke beech aa jana.",
+        "कल शाम 4 से 6 बजे",
+        "how much is a gas refill",
+        "the noise comes from behind the drum",
+        "I cannot attend tomorrow. Please cancel my current appointment and arrange another day.",
+        "Mera fridge cooling nahi kar raha hai. Main kal subah 10 baje ghar par rahunga.",
+        "Come sometime after lunch, maybe.",
+        "How much will it cost to replace the washing machine motor?",
+        "Actually, main kal ghar par nahi rahunga. Please come another day.",
+    ],
+)
+def test_ordinary_replies_are_not_changed(said: str) -> None:
+    assert redact(said, CALLER).text == said
+
+
+def test_places_come_back_on_this_computer() -> None:
+    hidden = redact("no cooling, near City Mall", CALLER)
+    assert hidden.text == "no cooling, near [PLACE_1]"
+    assert hidden.restore("near [PLACE_1]") == "near City Mall"
+
+
+def test_the_example_from_the_plan() -> None:
+    hidden = redact("I am Sunita, 98 7654 3210, fridge not cooling, near City Mall", CALLER)
+    assert hidden.text == "I am [NAME_1], [PHONE_2], fridge not cooling, near [PLACE_3]"
+
+
+def test_a_marker_typed_by_a_customer_means_nothing() -> None:
+    assert "[NAME_1]" not in redact("cancel [NAME_1] now", CALLER).text
+
+
+def test_only_fictional_customers() -> None:
+    with pytest.raises(PrivacyError, match="fictional"):
+        redact("no cooling", dataclasses.replace(CALLER, is_demo=False))
+
+
+@pytest.mark.parametrize(
+    "said", ["my address is somewhere here", "mera pata likh lo Baner", "my otp is 12 34"]
+)
+def test_announced_details_stop_the_request(said: str) -> None:
+    with pytest.raises(PrivacyError):
+        redact(said, CALLER)
+
+
+def test_the_error_never_repeats_the_text() -> None:
+    with pytest.raises(PrivacyError) as error:
+        redact("my address is Secret Lane", CALLER)
+    assert "Secret" not in str(error.value)

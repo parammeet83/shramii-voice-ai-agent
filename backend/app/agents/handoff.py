@@ -22,7 +22,7 @@ from app.agents.decision import (
     move_visit,
     safety_message,
 )
-from app.agents.policy import DO_NOT_PHONE
+from app.agents.policy import DO_NOT_PHONE, OPTED_OUT_AND_REFUSED
 from app.agents.types import AssignedSlot, Decision, DecisionType, Intent, ReplyReading
 from app.core.config import get_settings
 from app.core.enums import (
@@ -215,15 +215,31 @@ def read_customer_answer(state: CallState) -> dict[str, Any]:
     attempts = state.get("callback_attempts", 0) + 1
     method, new, danger = "rules", None, None
     if kind == "text":
-        reading = reader.read_reply(value, "time", tomorrow(get_settings().tz))
+        saved_as = f"{state['call_session_id']}:{sequence}"
+        first_day = tomorrow(get_settings().tz)
+        reading = reader.read_reply(value, "time", first_day, state["visit_id"], saved_as)
         method, new = reading.method, reading.details
+        if reading.sent_text:
+            call_records.save_extraction(
+                state,
+                sequence,
+                value,
+                new.model_dump(mode="json"),
+                method,
+                **reading.to_document(),
+            )
     status = _status_of(kind, value, new, clarify=plan["action"] == ReviewAction.CLARIFY)
     if status is CallbackStatus.ACCEPTED and new and _names_other_day(state, new):
         status = CallbackStatus.REJECTED  # "Yes, but on Friday"
+    if method == "fallback_model_error":
+        status = CallbackStatus.ANSWERED  # Never taken as a yes. The executive reads the words.
 
     # No status: the customer pressed a key that means nothing here
     gives_up = status in (None, CallbackStatus.NO_ANSWER) and attempts >= MAX_CALLBACK_ATTEMPTS
     announced = plan["action"] == ReviewAction.HUMAN_CALL and status is CallbackStatus.ACCEPTED
+    # No danger, no more calls and no repair wanted: the visit is cancelled and the case settled.
+    refused = status is CallbackStatus.OPTED_OUT and bool(new and new.refuses_service)
+    refused = refused and not (new and new.safety_risk)
     returns = status in _BACK_TO_EXECUTIVE or gives_up
     note = _note(status, kind, value, attempts, announced=announced)
 
@@ -245,6 +261,8 @@ def read_customer_answer(state: CallState) -> dict[str, Any]:
         if kind == "text":
             stored.customer_answer = value
         case = _case(session, state)
+        refused = refused and case.reason is not EscalationReason.SAFETY_RISK
+        returns = returns and not refused
         if returns or announced or status is CallbackStatus.NO_ANSWER:
             case.customer_update = note
         if returns:
@@ -275,8 +293,10 @@ def read_customer_answer(state: CallState) -> dict[str, Any]:
     if key and kind != "blocked":
         text = messages.say(state["conversation_language"], key)
     answered = status.value if status else "invalid"
-    result = "executive" if returns or announced else answered
+    result = "executive" if returns or announced else "refused" if refused else answered
     return {
+        # apply_final_decision then cancels, instead of what the executive had proposed.
+        "operator_input": {**plan, "change": "cancel", "address": None} if refused else plan,
         "responses": sequence,
         "callback_attempts": attempts,
         "callback_result": result,
@@ -367,6 +387,7 @@ def _reply_key(status: CallbackStatus | None, *, returns: bool, announced: bool)
 def after_answer(state: CallState) -> str:
     return {
         CallbackStatus.ACCEPTED.value: "apply_final_decision",
+        "refused": "apply_final_decision",
         "executive": "executive_review",
     }.get(state["callback_result"], "pending_customer_acceptance")
 
@@ -385,6 +406,8 @@ def apply_final_decision(state: CallState) -> dict[str, Any]:
             if call_records.is_do_not_call(session, visit.customer):
                 agreed = "Settled without phoning the customer"
                 reason = f"{plan['operator']}: {plan['notes']}. {agreed}"
+            if called_back and state["callback_result"] == "refused":
+                agreed = reason = OPTED_OUT_AND_REFUSED
             _store_decision(session, state, visit, CallbackStatus.NOT_NEEDED)
             if plan["address"]:
                 visit.customer.address_line = plan["address"]
@@ -403,7 +426,7 @@ def apply_final_decision(state: CallState) -> dict[str, Any]:
             case = _case(session, state)
             move_to(case, ReviewStage.COMPLETED)
             case.assigned_to = plan["operator"]
-            case.resolution_notes = plan["notes"]
+            case.resolution_notes = reason if reason == agreed else plan["notes"]
             case.customer_update = agreed
             when = {
                 "day": messages.day(language, visit.starts_at.date()),
