@@ -1,0 +1,128 @@
+[
+  {
+    "full_name": "Ananya Deshpande",
+    "phone_number": "+910987654101",
+    "preferred_language": "en",
+    "address_line": "Flat 302, Gulmohar Residency, Sample Road, Kothrud",
+    "landmark": "Opposite the community garden",
+    "city": "Pune",
+    "postal_code": "411038"
+  },
+  {
+    "full_name": "Rohit Sharma",
+    "phone_number": "+910987654102",
+    "preferred_language": "hi",
+    "address_line": "B-14, Shanti Apartments, Example Lane, Aundh",
+    "landmark": "Next to the post office",
+    "city": "Pune",
+    "postal_code": "411007"
+  },
+  {
+    "full_name": "Meera Iyer",
+    "phone_number": "+910987654103",
+    "preferred_language": "en",
+    "address_line": "701, Lotus Heights, Sample Marg, Baner",
+    "landmark": "Behind the public library",
+    "city": "Pune",
+    "postal_code": "411045"
+  },
+  {
+    "full_name": "Imran Qureshi",
+    "phone_number": "+910987654104",
+    "preferred_language": "hi",
+    "address_line": "12, Noor Manzil, Example Street, Camp",
+    "landmark": "Near the old clock tower",
+    "city": "Pune",
+    "postal_code": "411001"
+  },
+  {
+    "full_name": "Kavita Joshi",
+    "phone_number": "+910987654105",
+    "preferred_language": "hi",
+    "address_line": "Row House 5, Sai Vihar, Sample Road, Warje",
+    "landmark": "Beside the water tank",
+    "city": "Pune",
+    "postal_code": "411058"
+  },
+  {
+    "full_name": "Thomas Mathew",
+    "phone_number": "+910987654106",
+    "preferred_language": "en",
+    "address_line": "C-201, Palm Grove, Example Avenue, Viman Nagar",
+    "landmark": "Across from the children's park",
+    "city": "Pune",
+    "postal_code": "411014"
+  },
+  {
+    "full_name": "Sunita Pawar",
+    "phone_number": "+910987654107",
+    "preferred_language": "hi",
+    "address_line": "Flat 8, Ganesh Kunj, Sample Lane, Hadapsar",
+    "landmark": "Near the vegetable market",
+    "city": "Pune",
+    "postal_code": "411028"
+  },
+  {
+    "full_name": "Harpreet Singh",
+    "phone_number": "+910987654108",
+    "preferred_language": "hi",
+    "address_line": "45, Green Acres, Example Road, Wakad",
+    "landmark": "Next to the primary school",
+    "city": "Pune",
+    "postal_code": "411057"
+  },
+  {
+    "full_name": "Nikhil Bhosale",
+    "phone_number": "+910987654109",
+    "preferred_language": "en",
+    "address_line": "A-1103, Skyline Towers, Sample Street, Kharadi",
+    "landmark": "Behind the bus depot",
+    "city": "Pune",
+    "postal_code": "411014"
+  },
+  {
+    "full_name": "Priya Nair",
+    "phone_number": "+910987654110",
+    "preferred_language": "en",
+    "address_line": "Flat 504, Coral Court, Example Marg, Kondhwa",
+    "landmark": "Opposite the badminton hall",
+    "city": "Pune",
+    "postal_code": "411048"
+  },
+  {
+    "full_name": "Vikram Chavan",
+    "phone_number": "+910987654111",
+    "preferred_language": "hi",
+    "address_line": "22, Shivneri Society, Sample Road, Sinhagad Road",
+    "landmark": "Near the canal bridge",
+    "city": "Pune",
+    "postal_code": "411030"
+  },
+  {
+    "full_name": "Fatima Ansari",
+    "phone_number": "+910987654112",
+    "preferred_language": "hi",
+    "address_line": "Flat 6, Rose Villa, Example Lane, Salunkhe Vihar",
+    "landmark": "Beside the tailoring shop",
+    "city": "Pune",
+    "postal_code": "411048"
+  },
+  {
+    "full_name": "Aditya Rao",
+    "phone_number": "+910987654113",
+    "preferred_language": "en",
+    "address_line": "D-404, Maple Woods, Sample Avenue, Hinjawadi",
+    "landmark": "Near the fire station",
+    "city": "Pune",
+    "postal_code": "411057"
+  },
+  {
+    "full_name": "Rekha Gupta",
+    "phone_number": "+910987654114",
+    "preferred_language": "hi",
+    "address_line": "17, Krishna Nivas, Example Street, Deccan",
+    "landmark": "Behind the riverside temple",
+    "city": "Pune",
+    "postal_code": "411004"
+  }
+]

@@ -1,0 +1,20 @@
+[
+  {
+    "employee_code": "TECH-01",
+    "full_name": "Arvind Kulkarni",
+    "phone_number": "+910912340001",
+    "skills": ["refrigerator", "air_conditioner", "microwave"]
+  },
+  {
+    "employee_code": "TECH-02",
+    "full_name": "Farhan Shaikh",
+    "phone_number": "+910912340002",
+    "skills": ["washing_machine", "microwave", "refrigerator"]
+  },
+  {
+    "employee_code": "TECH-03",
+    "full_name": "Lakshmi Narayanan",
+    "phone_number": "+910912340003",
+    "skills": ["air_conditioner", "washing_machine", "refrigerator"]
+  }
+]

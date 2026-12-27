@@ -1,0 +1,92 @@
+[
+  {
+    "reference": "SHR-1001",
+    "customer_phone": "+910987654101",
+    "technician": "TECH-01",
+    "slot": "morning",
+    "appliance_type": "refrigerator",
+    "appliance_brand": "FrostWell",
+    "issue_description": "Fridge compartment is not cooling, but the freezer works"
+  },
+  {
+    "reference": "SHR-1002",
+    "customer_phone": "+910987654102",
+    "technician": "TECH-02",
+    "slot": "morning",
+    "appliance_type": "washing_machine",
+    "appliance_brand": "SpinPro",
+    "issue_description": "Drum does not spin after the wash cycle"
+  },
+  {
+    "reference": "SHR-1003",
+    "customer_phone": "+910987654103",
+    "technician": "TECH-03",
+    "slot": "morning",
+    "appliance_type": "air_conditioner",
+    "appliance_brand": "CoolNest",
+    "issue_description": "Water drips from the indoor unit"
+  },
+  {
+    "reference": "SHR-1004",
+    "customer_phone": "+910987654104",
+    "technician": "TECH-01",
+    "slot": "late_morning",
+    "appliance_type": "air_conditioner",
+    "appliance_brand": "CoolNest",
+    "issue_description": "Blows air but does not cool the room"
+  },
+  {
+    "reference": "SHR-1005",
+    "customer_phone": "+910987654105",
+    "technician": "TECH-02",
+    "slot": "late_morning",
+    "appliance_type": "microwave",
+    "appliance_brand": "HeatEase",
+    "issue_description": "Turntable is stuck and food heats unevenly"
+  },
+  {
+    "reference": "SHR-1006",
+    "customer_phone": "+910987654106",
+    "technician": "TECH-03",
+    "slot": "late_morning",
+    "appliance_type": "washing_machine",
+    "appliance_brand": "SpinPro",
+    "issue_description": "Water does not drain at the end of the cycle"
+  },
+  {
+    "reference": "SHR-1007",
+    "customer_phone": "+910987654107",
+    "technician": "TECH-01",
+    "slot": "afternoon",
+    "appliance_type": "refrigerator",
+    "appliance_brand": "PolarBox",
+    "issue_description": "Loud noise from the back of the fridge"
+  },
+  {
+    "reference": "SHR-1008",
+    "customer_phone": "+910987654108",
+    "technician": "TECH-02",
+    "slot": "afternoon",
+    "appliance_type": "washing_machine",
+    "appliance_brand": "AquaTurn",
+    "issue_description": "Machine shakes heavily during the spin cycle"
+  },
+  {
+    "reference": "SHR-1009",
+    "customer_phone": "+910987654109",
+    "technician": "TECH-01",
+    "slot": "evening",
+    "appliance_type": "microwave",
+    "appliance_brand": "HeatEase",
+    "issue_description": "Display works but food does not heat"
+  },
+  {
+    "reference": "SHR-1010",
+    "customer_phone": "+910987654110",
+    "technician": "TECH-03",
+    "slot": "evening",
+    "appliance_type": "air_conditioner",
+    "appliance_brand": "BreezeOne",
+    "issue_description": "Remote does not switch the unit on"
+  }
+]

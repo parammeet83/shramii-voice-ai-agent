@@ -1,0 +1,141 @@
+# Shramii AI
+
+An appliance repair company has 10 visits booked for tomorrow, 3 technicians and 4 customers on a
+waiting list. Shramii AI phones each customer to confirm, cancel or reschedule, collects the
+details a technician needs, rebuilds the schedule, and hands unclear or urgent cases to a person.
+
+All customers, technicians and phone numbers are fictional. The numbers start with 0 after the
+country code, so they cannot be dialled.
+
+**Status: Phase 1 of 5.** The databases, API foundation and dashboard work. The AI agents are not
+built yet. See [docs/DEVELOPMENT_PLAN.md](docs/DEVELOPMENT_PLAN.md).
+
+## Architecture
+
+```mermaid
+flowchart LR
+    Browser --> Next["Next.js dashboard<br/>port 3000"]
+    Next --> API["FastAPI backend<br/>port 8000"]
+    API --> PG[("PostgreSQL<br/>port 5433")]
+    API --> Mongo[("MongoDB<br/>port 27017")]
+    API -.->|later phases| Agents["LangGraph agents"]
+```
+
+| Folder | Contents |
+| --- | --- |
+| `frontend/` | Next.js, TypeScript, Tailwind CSS, shadcn/ui, Recharts |
+| `backend/app/` | FastAPI application: `api`, `services`, `models`, `schemas`, `database`, `core` |
+| `backend/app/agents`, `graph`, `rag` | Reserved for the AI phases |
+| `backend/migrations/` | Alembic migrations |
+| `backend/scripts/` | Database setup, checks and local database control |
+| `scripts/` | PowerShell shortcuts |
+| `data/seed/` | Fictional demo data |
+| `data/training/` | Fine-tuning samples, added in a later phase |
+| `docs/` | Architecture, database schema and development plan |
+| `tools/` | Portable MongoDB and local database files. Not in git |
+
+## Why two databases
+
+**PostgreSQL holds facts that must be correct.** Customers, visits, technicians, the waiting list,
+call results and the schedule are linked to each other, and a wrong value means a technician at the
+wrong door. PostgreSQL enforces those links, changes several rows in one transaction, and refuses a
+second booking of the same technician's time even if the application has a bug.
+
+**MongoDB holds records of what was said and decided.** A transcript is one nested document of any
+length. The JSON taken from a reply varies with what the customer said, and each agent logs
+different details. These records are written once, read whole, and change shape as the agents
+improve, so fixed tables would only get in the way.
+
+A `call_session_id` appears in both, so a call result can be matched with its transcript.
+
+## First-time setup (Windows PowerShell)
+
+You need [Python 3.11+](https://www.python.org/), [uv](https://docs.astral.sh/uv/),
+[Node.js 20.9+](https://nodejs.org/), and either Docker Desktop or an installed PostgreSQL 14+.
+Run these from the project folder.
+
+```powershell
+# Allow scripts in this window only
+Set-ExecutionPolicy -Scope Process Bypass
+
+# Create .env with random database passwords
+python backend\scripts\create_env.py
+
+# Install backend and frontend dependencies
+uv sync --directory backend --all-extras
+npm install --prefix frontend
+
+# Download portable MongoDB (about 770 MB). Skip this if you use Docker.
+.\scripts\mongodb-install.ps1
+```
+
+## Start the application
+
+```powershell
+Set-ExecutionPolicy -Scope Process Bypass
+.\scripts\start-all.ps1
+```
+
+This starts PostgreSQL and MongoDB, waits until both answer, applies migrations, adds missing demo
+data, then opens the backend and the frontend in their own windows.
+
+| Address | What it is |
+| --- | --- |
+| <http://localhost:3000> | Dashboard |
+| <http://127.0.0.1:8000/docs> | API documentation |
+| <http://127.0.0.1:8000/health> | Is the API running? |
+| <http://127.0.0.1:8000/health/ready> | Are both databases reachable? Returns 503 if not |
+
+To stop, close the backend and frontend windows, then run `.\scripts\stop-databases.ps1`.
+
+**On a new day**, the demo visits are in the past. Move them to the new tomorrow with
+`.\scripts\start-all.ps1 -ResetDemo`. This deletes the demo customers' calls and escalations.
+
+**With Docker**, use `.\scripts\start-all.ps1 -Docker`, and stop with `docker compose down`.
+
+### Start each part yourself
+
+```powershell
+.\scripts\mongodb-start.ps1
+.\scripts\mongodb-stop.ps1
+
+cd backend
+uv run python scripts/local_databases.py start postgres   # or stop, or status
+uv run python -m alembic upgrade head                     # migrations only
+uv run python -m scripts.setup_databases                  # migrations, collections, demo data
+uv run python -m app --reload                             # API
+
+cd ..\frontend
+npm run dev
+```
+
+## Check that it works
+
+```powershell
+cd backend
+uv run python -m scripts.verify postgres   # counts, and a rejected double booking
+uv run python -m scripts.verify mongodb    # insert, read and delete a test document
+uv run python -m pytest                    # uses separate *_test databases
+uv run ruff check .
+uv run mypy
+
+cd ..\frontend
+npm run lint
+npm run typecheck
+npm run build
+```
+
+## Configuration
+
+Every setting is in `.env`, and [.env.example](.env.example) explains each one. The backend
+connects to MongoDB with `MONGODB_URI`. AI keys are optional, and nothing in Phase 1 uses them.
+
+If you change a database password in `.env` after the first start, the existing database still has
+the old one.
+
+## Documentation
+
+- [Architecture](docs/ARCHITECTURE.md)
+- [Database schema](docs/DATABASE_SCHEMA.md), with the schedule query and the human handoff query
+- [Development plan](docs/DEVELOPMENT_PLAN.md)
+- [Phase 1 report](docs/PHASE_1_REPORT.md) and [verification report](docs/PHASE_1_VERIFICATION.md)

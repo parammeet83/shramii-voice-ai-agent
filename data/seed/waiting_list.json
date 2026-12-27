@@ -1,0 +1,38 @@
+[
+  {
+    "customer_phone": "+910987654111",
+    "appliance_type": "refrigerator",
+    "appliance_brand": "PolarBox",
+    "issue_description": "Fridge stopped working and food is spoiling",
+    "preferred_slot": null,
+    "priority": "high",
+    "days_waiting": 1
+  },
+  {
+    "customer_phone": "+910987654112",
+    "appliance_type": "washing_machine",
+    "appliance_brand": "AquaTurn",
+    "issue_description": "Door lock does not release after washing",
+    "preferred_slot": "evening",
+    "priority": "normal",
+    "days_waiting": 4
+  },
+  {
+    "customer_phone": "+910987654113",
+    "appliance_type": "air_conditioner",
+    "appliance_brand": "BreezeOne",
+    "issue_description": "Needs a gas refill check and a service",
+    "preferred_slot": "morning",
+    "priority": "normal",
+    "days_waiting": 3
+  },
+  {
+    "customer_phone": "+910987654114",
+    "appliance_type": "microwave",
+    "appliance_brand": "HeatEase",
+    "issue_description": "Buttons on the panel do not respond",
+    "preferred_slot": "afternoon",
+    "priority": "normal",
+    "days_waiting": 2
+  }
+]
