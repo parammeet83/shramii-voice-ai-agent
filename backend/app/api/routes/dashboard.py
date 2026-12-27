@@ -23,6 +23,7 @@ from app.schemas.dashboard import (
 from app.schemas.health import SystemStatusOut
 from app.services import queries
 from app.services.activity import get_transcripts
+from app.services.call_records import opted_out_numbers
 
 router = APIRouter(prefix="/api/v1", tags=["dashboard"])
 
@@ -91,7 +92,9 @@ def escalations(
     cases = [EscalationOut.model_validate(row) for row in rows]
     calls = [case.call_session_id for case in cases if case.call_session_id]
     transcripts = get_transcripts(calls)
+    opted_out = opted_out_numbers(session, {case.customer.phone_number for case in cases})
     for case in cases:
+        case.do_not_phone = case.customer.phone_number in opted_out
         if transcript := transcripts.get(str(case.call_session_id)):
             case.conversation_history = [TurnOut(**turn) for turn in transcript["turns"]]
             case.calling_back = transcript["status"] == "calling_back"

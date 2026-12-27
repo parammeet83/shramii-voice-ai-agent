@@ -17,6 +17,11 @@ from app.graph.state import CallState
 MAX_INVALID_ATTEMPTS = 3
 MAX_UNANSWERED_CALLS = 3
 
+DO_NOT_PHONE = (
+    "DO NOT PHONE. Handle this without a phone call. Use another contact method only if the "
+    "customer explicitly permitted it"
+)
+
 _RECOMMENDED = {
     EscalationReason.SAFETY_RISK: (
         "Phone the customer now. Do not ask them to touch or unplug the appliance"
@@ -29,7 +34,7 @@ _RECOMMENDED = {
     EscalationReason.UNSUPPORTED_REQUEST: "Read the request and decide what can be done",
     EscalationReason.UNREACHABLE: "Try another way to reach the customer, or release the slot",
     EscalationReason.DIFFERENT_LOCATION: "Check the new address, then keep or move the visit",
-    EscalationReason.CUSTOMER_REQUEST: "Settle the visit without an automatic call",
+    EscalationReason.CUSTOMER_REQUEST: "Settle the visit without phoning the customer",
 }
 
 
@@ -80,6 +85,8 @@ def _choose(state: CallState, facts: Facts) -> Choice:
 
     if state.get("safety_risk"):
         said = details.get("problem_description") or state["last_input"].get("value", "")
+        if intent == Intent.DO_NOT_CALL:
+            return _danger_without_phone(said)
         return _hand_off(EscalationReason.SAFETY_RISK, f"Possible danger: {said}", Priority.URGENT)
     if intent == Intent.DO_NOT_CALL:
         return _opted_out(wants)
@@ -196,6 +203,18 @@ def _confirm(state: CallState, facts: Facts, reason: str) -> Choice:
     if unknown:
         reason += f". Not given: {' and '.join(unknown)}"
     return Choice(DecisionType.CONFIRM_VISIT, reason, facts.booked)
+
+
+def _danger_without_phone(said: str) -> Choice:
+    """The opt-out is carried out first, and the danger still gets an urgent case."""
+    reason = f"DO NOT PHONE. Possible danger, and the customer asked for no more calls: {said}"
+    handoff = Handoff(
+        category=EscalationReason.SAFETY_RISK,
+        reason=reason,
+        recommended_action=DO_NOT_PHONE,
+        priority=Priority.URGENT,
+    )
+    return Choice(DecisionType.DO_NOT_CALL, reason, handoff=handoff)
 
 
 def _opted_out(wants: str | None) -> Choice:

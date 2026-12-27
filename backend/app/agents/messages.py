@@ -49,6 +49,17 @@ _TEXT = {
             "or breaker, and do not light anything. I am passing this to our executive as urgent, "
             "and a person will phone you."
         ),
+        # For customers who also said not to call them, so no call is promised.
+        "safety_no_call": (
+            "Please keep away from the appliance. Do not touch the appliance, its plug or the "
+            "socket. Switch off the power at the main breaker only if you can do that safely. I am "
+            "passing this to our executive as urgent. As you asked, we will not call you again."
+        ),
+        "safety_gas_no_call": (
+            "Please keep away from the appliance and leave the room. Do not touch any switch, plug "
+            "or breaker, and do not light anything. I am passing this to our executive as urgent. "
+            "As you asked, we will not call you again."
+        ),
         "do_not_call": "Understood. We will not call you again. Goodbye.",
         "handoff": (
             "Thank you. I will pass this to our customer care executive, and we will call you "
@@ -124,6 +135,16 @@ _TEXT = {
             "कृपया उपकरण से दूर रहें और कमरे से बाहर चले जाएँ। किसी स्विच, प्लग या ब्रेकर को न "
             "छुएँ और कुछ भी न जलाएँ। यह मामला तुरंत हमारे एग्जीक्यूटिव को भेजा जा रहा है और वे "
             "आपको फ़ोन करेंगे।"
+        ),
+        "safety_no_call": (
+            "कृपया उपकरण से दूर रहें। उपकरण, उसके प्लग या सॉकेट को न छुएँ। मेन ब्रेकर से बिजली "
+            "तभी बंद करें जब ऐसा करना सुरक्षित हो। यह मामला तुरंत हमारे एग्जीक्यूटिव को भेजा जा रहा "
+            "है। आपके कहे अनुसार हम आपको दोबारा कॉल नहीं करेंगे।"
+        ),
+        "safety_gas_no_call": (
+            "कृपया उपकरण से दूर रहें और कमरे से बाहर चले जाएँ। किसी स्विच, प्लग या ब्रेकर को न "
+            "छुएँ और कुछ भी न जलाएँ। यह मामला तुरंत हमारे एग्जीक्यूटिव को भेजा जा रहा है। आपके कहे "
+            "अनुसार हम आपको दोबारा कॉल नहीं करेंगे।"
         ),
         "do_not_call": "ठीक है, हम आपको दोबारा कॉल नहीं करेंगे। नमस्ते।",
         "handoff": "धन्यवाद। यह बात कस्टमर केयर एग्जीक्यूटिव तक पहुँचाकर आपको दोबारा कॉल किया जाएगा। नमस्ते।",

@@ -153,7 +153,10 @@ def suppress_calls(state: CallState) -> dict[str, Any]:
         elif state.get("customer_choice") == Intent.CANCEL.value:
             freed = cancel_visit(session, visit)
         result = booking_result(session, visit)
-    text = messages.say(state["conversation_language"], "do_not_call")
+    key = "do_not_call"
+    if state.get("safety_risk"):
+        key = safety_message(state["last_input"].get("value", ""), may_call=False)
+    text = messages.say(state["conversation_language"], key)
     return {
         "freed": freed,
         "decision": {**state["decision"], **result},
@@ -342,8 +345,9 @@ def finish_call(state: CallState) -> dict[str, Any]:
     return {"call_status": "no_answer" if unanswered else "completed"}
 
 
-def safety_message(said: str) -> str:
-    return "safety_gas" if fallback.mentions_gas(said) else "safety"
+def safety_message(said: str, *, may_call: bool = True) -> str:
+    key = "safety_gas" if fallback.mentions_gas(said) else "safety"
+    return key if may_call else f"{key}_no_call"
 
 
 def closing(state: CallState, text: str) -> list[Any]:

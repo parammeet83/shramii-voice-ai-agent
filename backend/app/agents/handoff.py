@@ -22,11 +22,13 @@ from app.agents.decision import (
     move_visit,
     safety_message,
 )
+from app.agents.policy import DO_NOT_PHONE
 from app.agents.types import AssignedSlot, Decision, DecisionType, Intent, ReplyReading
 from app.core.config import get_settings
 from app.core.enums import (
     CallbackStatus,
     CallOutcome,
+    EscalationReason,
     Priority,
     ReviewAction,
     ReviewStage,
@@ -211,7 +213,7 @@ def read_customer_answer(state: CallState) -> dict[str, Any]:
     plan = state["operator_input"]
     sequence = state.get("responses", 0) + 1
     attempts = state.get("callback_attempts", 0) + 1
-    method, new = "rules", None
+    method, new, danger = "rules", None, None
     if kind == "text":
         reading = reader.read_reply(value, "time", tomorrow(get_settings().tz))
         method, new = reading.method, reading.details
@@ -226,14 +228,15 @@ def read_customer_answer(state: CallState) -> dict[str, Any]:
     note = _note(status, kind, value, attempts, announced=announced)
 
     with get_session_factory().begin() as session:
-        call_records.save_response(
-            session,
-            state,
-            sequence,
-            _OUTCOMES[status] if status else CallOutcome.INVALID_KEY,
-            key_pressed=value if kind == "key" else None,
-            reply_text=value if kind == "text" else None,
-        )
+        if kind != "blocked":
+            call_records.save_response(
+                session,
+                state,
+                sequence,
+                _OUTCOMES[status] if status else CallOutcome.INVALID_KEY,
+                key_pressed=value if kind == "key" else None,
+                reply_text=value if kind == "text" else None,
+            )
         visit = session.get_one(Visit, uuid.UUID(state["visit_id"]))
         stored = _store_decision(session, state, visit, CallbackStatus.PENDING)
         stored.callback_attempts = attempts
@@ -252,6 +255,7 @@ def read_customer_answer(state: CallState) -> dict[str, Any]:
             case.priority = Priority.URGENT
         if status is CallbackStatus.OPTED_OUT:
             call_records.add_do_not_call(session, visit.customer, "Asked during a call back")
+            danger = _keep_safety_case(case, value, new)
     call_records.log_decision(
         state,
         f"response-{sequence}",
@@ -263,9 +267,13 @@ def read_customer_answer(state: CallState) -> dict[str, Any]:
     )
 
     key = _reply_key(status, returns=returns, announced=announced)
-    if new and new.safety_risk:
+    if danger:
+        key = safety_message(danger, may_call=False)
+    elif new and new.safety_risk:
         key = safety_message(value)
-    text = messages.say(state["conversation_language"], key) if key else None
+    text = None
+    if key and kind != "blocked":
+        text = messages.say(state["conversation_language"], key)
     answered = status.value if status else "invalid"
     result = "executive" if returns or announced else answered
     return {
@@ -277,9 +285,24 @@ def read_customer_answer(state: CallState) -> dict[str, Any]:
     }
 
 
+def _keep_safety_case(case: HumanEscalation, said: str, new: ReplyReading | None) -> str | None:
+    """Mark a danger case "do not phone". Returns the danger, or None if there is none."""
+    if case.reason is not EscalationReason.SAFETY_RISK and not (new and new.safety_risk):
+        return None
+    if not case.summary.startswith("DO NOT PHONE"):  # The step can run twice
+        found = f"Possible danger: {said}. Before: " if new and new.safety_risk else ""
+        case.summary = f"DO NOT PHONE. {found}{case.summary}"
+    case.reason = EscalationReason.SAFETY_RISK
+    case.priority = Priority.URGENT
+    case.recommended_action = DO_NOT_PHONE
+    return f"{said} {case.summary}"
+
+
 def _status_of(
     kind: str, value: str, new: ReplyReading | None, *, clarify: bool
 ) -> CallbackStatus | None:
+    if kind == "blocked":
+        return CallbackStatus.OPTED_OUT
     if kind in CALL_ENDED:
         return CallbackStatus.NO_ANSWER
     if new is None:
@@ -325,7 +348,7 @@ def _note(
     if status is CallbackStatus.ANSWERED:
         return f"The customer answered{said}"
     if status is CallbackStatus.OPTED_OUT:
-        return "The customer asked for no more automatic calls. Appointment unchanged"
+        return "The customer asked for no more calls. Do not phone. Appointment unchanged"
     return "The customer accepted" if status else "The customer did not press 1 or 2"
 
 
@@ -359,6 +382,9 @@ def apply_final_decision(state: CallState) -> dict[str, Any]:
     try:
         with get_session_factory().begin() as session:
             visit = session.get_one(Visit, uuid.UUID(state["visit_id"]))
+            if call_records.is_do_not_call(session, visit.customer):
+                agreed = "Settled without phoning the customer"
+                reason = f"{plan['operator']}: {plan['notes']}. {agreed}"
             _store_decision(session, state, visit, CallbackStatus.NOT_NEEDED)
             if plan["address"]:
                 visit.customer.address_line = plan["address"]

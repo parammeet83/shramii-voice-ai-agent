@@ -160,3 +160,5 @@ class EscalationOut(FromRow):
     conversation_history: list[TurnOut] | None = None
     # True while the customer has not answered the agent's call back
     calling_back: bool = False
+    # True when the number is on the do-not-call registry, whatever the reason for the case
+    do_not_phone: bool = False

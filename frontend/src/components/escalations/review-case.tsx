@@ -40,6 +40,9 @@ export function ReviewCase({ escalation }: { escalation: Escalation }) {
             </p>
           </div>
           <div className="flex gap-2">
+            {escalation.do_not_phone && (
+              <Badge className="bg-destructive/10 font-semibold text-destructive">DO NOT PHONE</Badge>
+            )}
             <Badge className={STAGE_STYLES[stage]}>{STAGE_LABELS[stage]}</Badge>
             <PriorityBadge priority={escalation.priority} />
           </div>

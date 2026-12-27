@@ -99,6 +99,11 @@ They are checked in this order, in `agents/policy.py`:
 
 "A person" is the customer care executive. The agent settles only answers it expected.
 
+**Danger together with "do not call me again"** follows both rules. The number is registered first, the
+customer hears the safety advice without a promise to call, and an urgent case is opened that says DO
+NOT PHONE. Nobody is called again: no new call, call back or retry. The executive settles the case
+without a phone call.
+
 Only a clear cancellation cancels a visit. "No need to come" or "it is repaired already" goes to the
 executive, because a wrong cancellation is worse than one more call.
 

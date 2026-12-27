@@ -21,10 +21,14 @@ const CHOICES: { action: ReviewAction; label: string; hint: string }[] = [
   { action: "cancel", label: "Cancel the visit", hint: "Only if the customer agrees" },
 ]
 
+/** Possible for a customer who asked not to be called */
+const WITHOUT_A_CALL: ReviewAction[] = ["reject", "move", "cancel"]
+
 /** The executive's decision. The agent then calls the customer, who must accept it. */
 export function ReviewForm({ escalation }: { escalation: Escalation }) {
   const router = useRouter()
-  const [action, setAction] = useState<ReviewAction>("accept")
+  const noPhone = escalation.do_not_phone
+  const [action, setAction] = useState<ReviewAction>(noPhone ? "reject" : "accept")
   const [agreed, setAgreed] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [busy, startTransition] = useTransition()
@@ -33,7 +37,7 @@ export function ReviewForm({ escalation }: { escalation: Escalation }) {
   const choosesTime = action === "move" || (action === "accept" && wantsTime)
   const wantsPlace = escalation.reason === "different_location"
   const needsCall = action === "human_call" || action === "clarify"
-  const callsBack = needsCall || !agreed
+  const callsBack = !noPhone && (needsCall || !agreed)
   // Nothing in the system describes other requests, so the executive must put them into words.
   const mustExplain =
     action === "clarify" || (action === "accept" && !wantsTime && !wantsPlace)
@@ -62,10 +66,16 @@ export function ReviewForm({ escalation }: { escalation: Escalation }) {
 
   return (
     <form onSubmit={submit} className="space-y-4">
+      {noPhone && (
+        <p className="rounded-lg bg-destructive/10 p-3 text-destructive">
+          Do not phone this customer. The agent cannot call them either. Use another contact method
+          only if the customer explicitly permitted it, and write below how the case was settled.
+        </p>
+      )}
       <fieldset>
         <legend className="mb-2 font-medium">Your decision</legend>
         <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-          {CHOICES.map((choice) => (
+          {CHOICES.filter((choice) => !noPhone || WITHOUT_A_CALL.includes(choice.action)).map((choice) => (
             <label
               key={choice.action}
               className="flex cursor-pointer items-start gap-2 rounded-lg border p-3 has-checked:border-primary has-checked:bg-primary/8 has-focus-visible:ring-3 has-focus-visible:ring-ring/50"
@@ -137,7 +147,7 @@ export function ReviewForm({ escalation }: { escalation: Escalation }) {
           <Input name="notes" required maxLength={1000} />
         </Field>
       </div>
-      {!needsCall && (
+      {!needsCall && !noPhone && (
         <label className="flex items-center gap-2 text-sm">
           <input
             type="checkbox"

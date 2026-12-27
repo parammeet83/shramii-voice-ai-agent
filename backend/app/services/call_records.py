@@ -59,6 +59,13 @@ def is_do_not_call(session: Session, customer: Customer) -> bool:
     return session.scalar(query) is not None
 
 
+def opted_out_numbers(session: Session, phone_numbers: set[str]) -> set[str]:
+    query = select(DoNotCallEntry.phone_number).where(
+        DoNotCallEntry.phone_number.in_(phone_numbers)
+    )
+    return set(session.scalars(query))
+
+
 def add_do_not_call(session: Session, customer: Customer, reason: str) -> None:
     session.execute(
         insert(DoNotCallEntry)

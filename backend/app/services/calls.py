@@ -154,9 +154,19 @@ def respond(call_id: uuid.UUID, body: ReplyIn) -> CallOut:
         elif expects in ("reply", "callback_reply") and body.type == "key":
             raise InvalidStateError("The customer was asked a question, so send text")
         else:
-            answer: Command[Any] = Command(resume=body.model_dump(exclude_none=True))
+            reply = body.model_dump(exclude_none=True)
+            if expects in ("callback", "callback_reply") and _opted_out(call_id):
+                # They opted out while the agent was still trying. No further attempt is made.
+                reply = {"type": "blocked"}
+            answer: Command[Any] = Command(resume=reply)
             get_workflow().invoke(answer, _config(call_id))
         return _finish_step(call_id)
+
+
+def _opted_out(call_id: uuid.UUID) -> bool:
+    visit_id = uuid.UUID(_snapshot(call_id).values["visit_id"])
+    with get_session_factory()() as session:
+        return call_records.is_do_not_call(session, session.get_one(Visit, visit_id).customer)
 
 
 def resolve_escalation(escalation_id: uuid.UUID, body: OperatorDecisionIn) -> CallOut:

@@ -39,6 +39,9 @@ def customer_turn(last_input: dict[str, str]) -> Turn:
     value = last_input.get("value", "")
     if last_input["type"] == "no_answer":
         return {"speaker": "system", "text": "No answer", "at": now()}
+    if last_input["type"] == "blocked":
+        text = "No call: the number is on the do-not-call registry"
+        return {"speaker": "system", "text": text, "at": now()}
     if last_input["type"] == "hang_up":
         return {"speaker": "system", "text": "The customer hung up", "at": now()}
     text = f"Pressed {value}" if last_input["type"] == "key" else value

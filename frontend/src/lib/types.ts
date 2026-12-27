@@ -108,6 +108,8 @@ export type Escalation = {
   human_call_at: string | null
   customer_update: string | null
   stage: ReviewStage
+  /** The customer is on the do-not-call registry */
+  do_not_phone: boolean
   customer_request: string | null
   requested_day: string | null
   requested_slots: SlotCode[] | null
