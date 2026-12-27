@@ -49,7 +49,8 @@ def check_postgres() -> Iterator[Check]:
         }
         for name, (expected, query) in counts.items():
             actual = session.scalar(query) or 0
-            yield name, actual == expected, f"{actual} (expected {expected})"
+            # Calls cancel visits and move people off the waiting list, so other numbers are fine.
+            yield name, actual > 0, f"{actual} (fresh demo data has {expected})"
 
         yield _double_booking_is_rejected(session)
 

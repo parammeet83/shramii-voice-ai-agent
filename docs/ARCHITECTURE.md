@@ -5,6 +5,9 @@
 ```mermaid
 flowchart TD
     api["api: HTTP routes, errors, request logging"] --> services
+    services --> graph_["graph: LangGraph workflow and state"]
+    graph_ --> agents["agents: calling, detail, decision"]
+    agents --> services
     services["services: scheduling, queries, seeding, health"] --> models
     services --> database
     models["models: SQLAlchemy tables"] --> core
@@ -12,8 +15,9 @@ flowchart TD
     core["core: settings, enums, time slots, errors, logging"]
 ```
 
-Dependencies point one way. Services never import from `api`, so the agents built later can call
-the same scheduling code as the HTTP routes.
+Services never import from `api`. The call service runs the graph, and the agents use the
+scheduling, waiting-list and record services, so there is one way to change a booking. The agents
+are described in [AGENTS.md](AGENTS.md).
 
 There is no repository layer. SQLAlchemy already separates queries from the database, and a second
 wrapper would add files without adding protection.
@@ -44,8 +48,7 @@ excludes the end, so 9–11 and 11–1 can follow each other.
 5. If nobody is free, undo the savepoint. The visit keeps its original booking, and the caller gets
    `SlotUnavailableError`.
 
-The caller owns the transaction, so a later phase can cancel one visit and give its slot to a
-waiting customer as a single change. A test sends eight requests for one slot at the same moment,
+The caller owns the transaction. A test sends eight requests for one slot at the same moment,
 with two technicians, and expects exactly two bookings. Another checks that schedule changes take turns.
 
 The lock is needed as well as the constraint. PostgreSQL checks an exclusion constraint after
@@ -80,6 +83,10 @@ hidden when printed. No endpoint returns them.
 Both databases listen on `127.0.0.1` only. The API has no sign-in, so it must not be exposed to a
 network as it is. The dashboard shows the same data, so it also
 listens on `127.0.0.1` only.
+
+Both refuse requests for host names that are not in `ALLOWED_HOSTS`. Otherwise a hostile website
+could point its own name at this computer and reach them through the visitor's browser. The API reads
+the setting from `.env`, and the dashboard from its own environment, such as `frontend/.env.local`.
 
 ## Logging
 

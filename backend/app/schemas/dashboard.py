@@ -7,12 +7,16 @@ from pydantic import BaseModel, ConfigDict
 
 from app.core.enums import (
     ApplianceType,
+    CallbackStatus,
     EscalationReason,
     EscalationStatus,
     Priority,
+    ReviewAction,
+    ReviewStage,
     SlotCode,
     VisitStatus,
 )
+from app.schemas.calls import TurnOut
 
 
 class FromRow(BaseModel):
@@ -106,13 +110,53 @@ class WaitingListOut(FromRow):
     customer: CustomerOut
 
 
+class ExecutiveDecisionOut(FromRow):
+    """A decision, the appointment it proposes, and what came of the call back."""
+
+    id: uuid.UUID
+    action: ReviewAction
+    decided_by: str
+    notes: str
+    proposed_starts_at: datetime | None
+    proposed_ends_at: datetime | None
+    proposed_address: str | None
+    message: str | None
+    callback_status: CallbackStatus
+    callback_attempts: int
+    customer_answer: str | None
+    created_at: datetime
+
+
+class NoteOut(FromRow):
+    id: uuid.UUID
+    author: str
+    note: str
+    created_at: datetime
+
+
 class EscalationOut(FromRow):
     id: uuid.UUID
     reason: EscalationReason
     summary: str
+    recommended_action: str | None
+    stage: ReviewStage
+    customer_request: str | None
+    requested_day: date | None
+    requested_slots: list[SlotCode] | None
+    requested_location: str | None
+    decisions: list[ExecutiveDecisionOut]
+    notes: list[NoteOut]
+    human_call_at: datetime | None
+    customer_update: str | None
     priority: Priority
     status: EscalationStatus
     assigned_to: str | None
     created_at: datetime
     customer: CustomerOut
     visit_id: uuid.UUID | None
+    visit: VisitOut | None
+    call_session_id: uuid.UUID | None
+    # None when the case has no call, or MongoDB is down
+    conversation_history: list[TurnOut] | None = None
+    # True while the customer has not answered the agent's call back
+    calling_back: bool = False

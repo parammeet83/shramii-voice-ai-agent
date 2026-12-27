@@ -7,8 +7,9 @@ details a technician needs, rebuilds the schedule, and hands unclear or urgent c
 All customers, technicians and phone numbers are fictional. The numbers start with 0 after the
 country code, so they cannot be dialled.
 
-**Status: Phase 1 of 5.** The databases, API foundation and dashboard work. The AI agents are not
-built yet. See [docs/DEVELOPMENT_PLAN.md](docs/DEVELOPMENT_PLAN.md).
+**Status: Phase 2 of 5.** The calling, detail and decision agents work, as a simulated call by voice
+or text. Without a language model key they use a rule-based fallback. See
+[docs/DEVELOPMENT_PLAN.md](docs/DEVELOPMENT_PLAN.md).
 
 ## Architecture
 
@@ -18,14 +19,18 @@ flowchart LR
     Next --> API["FastAPI backend<br/>port 8000"]
     API --> PG[("PostgreSQL<br/>port 5433")]
     API --> Mongo[("MongoDB<br/>port 27017")]
-    API -.->|later phases| Agents["LangGraph agents"]
+    API --> Agents["LangGraph agents"]
+    Agents --> PG
+    Agents --> Mongo
+    Agents -.->|optional| LLM["Language model"]
 ```
 
 | Folder | Contents |
 | --- | --- |
 | `frontend/` | Next.js, TypeScript, Tailwind CSS, shadcn/ui, Recharts |
 | `backend/app/` | FastAPI application: `api`, `services`, `models`, `schemas`, `database`, `core` |
-| `backend/app/agents`, `graph`, `rag` | Reserved for the AI phases |
+| `backend/app/agents`, `graph` | The three agents and the LangGraph workflow |
+| `backend/app/rag` | Reserved for a later phase |
 | `backend/migrations/` | Alembic migrations |
 | `backend/scripts/` | Database setup, checks and local database control |
 | `scripts/` | PowerShell shortcuts |
@@ -62,7 +67,7 @@ Set-ExecutionPolicy -Scope Process Bypass
 python backend\scripts\create_env.py
 
 # Install backend and frontend dependencies
-uv sync --directory backend --all-extras
+uv sync --directory backend --extra dev
 npm install --prefix frontend
 
 # Download portable MongoDB (about 770 MB). Skip this if you use Docker.
@@ -76,7 +81,10 @@ Set-ExecutionPolicy -Scope Process Bypass
 .\scripts\start-all.ps1
 ```
 
-This starts PostgreSQL and MongoDB, waits until both answer, applies migrations, adds missing demo
+To try the agents, open **AI Calling**, press **Call** beside a customer, press a key, then
+answer aloud as that customer. Use Chrome or Edge, and allow the microphone. Cases for a person appear under **Human Escalations**.
+
+The script starts PostgreSQL and MongoDB, waits until both answer, applies migrations, adds missing demo
 data, then opens the backend and the frontend in their own windows.
 
 | Address | What it is |
@@ -128,14 +136,18 @@ npm run build
 ## Configuration
 
 Every setting is in `.env`, and [.env.example](.env.example) explains each one. The backend
-connects to MongoDB with `MONGODB_URI`. AI keys are optional, and nothing in Phase 1 uses them.
+connects to MongoDB with `MONGODB_URI`. AI keys are optional.
+[docs/AGENTS.md](docs/AGENTS.md) explains how to use a language model.
 
 If you change a database password in `.env` after the first start, the existing database still has
 the old one.
 
 ## Documentation
 
+- [Agents](docs/AGENTS.md): the graph, routing rules, language model and API
+- [Executive review](docs/EXECUTIVE_REVIEW.md): what happens when a customer asks for something else
 - [Architecture](docs/ARCHITECTURE.md)
 - [Database schema](docs/DATABASE_SCHEMA.md), with the schedule query and the human handoff query
 - [Development plan](docs/DEVELOPMENT_PLAN.md)
 - [Phase 1 report](docs/PHASE_1_REPORT.md) and [verification report](docs/PHASE_1_VERIFICATION.md)
+- [Phase 2 report](docs/PHASE_2_REPORT.md) and [verification report](docs/PHASE_2_VERIFICATION.md)

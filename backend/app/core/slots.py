@@ -29,6 +29,11 @@ SLOTS: dict[SlotCode, Slot] = {
 }
 
 
+def slot_at(local: datetime) -> SlotCode | None:
+    """The slot that starts at this local time, if there is one."""
+    return next((code for code, slot in SLOTS.items() if slot.start == local.time()), None)
+
+
 def tomorrow(tz: ZoneInfo) -> date:
     return datetime.now(tz).date() + timedelta(days=1)
 

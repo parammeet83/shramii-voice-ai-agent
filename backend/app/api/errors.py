@@ -6,6 +6,7 @@ import structlog
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from psycopg import OperationalError as PsycopgOperationalError
 from pymongo.errors import ConnectionFailure
 from sqlalchemy.exc import OperationalError
 from starlette.exceptions import HTTPException
@@ -52,4 +53,6 @@ def register_error_handlers(app: FastAPI) -> None:
     app.add_exception_handler(HTTPException, _http_error)
     app.add_exception_handler(RequestValidationError, _invalid_request)
     app.add_exception_handler(OperationalError, _database_unavailable)
+    # LangGraph uses psycopg directly, without SQLAlchemy.
+    app.add_exception_handler(PsycopgOperationalError, _database_unavailable)
     app.add_exception_handler(ConnectionFailure, _database_unavailable)

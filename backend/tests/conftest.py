@@ -18,14 +18,19 @@ from app.core.config import REPO_ROOT, Settings, get_settings
 # Point the application at the test databases before anything else reads the settings.
 _base = Settings()
 os.environ["APP_ENV"] = "test"
+os.environ["ALLOWED_HOSTS"] = "testserver"
 os.environ["POSTGRES_DB"] = f"{_base.postgres_db}_test"
 os.environ["MONGODB_DB"] = f"{_base.mongodb_db}_test"
 get_settings.cache_clear()
 
+from app.core.slots import tomorrow  # noqa: E402
 from app.database.mongo import get_mongo_client, get_mongo_database, initialise_collections  # noqa: E402
 from app.database.postgres import get_engine, get_session_factory  # noqa: E402
+from app.graph.workflow import close_workflow, setup_checkpoints  # noqa: E402
 from app.main import create_app  # noqa: E402
 from app.models import Base  # noqa: E402
+from app.services.seeding import seed  # noqa: E402
+from tests.helpers import Desk  # noqa: E402
 
 
 @pytest.fixture(scope="session")
@@ -45,7 +50,9 @@ def postgres() -> Iterator[None]:
         connection.execute(sql.SQL("DROP DATABASE IF EXISTS {} WITH (FORCE)").format(identifier))
         connection.execute(sql.SQL("CREATE DATABASE {}").format(identifier))
         command.upgrade(Config(REPO_ROOT / "backend" / "alembic.ini"), "head")
+        setup_checkpoints()
         yield
+        close_workflow()
         get_engine().dispose()
         connection.execute(sql.SQL("DROP DATABASE {} WITH (FORCE)").format(identifier))
 
@@ -74,3 +81,10 @@ def mongo() -> Iterator[Database]:
 def client() -> TestClient:
     # Without a "with" block the lifespan does not run, so shared connections stay open.
     return TestClient(create_app())
+
+
+@pytest.fixture
+def desk(client: TestClient, session: Session, mongo: Database) -> Desk:
+    seed(session, tomorrow(get_settings().tz), get_settings().tz)
+    session.commit()
+    return Desk(client, session, mongo)

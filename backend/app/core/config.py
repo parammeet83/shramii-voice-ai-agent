@@ -23,6 +23,9 @@ class Settings(BaseSettings):
     api_host: str = "127.0.0.1"
     api_port: int = 8000
     cors_origins: str = "http://localhost:3000,http://127.0.0.1:3000"
+    # Names under which this API may be reached. Refusing others stops a hostile website from
+    # pointing its own name at this computer and reading the answers.
+    allowed_hosts: str = "127.0.0.1,localhost"
     business_timezone: str = "Asia/Kolkata"
 
     postgres_host: str = "127.0.0.1"
@@ -58,7 +61,11 @@ class Settings(BaseSettings):
 
     @property
     def cors_origin_list(self) -> list[str]:
-        return [origin.strip() for origin in self.cors_origins.split(",") if origin.strip()]
+        return _split(self.cors_origins)
+
+    @property
+    def allowed_host_list(self) -> list[str]:
+        return _split(self.allowed_hosts)
 
     @property
     def postgres_url(self) -> URL:
@@ -78,6 +85,10 @@ class Settings(BaseSettings):
     @property
     def langsmith_configured(self) -> bool:
         return self.langsmith_tracing and bool(self.langsmith_api_key.get_secret_value())
+
+
+def _split(value: str) -> list[str]:
+    return [part.strip() for part in value.split(",") if part.strip()]
 
 
 @lru_cache

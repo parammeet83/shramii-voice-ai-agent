@@ -8,6 +8,7 @@ from fastapi import APIRouter, Query
 from app.api.deps import SessionDep, SettingsDep
 from app.core.slots import tomorrow
 from app.database.mongo import COLLECTIONS, get_mongo_database
+from app.schemas.calls import TurnOut
 from app.schemas.dashboard import (
     AllocationOut,
     CustomerOut,
@@ -16,10 +17,12 @@ from app.schemas.dashboard import (
     OverviewOut,
     ScheduleOut,
     TechnicianOut,
+    VisitOut,
     WaitingListOut,
 )
 from app.schemas.health import SystemStatusOut
 from app.services import queries
+from app.services.activity import get_transcripts
 
 router = APIRouter(prefix="/api/v1", tags=["dashboard"])
 
@@ -65,16 +68,34 @@ def schedule(session: SessionDep, settings: SettingsDep, day: DayQuery = None) -
     )
 
 
+@router.get("/visits")
+def visits(session: SessionDep, settings: SettingsDep, day: DayQuery = None) -> list[VisitOut]:
+    """Every visit on a day, including cancelled ones that have no technician."""
+    rows = queries.list_visits(session, day or tomorrow(settings.tz), settings.tz)
+    return [VisitOut.model_validate(row) for row in rows]
+
+
 @router.get("/waiting-list")
 def waiting_list(session: SessionDep) -> list[WaitingListOut]:
     return [WaitingListOut.model_validate(row) for row in queries.list_waiting(session)]
 
 
 @router.get("/escalations")
-def escalations(session: SessionDep) -> list[EscalationOut]:
-    return [
-        EscalationOut.model_validate(row) for row in queries.list_unresolved_escalations(session)
-    ]
+def escalations(
+    session: SessionDep,
+    resolved: Annotated[bool, Query(description="Settled cases instead of open ones")] = False,
+    limit: Annotated[int, Query(ge=1, le=200)] = 100,
+) -> list[EscalationOut]:
+    """Review cases with everything the executive needs to decide."""
+    rows = queries.list_escalations(session, resolved=resolved, limit=limit)
+    cases = [EscalationOut.model_validate(row) for row in rows]
+    calls = [case.call_session_id for case in cases if case.call_session_id]
+    transcripts = get_transcripts(calls)
+    for case in cases:
+        if transcript := transcripts.get(str(case.call_session_id)):
+            case.conversation_history = [TurnOut(**turn) for turn in transcript["turns"]]
+            case.calling_back = transcript["status"] == "calling_back"
+    return cases
 
 
 @router.get("/system/status")

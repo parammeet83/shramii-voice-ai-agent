@@ -89,6 +89,13 @@ INDEXES: dict[str, list[IndexModel]] = {
         IndexModel([("call_session_id", ASCENDING)], unique=True),
         IndexModel([("visit_id", ASCENDING), ("created_at", DESCENDING)]),
         IndexModel([("created_at", DESCENDING)]),
+        # A visit can have many calls, but only one in progress
+        IndexModel(
+            [("visit_id", ASCENDING)],
+            name="one_call_in_progress",
+            unique=True,
+            partialFilterExpression={"status": "in_progress"},
+        ),
     ],
     EXTRACTED_CUSTOMER_DETAILS: [
         IndexModel([("call_session_id", ASCENDING)]),
@@ -113,7 +120,9 @@ def get_mongo_client() -> MongoClient[Document]:
     return MongoClient(
         get_settings().mongodb_uri.get_secret_value(),
         serverSelectionTimeoutMS=3000,
+        # Like PostgreSQL, return times in the business time zone.
         tz_aware=True,
+        tzinfo=get_settings().tz,
     )
 
 

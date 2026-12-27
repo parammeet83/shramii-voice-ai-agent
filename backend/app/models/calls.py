@@ -5,7 +5,7 @@ be matched with its transcript.
 """
 
 import uuid
-from datetime import datetime
+from datetime import date, datetime
 
 from sqlalchemy import (
     CheckConstraint,
@@ -19,11 +19,20 @@ from sqlalchemy import (
     func,
     text,
 )
+from sqlalchemy.dialects.postgresql import ARRAY
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-from app.core.enums import CallChannel, CallOutcome, EscalationReason, EscalationStatus, Priority
+from app.core.enums import (
+    CallChannel,
+    CallOutcome,
+    EscalationReason,
+    EscalationStatus,
+    Priority,
+    ReviewStage,
+)
 from app.models.base import E164_PATTERN, Base, IdMixin, TimestampMixin, text_enum
 from app.models.people import Customer
+from app.models.reviews import EscalationNote, ExecutiveDecision
 from app.models.scheduling import Visit
 
 
@@ -69,6 +78,9 @@ class HumanEscalation(IdMixin, TimestampMixin, Base):
         CheckConstraint(
             "(status = 'resolved') = (resolved_at IS NOT NULL)", name="resolved_at_set"
         ),
+        CheckConstraint(
+            "(stage = 'completed') = (status = 'resolved')", name="stage_matches_status"
+        ),
         Index(
             "ix_human_escalations_unresolved",
             "created_at",
@@ -86,6 +98,19 @@ class HumanEscalation(IdMixin, TimestampMixin, Base):
     call_session_id: Mapped[uuid.UUID | None]
     reason: Mapped[EscalationReason] = mapped_column(text_enum(EscalationReason, "reason"))
     summary: Mapped[str] = mapped_column(Text)
+    recommended_action: Mapped[str | None] = mapped_column(Text)
+    # What the customer said, word for word, and what they asked for
+    customer_request: Mapped[str | None] = mapped_column(Text)
+    requested_day: Mapped[date | None]
+    requested_slots: Mapped[list[str] | None] = mapped_column(ARRAY(String(32)))
+    requested_location: Mapped[str | None] = mapped_column(Text)
+    stage: Mapped[ReviewStage] = mapped_column(
+        text_enum(ReviewStage, "stage"), server_default=ReviewStage.EXECUTIVE_REVIEW.value
+    )
+    # Set when a person will phone the customer
+    human_call_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # What came of the last call back
+    customer_update: Mapped[str | None] = mapped_column(Text)
     priority: Mapped[Priority] = mapped_column(
         text_enum(Priority, "priority"), server_default=Priority.NORMAL.value
     )
@@ -98,6 +123,12 @@ class HumanEscalation(IdMixin, TimestampMixin, Base):
 
     customer: Mapped[Customer] = relationship()
     visit: Mapped[Visit | None] = relationship()
+    decisions: Mapped[list[ExecutiveDecision]] = relationship(
+        order_by=ExecutiveDecision.created_at, passive_deletes=True
+    )
+    notes: Mapped[list[EscalationNote]] = relationship(
+        order_by=EscalationNote.created_at, passive_deletes=True
+    )
 
 
 class DoNotCallEntry(IdMixin, Base):

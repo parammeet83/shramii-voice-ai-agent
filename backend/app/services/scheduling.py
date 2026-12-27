@@ -12,20 +12,22 @@ Callers own the transaction: these functions flush but never commit.
 """
 
 import uuid
-from datetime import datetime
+from datetime import date, datetime
 
 import structlog
 from sqlalchemy import exists, func, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
-from app.core.enums import AllocationStatus, VisitStatus
+from app.core.config import get_settings
+from app.core.enums import AllocationStatus, SlotCode, VisitStatus
 from app.core.errors import (
     InvalidPeriodError,
     InvalidStateError,
     NotFoundError,
     SlotUnavailableError,
 )
+from app.core.slots import SLOTS
 from app.models import Technician, TechnicianSchedule, Visit
 
 logger = structlog.get_logger(__name__)
@@ -98,6 +100,37 @@ def release_visit(session: Session, visit_id: uuid.UUID) -> bool:
     if released:
         logger.info("visit_released", visit=visit.reference)
     return released
+
+
+def get_booking(session: Session, visit_id: uuid.UUID) -> TechnicianSchedule | None:
+    """The visit's active booking, if it has one."""
+    return session.scalars(
+        select(TechnicianSchedule).where(
+            TechnicianSchedule.visit_id == visit_id,
+            TechnicianSchedule.status == AllocationStatus.BOOKED,
+        )
+    ).one_or_none()
+
+
+def last_released(session: Session, visit_id: uuid.UUID) -> TechnicianSchedule | None:
+    """The booking this visit gave up most recently."""
+    return session.scalars(
+        select(TechnicianSchedule)
+        .where(
+            TechnicianSchedule.visit_id == visit_id,
+            TechnicianSchedule.status == AllocationStatus.RELEASED,
+        )
+        .order_by(TechnicianSchedule.released_at.desc())
+        .limit(1)
+    ).one_or_none()
+
+
+def free_slots(session: Session, visit: Visit, day: date) -> list[SlotCode]:
+    """Slots in which a technician who can repair this appliance is free."""
+    tz = get_settings().tz
+    return [
+        code for code, slot in SLOTS.items() if _candidates(session, visit, *slot.on(day, tz), None)
+    ]
 
 
 def _wait_for_turn(session: Session) -> None:

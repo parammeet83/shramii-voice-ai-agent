@@ -1,51 +1,49 @@
 import { LifeBuoy } from "lucide-react"
 import type { Metadata } from "next"
 
-import { PriorityBadge } from "@/components/badges"
 import { EmptyState } from "@/components/empty-state"
+import { ReviewCase } from "@/components/escalations/review-case"
 import { PageHeader } from "@/components/page-header"
-import { Card, CardContent } from "@/components/ui/card"
-import { getEscalations } from "@/lib/api"
-import { formatDay, formatPhone, sentenceCase } from "@/lib/format"
+import { getEscalations, getSettledEscalations } from "@/lib/api"
 
 export const metadata: Metadata = { title: "Human Escalations" }
 
 export default async function EscalationsPage() {
-  const escalations = await getEscalations()
+  const [open, settled] = await Promise.all([getEscalations(), getSettledEscalations()])
   return (
     <>
       <PageHeader
         title="Human Escalations"
-        description="Unclear or urgent cases that an agent handed to a person."
+        description="Requests the agent must not decide alone. You decide, the agent calls the customer, and the appointment changes only if they accept."
       />
-      {escalations.length === 0 ? (
+      {open.length === 0 ? (
         <EmptyState
           icon={LifeBuoy}
           title="No open cases"
-          description="Cases appear here when an agent cannot decide safely, such as a burning smell or an unclear reply."
+          description="Cases appear here when a customer wants another time, date or place, asks for something else, or reports a danger."
         />
       ) : (
-        <ul className="space-y-3">
-          {escalations.map((escalation) => (
+        <ul className="space-y-4">
+          {open.map((escalation) => (
             <li key={escalation.id}>
-              <Card>
-                <CardContent className="flex flex-wrap items-start justify-between gap-3">
-                  <div>
-                    <p className="font-medium">{escalation.summary}</p>
-                    <p className="mt-1 text-muted-foreground">
-                      {escalation.customer.full_name},{" "}
-                      {formatPhone(escalation.customer.phone_number)}
-                    </p>
-                    <p className="mt-1 text-xs text-muted-foreground">
-                      {sentenceCase(escalation.reason)}, raised {formatDay(escalation.created_at)}
-                    </p>
-                  </div>
-                  <PriorityBadge priority={escalation.priority} />
-                </CardContent>
-              </Card>
+              <ReviewCase escalation={escalation} />
             </li>
           ))}
         </ul>
+      )}
+      {settled.length > 0 && (
+        <details className="mt-8">
+          <summary className="cursor-pointer font-medium">
+            Settled cases ({settled.length})
+          </summary>
+          <ul className="mt-4 space-y-4">
+            {settled.map((escalation) => (
+              <li key={escalation.id}>
+                <ReviewCase escalation={escalation} />
+              </li>
+            ))}
+          </ul>
+        </details>
       )}
     </>
   )

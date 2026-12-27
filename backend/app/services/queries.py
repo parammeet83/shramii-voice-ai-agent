@@ -4,7 +4,7 @@ from datetime import date
 from zoneinfo import ZoneInfo
 
 from sqlalchemy import Case, case, func, select
-from sqlalchemy.orm import InstrumentedAttribute, Session, joinedload
+from sqlalchemy.orm import InstrumentedAttribute, Session, joinedload, selectinload
 from sqlalchemy.sql.base import ExecutableOption
 
 from app.core.enums import (
@@ -106,6 +106,18 @@ def list_allocations(session: Session, day: date, tz: ZoneInfo) -> list[Technici
     )
 
 
+def list_visits(session: Session, day: date, tz: ZoneInfo) -> list[Visit]:
+    start, end = day_bounds(day, tz)
+    return list(
+        session.scalars(
+            select(Visit)
+            .where(Visit.starts_at >= start, Visit.starts_at < end)
+            .options(joinedload(Visit.customer))
+            .order_by(Visit.starts_at, Visit.reference)
+        )
+    )
+
+
 def list_waiting(session: Session) -> list[WaitingListEntry]:
     """Customers still waiting: urgent first, then whoever has waited longest."""
     return list(
@@ -113,23 +125,31 @@ def list_waiting(session: Session) -> list[WaitingListEntry]:
             select(WaitingListEntry)
             .where(WaitingListEntry.status == WaitingStatus.WAITING)
             .options(joinedload(WaitingListEntry.customer))
-            .order_by(_most_urgent_first(WaitingListEntry.priority), WaitingListEntry.joined_at)
+            .order_by(most_urgent_first(WaitingListEntry.priority), WaitingListEntry.joined_at)
         )
     )
 
 
-def list_unresolved_escalations(session: Session) -> list[HumanEscalation]:
-    return list(
-        session.scalars(
-            select(HumanEscalation)
-            .where(HumanEscalation.status != EscalationStatus.RESOLVED)
-            .options(joinedload(HumanEscalation.customer), joinedload(HumanEscalation.visit))
-            .order_by(_most_urgent_first(HumanEscalation.priority), HumanEscalation.created_at)
-        )
+def list_escalations(session: Session, *, resolved: bool, limit: int) -> list[HumanEscalation]:
+    """Open cases by urgency and age, or settled cases with the latest first."""
+    query = select(HumanEscalation).options(
+        joinedload(HumanEscalation.customer),
+        joinedload(HumanEscalation.visit).joinedload(Visit.customer),
+        selectinload(HumanEscalation.decisions),
+        selectinload(HumanEscalation.notes),
     )
+    if resolved:
+        query = query.where(HumanEscalation.status == EscalationStatus.RESOLVED).order_by(
+            HumanEscalation.resolved_at.desc()
+        )
+    else:
+        query = query.where(HumanEscalation.status != EscalationStatus.RESOLVED).order_by(
+            most_urgent_first(HumanEscalation.priority), HumanEscalation.created_at
+        )
+    return list(session.scalars(query.limit(limit)))
 
 
-def _most_urgent_first(column: InstrumentedAttribute[Priority]) -> Case[int]:
+def most_urgent_first(column: InstrumentedAttribute[Priority]) -> Case[int]:
     return case({Priority.URGENT: 0, Priority.HIGH: 1}, value=column, else_=2)
 
 

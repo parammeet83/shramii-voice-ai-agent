@@ -60,16 +60,58 @@ class CallOutcome(StrEnum):
 class EscalationReason(StrEnum):
     SAFETY_RISK = "safety_risk"
     UNCLEAR_RESPONSE = "unclear_response"
+    LOW_CONFIDENCE = "low_confidence"
     SLOT_UNAVAILABLE = "slot_unavailable"
+    SCHEDULING_CONFLICT = "scheduling_conflict"
     UNANSWERED_QUESTION = "unanswered_question"
+    UNSUPPORTED_REQUEST = "unsupported_request"
     UNREACHABLE = "unreachable"
     CUSTOMER_REQUEST = "customer_request"
+    DIFFERENT_TIME = "different_time"
+    DIFFERENT_LOCATION = "different_location"
 
 
 class EscalationStatus(StrEnum):
     OPEN = "open"
     IN_PROGRESS = "in_progress"
     RESOLVED = "resolved"
+
+
+class ReviewStage(StrEnum):
+    """Where an executive review case stands. Allowed moves are in app.services.reviews."""
+
+    EXECUTIVE_REVIEW = "executive_review"
+    PENDING_CUSTOMER_ACCEPTANCE = "pending_customer_acceptance"
+    EXECUTIVE_WILL_CALL = "executive_will_call"
+    COMPLETED = "completed"
+
+
+class ReviewAction(StrEnum):
+    """What an executive can decide about a case."""
+
+    ACCEPT = "accept"
+    REJECT = "reject"
+    CLARIFY = "clarify"
+    MOVE = "move"
+    KEEP = "keep"
+    CANCEL = "cancel"
+    HUMAN_CALL = "human_call"
+
+
+class CallbackStatus(StrEnum):
+    """What came of calling the customer back about a decision."""
+
+    PENDING = "pending"
+    ACCEPTED = "accepted"
+    REJECTED = "rejected"
+    # The customer answered the executive's question
+    ANSWERED = "answered"
+    NO_ANSWER = "no_answer"
+    OPTED_OUT = "opted_out"
+    # The customer accepted, but the time was no longer free
+    SLOT_TAKEN = "slot_taken"
+    # The executive had already agreed it with the customer
+    NOT_NEEDED = "not_needed"
 
 
 class SlotCode(StrEnum):

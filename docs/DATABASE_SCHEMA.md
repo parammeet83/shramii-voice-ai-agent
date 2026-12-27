@@ -15,6 +15,8 @@ erDiagram
     technicians ||--o{ technician_schedules : "is booked in"
     visits ||--o{ call_responses : receives
     visits |o--o{ human_escalations : raises
+    human_escalations ||--o{ executive_decisions : "is decided by"
+    human_escalations ||--o{ escalation_notes : "has"
     visits |o--o| waiting_list : "is created from"
 ```
 
@@ -26,12 +28,17 @@ erDiagram
 | `technician_schedules` | Which technician attends which visit, and when | No overlapping bookings per technician. One active booking per visit |
 | `waiting_list` | Appliance, preferred date and slot, priority | A customer can wait once at a time. `scheduled` requires a linked visit |
 | `call_responses` | One row per customer response in a call | Unique order within a call. `no_answer` has no key or text |
-| `human_escalations` | Cases handed to a person, with a one-line summary | `resolved` requires a resolution time |
+| `human_escalations` | Cases handed to a person, with a summary, a recommended action, the time of a personal call, and the answer to the call back | `resolved` requires a resolution time and a completed review |
+| `executive_decisions` | Each decision on a case, its proposal, and the result of the call back | A proposed time has a start and an end |
+| `escalation_notes` | Executives' notes on a case | Deleted with the case |
 | `do_not_call_registry` | Numbers that must not be called | Unique by number. Survives deletion of the customer |
 
 Every table has a UUID primary key and a creation time (`joined_at`, `responded_at` or
 `requested_at` where that says more). Rows that change also have `updated_at`. All times are stored
 with a time zone.
+
+LangGraph keeps the state of each call in its own tables, in a separate schema named `langgraph`.
+The library creates and manages them, so they are not part of our models or migrations.
 
 ### Indexes
 
@@ -81,12 +88,12 @@ Validators require the fields below and allow others.
 
 | Collection | Required fields | Indexes besides `_id` |
 | --- | --- | --- |
-| `call_transcripts` | `channel`, `turns` (speaker, text, time) | call session (unique), visit and time, time |
+| `call_transcripts` | `channel`, `turns` (speaker, text, time) | call session (unique), visit and time, time, one call in progress per visit |
 | `extracted_customer_details` | `source_text`, `extracted` | call session, visit and time |
 | `agent_decision_logs` | `agent`, `decision`, `reason`, `sent_to_human` | call session and time, visit and time, sent to human and time |
 | `rag_interaction_logs` | `question`, `answered` | call session, answered and time |
 
-An example of the shape an `agent_decision_logs` document will have:
+An example `agent_decision_logs` document, shortened:
 
 ```json
 {
@@ -95,8 +102,9 @@ An example of the shape an `agent_decision_logs` document will have:
   "visit_id": "9d3f7a52-1f7c-5c0b-a1de-7b1c2e4f6a88",
   "created_at": { "$date": "2026-01-05T10:15:00Z" },
   "agent": "decision",
-  "decision": "escalate_to_human",
-  "reason": "Customer reported a burning smell",
+  "decision": "HUMAN_HANDOFF",
+  "reason": "Possible danger: There is a burning smell from the machine",
+  "method": "rules",
   "sent_to_human": true
 }
 ```
@@ -107,7 +115,7 @@ An example of the shape an `agent_decision_logs` document will have:
 db.agent_decision_logs.find({ sent_to_human: true }).sort({ created_at: -1 })
 ```
 
-The collection is empty until the agents are built.
+The collection is empty until the first call.
 
 ## Demo data
 

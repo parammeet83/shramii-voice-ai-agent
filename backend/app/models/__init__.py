@@ -3,6 +3,7 @@
 from app.models.base import Base
 from app.models.calls import CallResponse, DoNotCallEntry, HumanEscalation
 from app.models.people import Customer, Technician
+from app.models.reviews import EscalationNote, ExecutiveDecision
 from app.models.scheduling import TechnicianSchedule, Visit, WaitingListEntry
 
 __all__ = [
@@ -10,6 +11,8 @@ __all__ = [
     "CallResponse",
     "Customer",
     "DoNotCallEntry",
+    "EscalationNote",
+    "ExecutiveDecision",
     "HumanEscalation",
     "Technician",
     "TechnicianSchedule",

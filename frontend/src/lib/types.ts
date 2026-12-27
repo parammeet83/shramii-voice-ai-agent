@@ -104,12 +104,158 @@ export type Escalation = {
   id: string
   reason: string
   summary: string
+  recommended_action: string | null
+  human_call_at: string | null
+  customer_update: string | null
+  stage: ReviewStage
+  customer_request: string | null
+  requested_day: string | null
+  requested_slots: SlotCode[] | null
+  requested_location: string | null
+  decisions: ExecutiveDecision[]
+  notes: { id: string; author: string; note: string; created_at: string }[]
   priority: Priority
   status: "open" | "in_progress" | "resolved"
   assigned_to: string | null
   created_at: string
   customer: Customer
   visit_id: string | null
+  visit: Visit | null
+  conversation_history: Turn[] | null
+}
+
+export type ReviewStage =
+  | "executive_review"
+  | "pending_customer_acceptance"
+  | "executive_will_call"
+  | "completed"
+
+export type ReviewAction =
+  | "accept"
+  | "reject"
+  | "clarify"
+  | "move"
+  | "keep"
+  | "cancel"
+  | "human_call"
+
+export type CallbackStatus =
+  | "pending"
+  | "accepted"
+  | "rejected"
+  | "answered"
+  | "no_answer"
+  | "opted_out"
+  | "slot_taken"
+  | "not_needed"
+
+export type ExecutiveDecision = {
+  id: string
+  action: ReviewAction
+  decided_by: string
+  notes: string
+  proposed_starts_at: string | null
+  proposed_ends_at: string | null
+  proposed_address: string | null
+  message: string | null
+  callback_status: CallbackStatus
+  callback_attempts: number
+  customer_answer: string | null
+  created_at: string
+}
+
+export type Turn = { speaker: "agent" | "customer" | "system"; text: string; at: string }
+
+export type ExtractedDetails = {
+  appliance_type: Appliance | null
+  problem_description: string | null
+  address_landmark: string | null
+  preferred_time_slot: SlotCode | null
+  urgency_level: Priority
+  language: "en" | "hi" | "hinglish"
+  confidence: number
+  missing_fields: string[]
+  requires_human: boolean
+}
+
+export type DecisionType =
+  | "CONFIRM_VISIT"
+  | "CANCEL_VISIT"
+  | "RESCHEDULE_VISIT"
+  | "ASSIGN_WAITLIST_CUSTOMER"
+  | "HUMAN_HANDOFF"
+  | "NO_ANSWER_RETRY"
+  | "INVALID_INPUT_RETRY"
+  | "DO_NOT_CALL"
+
+export type CallStatus =
+  | "in_progress"
+  | "no_answer"
+  | "not_called"
+  | "waiting_for_human"
+  | "calling_back"
+  | "completed"
+
+export type Call = {
+  call_id: string
+  visit_id: string
+  customer_name: string
+  call_status: CallStatus
+  /** callback: press 1 or 2 about a proposal. callback_reply: answer the executive's question */
+  expects: "key" | "reply" | "callback" | "callback_reply" | null
+  conversation_language: "en" | "hi"
+  conversation_history: Turn[]
+  extracted_details: ExtractedDetails | null
+  decisions: { decision: DecisionType; reason: string; method: string }[]
+  errors: { step: string; message: string; at: string }[]
+}
+
+export type CustomerReply =
+  | { type: "key" | "text"; value: string }
+  | { type: "no_answer" | "hang_up" }
+
+export type OperatorDecision = {
+  action: ReviewAction
+  /** The customer already agreed, so the agent does not call back */
+  agreed: boolean
+  slot?: SlotCode
+  day?: string
+  call_at?: string
+  address?: string
+  message?: string
+  operator: string
+  notes: string
+}
+
+export type ActionResult = { call: Call } | { error: string }
+
+export type Conversation = {
+  call_id: string
+  visit_reference: string | null
+  customer_name: string | null
+  status: CallStatus
+  turns: Turn[]
+  extracted_details: ExtractedDetails | null
+  extraction_method: string | null
+  created_at: string
+}
+
+export type AgentDecision = {
+  id: string
+  customer_name: string | null
+  agent: "calling" | "detail" | "decision"
+  decision: string
+  reason: string
+  method: string | null
+  sent_to_human: boolean
+  created_at: string
+}
+
+export type AgentStatus = {
+  mode: "language_model" | "deterministic_fallback"
+  provider: string | null
+  model: string | null
+  note: string | null
 }
 
 export type DatabaseHealth = {

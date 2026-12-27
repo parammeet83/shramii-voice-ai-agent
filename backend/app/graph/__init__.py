@@ -1,1 +1,1 @@
-"""LangGraph state and workflow. Built in later phases (docs/DEVELOPMENT_PLAN.md)."""
+"""LangGraph state and workflow."""

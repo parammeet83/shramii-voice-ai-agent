@@ -1,4 +1,13 @@
-import type { Appliance, SlotCode, VisitStatus } from "@/lib/types"
+import type {
+  Appliance,
+  CallbackStatus,
+  CallStatus,
+  DecisionType,
+  ReviewAction,
+  ReviewStage,
+  SlotCode,
+  VisitStatus,
+} from "@/lib/types"
 
 export const APPLIANCE_LABELS: Record<Appliance, string> = {
   refrigerator: "Refrigerator",
@@ -23,6 +32,62 @@ export const SLOT_LABELS: Record<SlotCode, string> = {
   evening: "Evening",
 }
 
+/** The fixed visit times, as in backend/app/core/slots.py */
+export const SLOT_TIMES: Record<SlotCode, string> = {
+  morning: "9–11 am",
+  late_morning: "11 am–1 pm",
+  afternoon: "2–4 pm",
+  evening: "4–6 pm",
+}
+
+export const DECISION_LABELS: Record<DecisionType, string> = {
+  CONFIRM_VISIT: "Visit confirmed",
+  CANCEL_VISIT: "Visit cancelled",
+  RESCHEDULE_VISIT: "Visit moved",
+  ASSIGN_WAITLIST_CUSTOMER: "Free slot given to the waiting list",
+  HUMAN_HANDOFF: "Sent to the customer care executive",
+  NO_ANSWER_RETRY: "Call again later",
+  INVALID_INPUT_RETRY: "Asked again after a wrong choice",
+  DO_NOT_CALL: "Added to the do-not-call list",
+}
+
+export const STAGE_LABELS: Record<ReviewStage, string> = {
+  executive_review: "Needs your decision",
+  pending_customer_acceptance: "Waiting for the customer",
+  executive_will_call: "You will phone",
+  completed: "Settled",
+}
+
+export const REVIEW_ACTION_LABELS: Record<ReviewAction, string> = {
+  accept: "Request accepted",
+  reject: "Request rejected",
+  clarify: "Question asked",
+  move: "Another time proposed",
+  keep: "Appointment kept",
+  cancel: "Cancellation proposed",
+  human_call: "Personal call planned",
+}
+
+export const CALLBACK_LABELS: Record<CallbackStatus, string> = {
+  pending: "Calling the customer",
+  accepted: "Customer accepted",
+  rejected: "Customer did not accept",
+  answered: "Customer answered",
+  no_answer: "No answer",
+  opted_out: "Asked for no more calls",
+  slot_taken: "Accepted, but the time was taken",
+  not_needed: "Agreed directly",
+}
+
+export const CALL_STATUS_LABELS: Record<CallStatus, string> = {
+  in_progress: "In progress",
+  no_answer: "No answer",
+  not_called: "Not called",
+  waiting_for_human: "With the executive",
+  calling_back: "Calling back",
+  completed: "Completed",
+}
+
 export const LANGUAGE_LABELS = { en: "English", hi: "Hindi" } as const
 
 /** The API sends dates and times in the business time zone, so no conversion is needed here. */
@@ -33,6 +98,11 @@ export function formatDay(isoDate: string): string {
     month: "short",
     timeZone: "UTC",
   })
+}
+
+/** "2026-01-05T09:20:00+05:30" to "Mon, 5 Jan, 9:20 am" */
+export function formatMoment(iso: string): string {
+  return `${formatDay(iso)}, ${formatTime(iso)}`
 }
 
 /** "2026-01-05T09:00:00+05:30" or "09:00:00" to "9 am" */
