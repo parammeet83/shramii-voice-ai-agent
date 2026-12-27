@@ -36,6 +36,7 @@ AGENT_OF_STEP = {
     "ask_details": "detail",
     "wait_for_reply": "detail",
     "read_details": "detail",
+    "answer_question": "detail",
     "decide": "decision",
     "repeat_menu": "decision",
     "change_schedule": "decision",
@@ -64,11 +65,16 @@ def build_graph() -> StateGraph[CallState, None, CallState, CallState]:
     )
     graph.add_edge("play_menu", "wait_for_key")
     graph.add_edge("wait_for_key", "read_key")
-    graph.add_conditional_edges("read_key", calling.after_key, ["ask_details", "decide"])
+    graph.add_conditional_edges(
+        "read_key", calling.after_key, ["ask_details", "answer_question", "decide"]
+    )
 
     graph.add_edge("ask_details", "wait_for_reply")
     graph.add_edge("wait_for_reply", "read_details")
-    graph.add_conditional_edges("read_details", detail.after_reply, ["ask_details", "decide"])
+    graph.add_conditional_edges(
+        "read_details", detail.after_reply, ["ask_details", "answer_question", "decide"]
+    )
+    graph.add_conditional_edges("answer_question", detail.after_question, ["ask_details", "decide"])
 
     graph.add_conditional_edges(
         "decide",

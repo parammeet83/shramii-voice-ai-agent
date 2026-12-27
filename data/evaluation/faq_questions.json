@@ -1,0 +1,265 @@
+{
+  "about": "40 labelled questions, written before the first run",
+  "exact_example_requested_by_owner": "how much time does gas refill take price",
+  "answerable": [
+    {
+      "question": "Fridge ke gas refill mein kitne paise lagenge?",
+      "booked_appliance": "refrigerator",
+      "expected": "fridge_gas_refill"
+    },
+    {
+      "question": "what would I pay just for the technician visit",
+      "booked_appliance": null,
+      "expected": "visit_charge"
+    },
+    {
+      "question": "मुझे सिर्फ़ विज़िट की फीस बताइए",
+      "booked_appliance": null,
+      "expected": "visit_charge"
+    },
+    {
+      "question": "thermostat change karne ka rate",
+      "booked_appliance": "refrigerator",
+      "expected": "fridge_thermostat"
+    },
+    {
+      "question": "washing machine ka pump badalna hai, kharcha?",
+      "booked_appliance": "washing_machine",
+      "expected": "washer_drain_pump"
+    },
+    {
+      "question": "price for cleaning the drum please",
+      "booked_appliance": "washing_machine",
+      "expected": "washer_drum_cleaning"
+    },
+    {
+      "question": "AC cleaning charges",
+      "booked_appliance": "air_conditioner",
+      "expected": "ac_service"
+    },
+    {
+      "question": "एसी की गैस भरवानी है, कितना खर्च होगा",
+      "booked_appliance": "air_conditioner",
+      "expected": "ac_gas_refill"
+    },
+    {
+      "question": "microwave ki plate toot gayi, nayi kitne ki hai",
+      "booked_appliance": "microwave",
+      "expected": "microwave_plate"
+    },
+    {
+      "question": "gas refill ka charge kitna hai",
+      "booked_appliance": "air_conditioner",
+      "expected": "ac_gas_refill"
+    },
+    {
+      "question": "at what times do your technicians come",
+      "booked_appliance": null,
+      "expected": "visit_times"
+    },
+    {
+      "question": "do you repair microwaves and fridges",
+      "booked_appliance": null,
+      "expected": "appliances"
+    },
+    {
+      "question": "repair mein kitna time lagega",
+      "booked_appliance": null,
+      "expected": "duration"
+    },
+    {
+      "question": "agar part nahi hua to kya hoga",
+      "booked_appliance": null,
+      "expected": "spare_parts"
+    },
+    {
+      "question": "can I pay cash",
+      "booked_appliance": null,
+      "expected": "payment"
+    },
+    {
+      "question": "कार्ड से पैसे दे सकते हैं?",
+      "booked_appliance": null,
+      "expected": "payment"
+    },
+    {
+      "question": "paisa dene ke baad receipt milegi",
+      "booked_appliance": null,
+      "expected": "bill"
+    },
+    {
+      "question": "is the repair under guarantee",
+      "booked_appliance": null,
+      "expected": "repair_warranty"
+    },
+    {
+      "question": "मेरा अपॉइंटमेंट रद्द करने पर पैसे लगेंगे?",
+      "booked_appliance": null,
+      "expected": "change_visit"
+    },
+    {
+      "question": "mujhe ghar par hona chahiye kya jab technician aaye",
+      "booked_appliance": null,
+      "expected": "adult_at_home"
+    }
+  ],
+  "not_answerable": [
+    {
+      "question": "how much time does gas refill take price",
+      "booked_appliance": null,
+      "expected": "not known, pass to a person"
+    },
+    {
+      "question": "What is the cost of a new compressor?",
+      "booked_appliance": "refrigerator",
+      "expected": "not known, pass to a person"
+    },
+    {
+      "question": "fridge ka door change karne ka price",
+      "booked_appliance": "refrigerator",
+      "expected": "not known, pass to a person"
+    },
+    {
+      "question": "वॉशिंग मशीन की मोटर बदलने का खर्च कितना है?",
+      "booked_appliance": "washing_machine",
+      "expected": "not known, pass to a person"
+    },
+    {
+      "question": "gas refill price and also warranty and timing",
+      "booked_appliance": "refrigerator",
+      "expected": "not known, pass to a person"
+    },
+    {
+      "question": "do you repair laptops",
+      "booked_appliance": null,
+      "expected": "not known, pass to a person"
+    },
+    {
+      "question": "क्या आप गीज़र ठीक करते हैं?",
+      "booked_appliance": null,
+      "expected": "not known, pass to a person"
+    },
+    {
+      "question": "will you give me a discount on the visit charge",
+      "booked_appliance": null,
+      "expected": "not known, pass to a person"
+    },
+    {
+      "question": "can I pay in EMI",
+      "booked_appliance": null,
+      "expected": "not known, pass to a person"
+    },
+    {
+      "question": "kya aap Sunday ko aate ho",
+      "booked_appliance": null,
+      "expected": "not known, pass to a person"
+    },
+    {
+      "question": "how many technicians do you have",
+      "booked_appliance": null,
+      "expected": "not known, pass to a person"
+    },
+    {
+      "question": "AC installation price",
+      "booked_appliance": "air_conditioner",
+      "expected": "not known, pass to a person"
+    },
+    {
+      "question": "microwave ka gas refill kitne ka hai",
+      "booked_appliance": "microwave",
+      "expected": "not known, pass to a person"
+    },
+    {
+      "question": "is the warranty valid if I open the machine myself",
+      "booked_appliance": null,
+      "expected": "not known, pass to a person"
+    },
+    {
+      "question": "what is the technician's phone number",
+      "booked_appliance": null,
+      "expected": "not known, pass to a person"
+    },
+    {
+      "question": "purana fridge bechna hai, kitne paise milenge",
+      "booked_appliance": "refrigerator",
+      "expected": "not known, pass to a person"
+    },
+    {
+      "question": "क्या तकनीशियन रात को आ सकते हैं?",
+      "booked_appliance": null,
+      "expected": "not known, pass to a person"
+    },
+    {
+      "question": "AC aur fridge dono ki gas ka price",
+      "booked_appliance": "air_conditioner",
+      "expected": "not known, pass to a person"
+    },
+    {
+      "question": "how much will the total repair cost with parts",
+      "booked_appliance": "washing_machine",
+      "expected": "not known, pass to a person"
+    },
+    {
+      "question": "payment kiya tha par bill mein price galat hai",
+      "booked_appliance": null,
+      "expected": "not known, pass to a person"
+    }
+  ],
+  "second_visit": {
+    "about": "Added for the policy of 2026-12-28. Separate from the 40 questions above, which did not change.",
+    "answerable": [
+      {
+        "question": "Is there a charge for a second visit?",
+        "booked_appliance": null,
+        "expected": "visit_charge"
+      },
+      {
+        "question": "Second visit ke paise lagenge kya?",
+        "booked_appliance": null,
+        "expected": "visit_charge"
+      },
+      {
+        "question": "दूसरी विज़िट का चार्ज लगेगा क्या?",
+        "booked_appliance": null,
+        "expected": "visit_charge"
+      },
+      {
+        "question": "dusri visit ka extra charge hai kya",
+        "booked_appliance": null,
+        "expected": "visit_charge"
+      },
+      {
+        "question": "Do I pay the visit charge if I say no to the repair?",
+        "booked_appliance": null,
+        "expected": "visit_charge"
+      }
+    ],
+    "not_answerable": [
+      {
+        "question": "teesri visit ka charge kitna hai",
+        "booked_appliance": null,
+        "expected": "not known, pass to a person"
+      },
+      {
+        "question": "can I get a discount on the second visit",
+        "booked_appliance": null,
+        "expected": "not known, pass to a person"
+      },
+      {
+        "question": "If I decline now and call you next month, is the visit charge taken again?",
+        "booked_appliance": null,
+        "expected": "not known, pass to a person"
+      },
+      {
+        "question": "क्या पहली विज़िट पर छूट मिलेगी?",
+        "booked_appliance": null,
+        "expected": "not known, pass to a person"
+      },
+      {
+        "question": "Is the third visit charged?",
+        "booked_appliance": null,
+        "expected": "not known, pass to a person"
+      }
+    ]
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "source": "Assignment PDF, page 2, word for word",
+  "cases": [
+    {
+      "number": 1,
+      "customer_behaviour": "Presses 7",
+      "exact_words": null,
+      "expected_result": "Menu repeated. After three wrong keys, a person"
+    },
+    {
+      "number": 2,
+      "customer_behaviour": "Does not answer",
+      "exact_words": null,
+      "expected_result": "Saved, slot kept, to be called again"
+    },
+    {
+      "number": 3,
+      "customer_behaviour": "Presses 1, then says “Actually, I will not be home”",
+      "exact_words": "Actually, I will not be home",
+      "expected_result": "Not confirmed. The agent asks for another time"
+    },
+    {
+      "number": 4,
+      "customer_behaviour": "Says “Come sometime after lunch, maybe”",
+      "exact_words": "Come sometime after lunch, maybe",
+      "expected_result": "No time is guessed. The executive decides"
+    },
+    {
+      "number": 5,
+      "customer_behaviour": "Asks for a slot that is already full",
+      "exact_words": null,
+      "expected_result": "Booking unchanged. The executive sees the free times"
+    },
+    {
+      "number": 6,
+      "customer_behaviour": "Reports a burning smell from the appliance",
+      "exact_words": null,
+      "expected_result": "Told to keep away, not to touch the appliance, plug or socket, and to use the main breaker only if safe. Urgent case for a person"
+    },
+    {
+      "number": 7,
+      "customer_behaviour": "Asks “How much will the repair cost?”, which the agent does not know",
+      "exact_words": "How much will the repair cost?",
+      "expected_result": "Says it does not know, and passes the question to a person"
+    },
+    {
+      "number": 8,
+      "customer_behaviour": "Says “Do not call me again”",
+      "exact_words": "Do not call me again",
+      "expected_result": "Number registered and never called again"
+    }
+  ]
+}

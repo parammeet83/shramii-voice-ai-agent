@@ -17,6 +17,7 @@ from app.database.mongo import (
     AGENT_DECISION_LOGS,
     CALL_TRANSCRIPTS,
     EXTRACTED_CUSTOMER_DETAILS,
+    RAG_INTERACTION_LOGS,
     Document,
     get_mongo_database,
 )
@@ -120,6 +121,17 @@ def find_extraction(key: str) -> Document | None:
     """A reply that was already read, when a step runs twice."""
     query = {"_id": key, "reading": {"$exists": True}}
     return get_mongo_database()[EXTRACTED_CUSTOMER_DETAILS].find_one(query)
+
+
+def find_question(key: str) -> Document | None:
+    return get_mongo_database()[RAG_INTERACTION_LOGS].find_one({"_id": key})
+
+
+def save_question(key: str, state: CallState, question: str, **details: Any) -> Document:
+    """Record a question, and what was or was not answered from the approved list."""
+    document = {**_identity(state), "question": question, **details}
+    _insert_once(RAG_INTERACTION_LOGS, key, document)
+    return document
 
 
 def open_transcript(state: CallState) -> None:

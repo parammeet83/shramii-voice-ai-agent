@@ -169,8 +169,11 @@ class AgentStatusOut(BaseModel):
     mode: Literal["language_model", "deterministic_fallback"]
     provider: str | None
     model: str | None
-    # Why the fallback is used
+    # Why the fallback is used, or why the model cannot be asked now
     note: str | None
+    # Requests to the model in the last 24 hours, and how many are allowed
+    requests_used: int
+    requests_allowed: int
     tracing: bool
     agents: list[AgentInfo]
     calls_by_status: dict[str, int]

@@ -257,7 +257,10 @@ export type AgentStatus = {
   mode: "language_model" | "deterministic_fallback"
   provider: string | null
   model: string | null
+  /** Why no model is used, or why it cannot be asked now */
   note: string | null
+  requests_used: number
+  requests_allowed: number
 }
 
 export type DatabaseHealth = {

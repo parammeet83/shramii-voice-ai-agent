@@ -1,0 +1,252 @@
+{
+  "note": "FICTIONAL SAMPLE DATA for a demo. Not real Shramii prices. Approved by the project owner on 2026-12-28.",
+  "currency": "INR",
+  "tax": "Included in every price",
+  "entries": [
+    {
+      "id": "visit_charge",
+      "label": "Fictional sample rate, tax included",
+      "status": "approved for demo",
+      "appliance": null,
+      "required_subjects": [
+        "visit",
+        "price"
+      ],
+      "name_en": "The technician's visit",
+      "name_hi": "तकनीशियन की विज़िट",
+      "amount_inr": 299,
+      "unit": "for the first visit of a repair",
+      "includes": "Travel and finding the fault",
+      "not_included": "Repair work and parts",
+      "condition": "It is payable even if you decline the repair. A second visit for the same unresolved repair has no additional visit charge. A new or unrelated repair is a separate visit with the normal visit charge. Repair parts and labour are charged separately.",
+      "answer_en": "The technician's first visit for a repair costs [PRICE]. It is payable even if you decline the repair. A second visit for the same unresolved repair has no additional visit charge. A new or unrelated repair is a separate visit with the normal visit charge. Repair parts and labour are charged separately.",
+      "answer_hi": "किसी मरम्मत के लिए तकनीशियन की पहली विज़िट का शुल्क [PRICE] है। मरम्मत न करवाने पर भी यह देना होगा। उसी अधूरी मरम्मत के लिए दूसरी विज़िट पर कोई अतिरिक्त विज़िट चार्ज नहीं लगता। नई या अलग मरम्मत एक अलग विज़िट मानी जाती है और उस पर सामान्य विज़िट चार्ज लगता है। मरम्मत के पार्ट्स और लेबर का शुल्क अलग है।",
+      "questions": [
+        "What is the visit charge?",
+        "How much is the inspection fee?",
+        "विज़िट का चार्ज कितना है?",
+        "तकनीशियन के आने का शुल्क क्या है?",
+        "Visit ka charge kitna hai?",
+        "Technician ke aane ki fees kitni hai?"
+      ],
+      "values": {}
+    },
+    {
+      "id": "fridge_gas_refill",
+      "label": "Fictional sample rate, tax included",
+      "status": "approved for demo",
+      "appliance": "refrigerator",
+      "required_subjects": [
+        "gas_refill",
+        "price"
+      ],
+      "name_en": "A refrigerator gas refill",
+      "name_hi": "फ्रिज में गैस भरवाने",
+      "amount_inr": 2400,
+      "unit": "per refrigerator",
+      "includes": "Gas and labour",
+      "not_included": "Repair of a leaking pipe",
+      "condition": "The visit charge is added. Repair of a leaking pipe is not included.",
+      "answer_en": "A refrigerator gas refill costs [PRICE] per refrigerator. The visit charge is added. Repair of a leaking pipe is not included.",
+      "answer_hi": "फ्रिज में गैस भरवाने का शुल्क [PRICE] प्रति फ्रिज है। विज़िट चार्ज अलग से लगता है। पाइप की मरम्मत शामिल नहीं है।",
+      "questions": [
+        "How much is a fridge gas refill?",
+        "What does it cost to fill gas in the refrigerator?",
+        "फ्रिज में गैस भरवाने का खर्च कितना है?",
+        "फ्रिज गैस रिफिल का दाम क्या है?",
+        "Fridge mein gas bharwane ka kharcha kitna hai?",
+        "Fridge gas refill ka rate kya hai?"
+      ],
+      "values": {}
+    },
+    {
+      "id": "fridge_thermostat",
+      "label": "Fictional sample rate, tax included",
+      "status": "approved for demo",
+      "appliance": "refrigerator",
+      "required_subjects": [
+        "thermostat",
+        "price"
+      ],
+      "name_en": "Replacing a refrigerator thermostat",
+      "name_hi": "फ्रिज का थर्मोस्टेट बदलने",
+      "amount_inr": 1100,
+      "unit": "per thermostat",
+      "includes": "Part and labour",
+      "not_included": "Other parts",
+      "condition": "The visit charge is added. For single-door and double-door models.",
+      "answer_en": "Replacing a refrigerator thermostat costs [PRICE] per thermostat. The visit charge is added. For single-door and double-door models.",
+      "answer_hi": "फ्रिज का थर्मोस्टेट बदलने का शुल्क [PRICE] प्रति थर्मोस्टेट है। विज़िट चार्ज अलग से लगता है। यह सिंगल डोर और डबल डोर मॉडल के लिए है।",
+      "questions": [
+        "How much is a fridge thermostat?",
+        "What is the thermostat replacement price?",
+        "थर्मोस्टेट बदलने का खर्च कितना है?",
+        "फ्रिज के थर्मोस्टेट की कीमत क्या है?",
+        "Thermostat badalne ka kharcha kitna hai?",
+        "Fridge thermostat ka price kya hai?"
+      ],
+      "values": {}
+    },
+    {
+      "id": "washer_drain_pump",
+      "label": "Fictional sample rate, tax included",
+      "status": "approved for demo",
+      "appliance": "washing_machine",
+      "required_subjects": [
+        "drain_pump",
+        "price"
+      ],
+      "name_en": "Replacing a washing machine drain pump",
+      "name_hi": "वॉशिंग मशीन का ड्रेन पंप बदलने",
+      "amount_inr": 1600,
+      "unit": "per pump",
+      "includes": "Part and labour",
+      "not_included": "Pipes and other parts",
+      "condition": "The visit charge is added. Pipes are not included.",
+      "answer_en": "Replacing a washing machine drain pump costs [PRICE] per pump. The visit charge is added. Pipes are not included.",
+      "answer_hi": "वॉशिंग मशीन का ड्रेन पंप बदलने का शुल्क [PRICE] प्रति पंप है। विज़िट चार्ज अलग से लगता है। पाइप शामिल नहीं हैं।",
+      "questions": [
+        "How much does a drain pump cost?",
+        "What is the price to replace the washing machine pump?",
+        "ड्रेन पंप बदलने का खर्च कितना है?",
+        "वॉशिंग मशीन के पंप की कीमत क्या है?",
+        "Drain pump badalne ka kharcha kitna hai?",
+        "Washing machine pump ka rate kya hai?"
+      ],
+      "values": {}
+    },
+    {
+      "id": "washer_drum_cleaning",
+      "label": "Fictional sample rate, tax included",
+      "status": "approved for demo",
+      "appliance": "washing_machine",
+      "required_subjects": [
+        "drum_cleaning",
+        "price"
+      ],
+      "name_en": "Washing machine drum cleaning",
+      "name_hi": "वॉशिंग मशीन के ड्रम की सफाई",
+      "amount_inr": 700,
+      "unit": "per machine",
+      "includes": "Cleaning material and labour",
+      "not_included": "Parts",
+      "condition": "The visit charge is added. Parts are not included.",
+      "answer_en": "Washing machine drum cleaning costs [PRICE] per machine. The visit charge is added. Parts are not included.",
+      "answer_hi": "वॉशिंग मशीन के ड्रम की सफाई का शुल्क [PRICE] प्रति मशीन है। विज़िट चार्ज अलग से लगता है। पार्ट्स शामिल नहीं हैं।",
+      "questions": [
+        "How much is drum cleaning?",
+        "What do you charge to clean the washing machine drum?",
+        "ड्रम की सफाई का खर्च कितना है?",
+        "वॉशिंग मशीन की सफाई का दाम क्या है?",
+        "Drum cleaning ka charge kitna hai?",
+        "Washing machine ki safai ka kharcha kitna hai?"
+      ],
+      "values": {}
+    },
+    {
+      "id": "ac_service",
+      "label": "Fictional sample rate, tax included",
+      "status": "approved for demo",
+      "appliance": "air_conditioner",
+      "required_subjects": [
+        "ac_service",
+        "price"
+      ],
+      "name_en": "AC servicing",
+      "name_hi": "एसी की सर्विस",
+      "amount_inr": 599,
+      "unit": "per AC",
+      "includes": "Cleaning the filter, coil and drain pipe",
+      "not_included": "Gas and parts",
+      "condition": "The visit charge is added. Gas and parts are not included.",
+      "answer_en": "AC servicing costs [PRICE] per AC. The visit charge is added. Gas and parts are not included.",
+      "answer_hi": "एसी की सर्विस का शुल्क [PRICE] प्रति एसी है। विज़िट चार्ज अलग से लगता है। गैस और पार्ट्स शामिल नहीं हैं।",
+      "questions": [
+        "How much is an AC service?",
+        "What is the price of AC cleaning?",
+        "एसी सर्विस का खर्च कितना है?",
+        "एसी की सफाई का दाम क्या है?",
+        "AC service ka charge kitna hai?",
+        "AC ki safai ka kharcha kitna hai?"
+      ],
+      "values": {}
+    },
+    {
+      "id": "ac_gas_refill",
+      "label": "Fictional sample rate, tax included",
+      "status": "approved for demo",
+      "appliance": "air_conditioner",
+      "required_subjects": [
+        "gas_refill",
+        "price"
+      ],
+      "name_en": "An AC gas refill",
+      "name_hi": "एसी में गैस भरवाने",
+      "amount_inr": 2800,
+      "unit": "per AC",
+      "includes": "Gas and labour",
+      "not_included": "Repair of a leaking pipe",
+      "condition": "The visit charge is added. For ACs up to [SIZE]. Repair of a leaking pipe is not included.",
+      "answer_en": "An AC gas refill costs [PRICE] per AC. The visit charge is added. For ACs up to [SIZE]. Repair of a leaking pipe is not included.",
+      "answer_hi": "एसी में गैस भरवाने का शुल्क [PRICE] प्रति एसी है। विज़िट चार्ज अलग से लगता है। यह [SIZE] तक के एसी के लिए है। पाइप की मरम्मत शामिल नहीं है।",
+      "questions": [
+        "How much is an AC gas refill?",
+        "What does it cost to fill gas in the AC?",
+        "एसी में गैस भरवाने का खर्च कितना है?",
+        "एसी गैस रिफिल का दाम क्या है?",
+        "AC mein gas bharwane ka kharcha kitna hai?",
+        "AC gas refill ka rate kya hai?"
+      ],
+      "values": {
+        "SIZE": {
+          "en": "1.5 ton",
+          "hi": "1.5 टन"
+        }
+      }
+    },
+    {
+      "id": "microwave_plate",
+      "label": "Fictional sample rate, tax included",
+      "status": "approved for demo",
+      "appliance": "microwave",
+      "required_subjects": [
+        "glass_plate",
+        "price"
+      ],
+      "name_en": "A microwave glass plate",
+      "name_hi": "माइक्रोवेव की काँच की प्लेट",
+      "amount_inr": 450,
+      "unit": "per plate",
+      "includes": "The plate only",
+      "not_included": "Fitting other parts",
+      "condition": "The visit charge is added. For plates up to [SIZE].",
+      "answer_en": "A microwave glass plate costs [PRICE] per plate. The visit charge is added. For plates up to [SIZE].",
+      "answer_hi": "माइक्रोवेव की काँच की प्लेट का शुल्क [PRICE] प्रति प्लेट है। विज़िट चार्ज अलग से लगता है। यह [SIZE] तक की प्लेट के लिए है।",
+      "questions": [
+        "How much is a microwave glass plate?",
+        "What is the price of a new turntable plate?",
+        "माइक्रोवेव की प्लेट की कीमत क्या है?",
+        "काँच की प्लेट कितने की है?",
+        "Microwave plate ka price kya hai?",
+        "Glass plate kitne ki hai?"
+      ],
+      "values": {
+        "SIZE": {
+          "en": "30 cm",
+          "hi": "30 सेंटीमीटर"
+        }
+      }
+    }
+  ],
+  "visit_charge_policy": {
+    "label": "Fictional sample policy, not a real Shramii policy",
+    "approved": "2026-12-28",
+    "rules": [
+      "The first technician visit for a repair has the visit charge, also when the customer declines the repair.",
+      "A second visit for the same unresolved repair has no additional visit charge.",
+      "A new or unrelated repair is a separate visit with the normal visit charge.",
+      "Repair parts and labour are charged separately, according to this price list.",
+      "No other discount or fee waiver exists. Any other question goes to a person."
+    ]
+  }
+}

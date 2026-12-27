@@ -144,7 +144,8 @@ _PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
             r"[^,.;।?\n\[\]]+?(?=\s+(?:and|but|please|it|my|the (?:fridge|machine|ac)|i"
             r"|come|not|is|yes|no)\b"
             r"|[,.;।?\n\[]|$)"
-            r"|(?:(?<=\bopposite )|(?<=\bbehind )|(?<=\bbeside )|(?<=\bnext to )|(?<=\bin front of )"
+            r"|(?:(?<=\bopposite )|(?<=\bbehind )|(?<=\bbeside )|(?<=\bnext to )"
+            r"|(?<=\bin front of )"
             r"|(?<=\bclose to )|(?<=\bacross from ))"
             r"(?!(?:the |my )?(?:drum|door|machine|fridge|refrigerator|plug|motor|unit"
             r"|compressor|panel|microwave|ac|it)\b)[^,.;।?\n\[\]]+?"
@@ -165,7 +166,8 @@ _MARKER = re.compile(r"\[(?:NAME|PHONE|ADDRESS|PLACE|ID|CONTACT)_\d+\]")
 # After redaction these mean that something personal was announced and may still be there
 _SUSPICIOUS = re.compile(
     r"\d(?:[\s-]?\d){5,}|@"
-    r"|\b(?:my name is|mera naam|my address is|mera (?:pata|address)|my (?:phone |mobile )?number is"
+    r"|\b(?:my name is|mera naam|my address is|mera (?:pata|address)"
+    r"|my (?:phone |mobile )?number is"
     r"|mera (?:phone |mobile )?number|aadhaar|aadhar|pan (?:card|number)|credit card|debit card"
     r"|otp|account number)\b\s*(?!\[)\S"
     r"|(?:मेरा नाम|मेरा पता|मेरा नंबर|मेरा फ़ोन नंबर|मेरा फोन नंबर|आधार|पैन कार्ड)\s*(?!\[)\S",

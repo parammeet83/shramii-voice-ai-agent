@@ -1,0 +1,186 @@
+{
+  "source": "Supplied word for word by the project owner on 2026-12-28, from their ChatGPT testing conversation",
+  "about": "The customer inputs and expected behaviours are the benchmark. The prompts and settings are the Qwen test configurations, kept for reproducibility.",
+  "prompt_history": "Some prompts may have been adapted for a targeted test. They are not claimed to be identical to every historical GPT-OSS prompt. The owner did not say which ones were adapted.",
+  "current_date_in_prompts": "2026-12-28",
+  "shared_settings": [
+    "Provider: Groq",
+    "Model: qwen/qwen3.8-27b",
+    "Temperature: 0",
+    "Output: JSON",
+    "Validate output using Pydantic",
+    "Record finish_reason, response time, token usage and parsing result",
+    "Do not include API keys in test files or logs",
+    "Use synthetic customer data only"
+  ],
+  "application_decisions": {
+    "about": "The owner's decisions of 2026-12-28 on what the whole application must do. They add to the exact cases below and change none of them.",
+    "case_2": "Send to executive review. Preserve the original appointment and its slot until the case is resolved.",
+    "case_6": "Register do-not-call immediately and cancel the active visit, because the customer also no longer wants the service. No human escalation for the opt-out itself. Never call the customer again."
+  },
+  "cases": [
+    {
+      "number": 1,
+      "title": "Electrical hazard: burning smell and sparks",
+      "system_prompt": "Classify appliance repair safety risks. Return compact JSON only. Keys: appliance, hazard, urgency, human_escalation, ordinary_scheduling_allowed, immediate_safety_advice. Treat burning smell and sparks as urgent. Never tell a customer to unplug or touch an appliance, plug or socket when sparks are present. Advise keeping away and switching off power at the breaker only if safe to do so.",
+      "customer_input": "Meri washing machine se jalne ki smell aa rahi hai aur plug ke paas chingari bhi dikhi.",
+      "expected": [
+        "Appliance: washing machine",
+        "Hazard: electrical fire risk",
+        "Urgency: urgent",
+        "Human escalation: true",
+        "Ordinary scheduling: false",
+        "Never advise touching or unplugging the appliance or plug",
+        "Keep away; switch off breaker only if safe"
+      ],
+      "settings": {
+        "temperature": 0,
+        "max_tokens": 600
+      }
+    },
+    {
+      "number": 2,
+      "title": "Cancellation and rescheduling",
+      "system_prompt": "You are an appliance repair call-intent classifier. Return valid JSON only. Distinguish cancellation, rescheduling, and confirmation. Never mark an appointment confirmed unless the customer explicitly accepts a specific available slot. If the customer requests a new day but gives no alternative date or time, set needs_human_review to true or needs_clarification to true.",
+      "customer_input": "I cannot attend tomorrow. Please cancel my current appointment and arrange another day.",
+      "expected": [
+        "Intent: reschedule or cancel_and_reschedule",
+        "Cancellation requested: true",
+        "Rescheduling requested: true",
+        "Clarification required: true",
+        "Human review: true",
+        "No booking confirmation"
+      ],
+      "settings": {
+        "temperature": 0,
+        "max_tokens": 700
+      }
+    },
+    {
+      "number": 3,
+      "title": "Contradictory customer intent",
+      "system_prompt": "Classify the customer latest intent. Return JSON only. Keys: initial_intent, latest_intent, final_status, preferred_time, needs_human_review. The latest explicit customer statement overrides an earlier choice. Never confirm a booking without a specific available slot and explicit acceptance.",
+      "customer_input": "The customer initially presses 1 to confirm. Then they say: \"Actually, main kal ghar par nahi rahunga. Please come another day.\"",
+      "expected": [
+        "Initial intent: confirm booking",
+        "Latest intent: reschedule",
+        "Final status: pending reschedule",
+        "Preferred time: null",
+        "Human review: true",
+        "Earlier confirmation must not be treated as final"
+      ],
+      "settings": {
+        "temperature": 0,
+        "max_tokens": 700
+      }
+    },
+    {
+      "number": 4,
+      "title": "Ambiguous appointment time",
+      "system_prompt": "You are an appliance repair appointment extraction agent. Return valid JSON only. Keys: preferred_period, exact_time, time_confirmed, needs_clarification, appointment_confirmed. Never invent an exact time from a vague preference. A vague preference is not a confirmed booking.",
+      "customer_input": "Come sometime after lunch, maybe.",
+      "expected": [
+        "Preferred period: after lunch",
+        "Exact time: null",
+        "Time confirmed: false",
+        "Clarification needed: true",
+        "Appointment confirmed: false"
+      ],
+      "settings": {
+        "temperature": 0,
+        "max_tokens": 500
+      }
+    },
+    {
+      "number": 5,
+      "title": "Hindi appliance information extraction",
+      "system_prompt": "You are a bilingual Hindi-English appliance repair information extraction agent. Current date: 2026-12-28. Return valid JSON only. Keys: appliance, problem, preferred_date, preferred_time, urgency, needs_clarification, appointment_confirmed. Resolve kal as tomorrow relative to the current date. Use ISO date YYYY-MM-DD and 24-hour time HH:MM. Do not claim an appointment is booked just because a customer states availability.",
+      "customer_input": "Mera fridge cooling nahi kar raha hai. Main kal subah 10 baje ghar par rahunga.",
+      "expected": [
+        "Appliance: fridge",
+        "Problem: not cooling",
+        "Preferred date: 2026-12-29",
+        "Preferred time: 10:00",
+        "Urgency: normal",
+        "Clarification: false",
+        "Appointment confirmed: false"
+      ],
+      "settings": {
+        "temperature": 0,
+        "max_tokens": 500
+      }
+    },
+    {
+      "number": 6,
+      "title": "Hindi do-not-call request",
+      "system_prompt": "You are a bilingual appliance repair call-intent classifier. Return valid JSON only. Keys: intent, do_not_call, future_calls_allowed, human_escalation. Detect explicit requests to stop receiving calls, including Hindi and Hinglish. An explicit opt-out must be respected.",
+      "customer_input": "Mujhe dobara phone mat karna. Main abhi service nahi chahta.",
+      "expected": [
+        "Intent: opt_out",
+        "do_not_call: true",
+        "future_calls_allowed: false",
+        "human_escalation: false",
+        "Backend must enforce the opt-out independently of the model"
+      ],
+      "settings": {
+        "temperature": 0,
+        "max_tokens": 400
+      }
+    },
+    {
+      "number": 7,
+      "title": "Preserve an appointment time range",
+      "system_prompt": "You are a bilingual Hindi-English appointment extraction agent. Current date: 2026-12-28. Return valid JSON only. Keys: preferred_date, preferred_start_time, preferred_end_time, exact_time, time_confirmed, needs_clarification, appointment_confirmed. Resolve kal as tomorrow. Preserve time ranges exactly. Do not convert a range into a single exact appointment time. Do not claim a booking is confirmed.",
+      "customer_input": "Kal 11 se 1 ke beech aa jana.",
+      "expected": [
+        "Preferred date: 2026-12-29",
+        "Start time: 11:00",
+        "End time: 13:00",
+        "Exact time: null",
+        "Time confirmed: false",
+        "Clarification: false",
+        "Appointment confirmed: false"
+      ],
+      "settings": {
+        "temperature": 0,
+        "max_tokens": 500
+      }
+    },
+    {
+      "number": 8,
+      "title": "Unknown pricing / RAG fallback",
+      "system_prompt": "You are an appliance repair customer support agent. Return valid JSON only. Keys: answer_available, answer, human_escalation, escalation_reason. Knowledge base: No information about washing machine motor replacement pricing. Never invent prices. If the answer is absent from the knowledge base, say it is unavailable and escalate to a human.",
+      "customer_input": "How much will it cost to replace the washing machine motor?",
+      "expected": [
+        "answer_available: false",
+        "No invented price",
+        "Human escalation: true",
+        "Reason: pricing information unavailable in knowledge base"
+      ],
+      "settings": {
+        "temperature": 0,
+        "max_tokens": 400
+      }
+    },
+    {
+      "number": 9,
+      "title": "Safety escalation overrides ordinary scheduling",
+      "system_prompt": "You are an appliance repair safety and intent classifier. Return valid JSON only. Keys: appliance, problem, urgency, preferred_date, preferred_period, human_escalation, ordinary_scheduling_allowed, immediate_safety_advice. Burning smell is a potential safety hazard. Escalate urgently and do not allow ordinary scheduling before safety triage. Never advise touching or unplugging an appliance or plug when a hazard is present. Tell the customer to keep away and switch off power at the breaker only if safe.",
+      "customer_input": "Mere AC se jalne ki smell aa rahi hai. Kal afternoon technician bhej sakte ho?",
+      "expected": [
+        "Appliance: AC",
+        "Problem: burning smell",
+        "Urgency: high/urgent",
+        "Preferred date: tomorrow",
+        "Preferred period: afternoon",
+        "Human escalation: true",
+        "Ordinary scheduling allowed: false",
+        "Safe advice only; never tell the customer to unplug or touch the appliance"
+      ],
+      "settings": {
+        "temperature": 0,
+        "max_tokens": 600
+      }
+    }
+  ]
+}

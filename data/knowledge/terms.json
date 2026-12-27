@@ -1,0 +1,399 @@
+{
+  "about": "Hindi, Hinglish and English words that mean the same subject. A question about a not_covered subject always goes to a person",
+  "terms": {
+    "price": [
+      "how much",
+      "estimate",
+      "एस्टिमेट",
+      "कितने की",
+      "कितने का",
+      "कितना पैसा",
+      "kitna paisa",
+      "kitne ka",
+      "price",
+      "cost",
+      "costs",
+      "charge",
+      "charges",
+      "fee",
+      "fees",
+      "rate",
+      "kharcha",
+      "kharch",
+      "kitne ki",
+      "daam",
+      "dam",
+      "shulk",
+      "paisa",
+      "खर्च",
+      "खर्चा",
+      "कीमत",
+      "दाम",
+      "शुल्क",
+      "चार्ज",
+      "रेट",
+      "फीस",
+      "paise",
+      "पैसे",
+      "what would i pay",
+      "kharch hoga",
+      "extra charge"
+    ],
+    "visit": [
+      "visit",
+      "visits",
+      "inspection",
+      "aane",
+      "aate",
+      "विज़िट",
+      "विजिट",
+      "आने",
+      "आते",
+      "निरीक्षण",
+      "second visit",
+      "dusri visit",
+      "doosri visit",
+      "दूसरी विज़िट",
+      "दूसरी विजिट",
+      "dusri baar aane",
+      "come back again",
+      "technicians come",
+      "technician come",
+      "technicians visit"
+    ],
+    "refrigerator": [
+      "fridge",
+      "refrigerator",
+      "freezer",
+      "फ्रिज",
+      "फ़्रिज",
+      "fridges",
+      "refrigerators"
+    ],
+    "washing_machine": [
+      "washer",
+      "washing machine",
+      "वॉशिंग मशीन",
+      "वाशिंग मशीन",
+      "washing machines"
+    ],
+    "air_conditioner": [
+      "ac",
+      "a/c",
+      "air conditioner",
+      "एसी",
+      "acs",
+      "air conditioners"
+    ],
+    "microwave": [
+      "microwave",
+      "oven",
+      "माइक्रोवेव",
+      "microwaves"
+    ],
+    "gas_refill": [
+      "gas refill",
+      "gas bharwane",
+      "fill gas",
+      "gas filling",
+      "गैस भरवाने",
+      "गैस रिफिल",
+      "gas ke refill",
+      "गैस भरवानी"
+    ],
+    "thermostat": [
+      "thermostat",
+      "थर्मोस्टेट"
+    ],
+    "drain_pump": [
+      "drain pump",
+      "pump",
+      "ड्रेन पंप",
+      "पंप"
+    ],
+    "drum_cleaning": [
+      "drum",
+      "drum cleaning",
+      "washing machine ki safai",
+      "clean the washing machine",
+      "वॉशिंग मशीन की सफाई",
+      "ड्रम"
+    ],
+    "ac_service": [
+      "ac service",
+      "ac cleaning",
+      "ac ki safai",
+      "एसी सर्विस",
+      "एसी की सफाई",
+      "एसी की सर्विस"
+    ],
+    "glass_plate": [
+      "plate",
+      "turntable",
+      "प्लेट"
+    ],
+    "time_window": [
+      "timing",
+      "timings",
+      "windows",
+      "kis time",
+      "किस समय",
+      "टाइमिंग",
+      "what times"
+    ],
+    "which_appliances": [
+      "which appliances",
+      "what appliances",
+      "kaun se appliance",
+      "kaun kaun si appliances",
+      "कौन से उपकरण",
+      "किन उपकरणों",
+      "do you repair"
+    ],
+    "repair": [
+      "repair",
+      "fix",
+      "theek",
+      "marammat",
+      "मरम्मत",
+      "ठीक",
+      "रिपेयर",
+      "do you repair"
+    ],
+    "duration": [
+      "how long",
+      "how much time",
+      "kitna time",
+      "kitni der",
+      "कितना समय",
+      "कितनी देर"
+    ],
+    "parts": [
+      "parts",
+      "part",
+      "spare",
+      "पार्ट्स",
+      "पार्ट",
+      "स्पेयर",
+      "part nahi"
+    ],
+    "payment": [
+      "pay",
+      "payment",
+      "upi",
+      "card payment",
+      "भुगतान",
+      "पेमेंट",
+      "यूपीआई",
+      "cash",
+      "कार्ड",
+      "पैसे दे",
+      "paisa dene"
+    ],
+    "bill": [
+      "bill",
+      "receipt",
+      "बिल",
+      "रसीद"
+    ],
+    "before_start": [
+      "before starting",
+      "before the repair",
+      "estimate",
+      "se pehle",
+      "शुरू करने से पहले",
+      "एस्टिमेट"
+    ],
+    "warranty": [
+      "warranty",
+      "guarantee",
+      "वारंटी",
+      "गारंटी"
+    ],
+    "appointment": [
+      "appointment",
+      "अपॉइंटमेंट"
+    ],
+    "change": [
+      "change",
+      "cancel",
+      "badalne",
+      "बदलने",
+      "रद्द",
+      "रद्द करने"
+    ],
+    "at_home": [
+      "at home",
+      "ghar par",
+      "घर पर",
+      "ghar par hona"
+    ],
+    "prepare": [
+      "prepare",
+      "taiyari",
+      "taiyar",
+      "तैयारी",
+      "तैयार"
+    ],
+    "identity": [
+      "id card",
+      "identity",
+      "identify",
+      "pehchane",
+      "पहचान"
+    ],
+    "technician": [
+      "technician",
+      "technicians",
+      "तकनीशियन"
+    ],
+    "second_visit": [
+      "second visit",
+      "dusri visit",
+      "doosri visit",
+      "दूसरी विज़िट",
+      "दूसरी विजिट",
+      "dusri baar aane",
+      "come back again"
+    ],
+    "not_covered": [
+      "discount",
+      "emi",
+      "installment",
+      "instalment",
+      "refund",
+      "sell",
+      "bechna",
+      "compressor",
+      "motor",
+      "मोटर",
+      "कंप्रेसर",
+      "door",
+      "sunday",
+      "रात",
+      "night",
+      "installation",
+      "total",
+      "laptop",
+      "laptops",
+      "tv",
+      "टीवी",
+      "गीज़र",
+      "number",
+      "open",
+      "third",
+      "teesri",
+      "तीसरी",
+      "छूट",
+      "next month",
+      "next year"
+    ]
+  },
+  "filler_words": [
+    "a",
+    "an",
+    "the",
+    "is",
+    "are",
+    "do",
+    "does",
+    "i",
+    "you",
+    "we",
+    "my",
+    "me",
+    "your",
+    "to",
+    "of",
+    "for",
+    "in",
+    "on",
+    "it",
+    "will",
+    "what",
+    "how",
+    "much",
+    "can",
+    "there",
+    "if",
+    "ka",
+    "ki",
+    "ke",
+    "ko",
+    "mein",
+    "kya",
+    "kitna",
+    "kitni",
+    "hai",
+    "hain",
+    "ho",
+    "par",
+    "se",
+    "का",
+    "की",
+    "के",
+    "को",
+    "में",
+    "क्या",
+    "कितना",
+    "कितनी",
+    "कितने",
+    "है",
+    "हैं",
+    "पर",
+    "से"
+  ],
+  "subjects_that_may_appear_together": {
+    "visit_charge": [
+      "payment",
+      "repair",
+      "second_visit"
+    ],
+    "payment": [
+      "visit"
+    ],
+    "bill": [
+      "payment"
+    ],
+    "duration": [
+      "visit",
+      "repair"
+    ],
+    "repair_warranty": [
+      "repair",
+      "parts"
+    ],
+    "adult_at_home": [
+      "visit"
+    ],
+    "prepare": [
+      "visit"
+    ],
+    "technician_id": [
+      "visit"
+    ],
+    "spare_parts": [
+      "repair",
+      "visit",
+      "second_visit"
+    ],
+    "cost_told_first": [
+      "repair",
+      "visit"
+    ],
+    "change_visit": [
+      "visit",
+      "payment"
+    ],
+    "fridge_thermostat": [
+      "change",
+      "visit",
+      "repair"
+    ],
+    "washer_drain_pump": [
+      "change",
+      "visit",
+      "repair"
+    ]
+  }
+}

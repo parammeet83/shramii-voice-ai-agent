@@ -1,0 +1,284 @@
+{
+  "note": "FICTIONAL SAMPLE DATA for a demo. Not real Shramii policies. Approved by the project owner on 2026-12-28.",
+  "entries": [
+    {
+      "id": "visit_times",
+      "label": "Fictional sample policy, not a real Shramii policy",
+      "status": "approved for demo",
+      "appliance": null,
+      "required_subjects": [
+        "visit",
+        "time_window"
+      ],
+      "rejected_subjects": [],
+      "answer_en": "Technicians arrive within these time windows: [WINDOWS]. Your arrival window is subject to confirmation of your appointment.",
+      "answer_hi": "तकनीशियन इन समयों के बीच पहुँचते हैं: [WINDOWS]। आपका समय अपॉइंटमेंट की पुष्टि पर निर्भर है।",
+      "values": {
+        "WINDOWS": {
+          "en": "9 to 11 am, 11 am to 1 pm, 2 to 4 pm and 4 to 6 pm",
+          "hi": "सुबह 9 से 11, 11 से 1, दोपहर 2 से 4 और शाम 4 से 6 बजे"
+        }
+      },
+      "questions": [
+        "What are your visit timings?",
+        "Which time windows do technicians visit in?",
+        "तकनीशियन किस समय आते हैं?",
+        "विज़िट की टाइमिंग क्या है?",
+        "Technician kis time aate hain?",
+        "Visit ki timing kya hai?"
+      ]
+    },
+    {
+      "id": "appliances",
+      "label": "Fictional sample policy, not a real Shramii policy",
+      "status": "approved for demo",
+      "appliance": null,
+      "required_subjects": [
+        "repair",
+        "which_appliances"
+      ],
+      "rejected_subjects": [],
+      "answer_en": "We repair refrigerators, washing machines, air conditioners and microwaves.",
+      "answer_hi": "हम फ्रिज, वॉशिंग मशीन, एसी और माइक्रोवेव की मरम्मत करते हैं।",
+      "values": {},
+      "questions": [
+        "Which appliances do you repair?",
+        "What appliances do you fix?",
+        "आप कौन से उपकरण ठीक करते हैं?",
+        "किन उपकरणों की मरम्मत होती है?",
+        "Aap kaun se appliance repair karte ho?",
+        "Kaun kaun si appliances theek karte ho?"
+      ]
+    },
+    {
+      "id": "duration",
+      "label": "Fictional sample policy, not a real Shramii policy",
+      "status": "approved for demo",
+      "appliance": null,
+      "required_subjects": [
+        "duration"
+      ],
+      "rejected_subjects": [],
+      "answer_en": "A visit usually takes about [MINUTES]. This is an estimate, not a guarantee. A difficult repair can need a second visit.",
+      "answer_hi": "एक विज़िट में आम तौर पर लगभग [MINUTES] लगते हैं। यह केवल अनुमान है, गारंटी नहीं। मुश्किल मरम्मत के लिए दूसरी विज़िट लग सकती है।",
+      "values": {
+        "MINUTES": {
+          "en": "45 to 60 minutes",
+          "hi": "45 से 60 मिनट"
+        }
+      },
+      "questions": [
+        "How long does a visit take?",
+        "How much time will the technician take?",
+        "विज़िट में कितना समय लगता है?",
+        "तकनीशियन को कितनी देर लगेगी?",
+        "Visit mein kitna time lagta hai?",
+        "Technician ko kitni der lagegi?"
+      ]
+    },
+    {
+      "id": "spare_parts",
+      "label": "Fictional sample policy, not a real Shramii policy",
+      "status": "approved for demo",
+      "appliance": null,
+      "required_subjects": [
+        "parts"
+      ],
+      "rejected_subjects": [],
+      "answer_en": "The technician carries common parts, but availability is not guaranteed. If a part is not available, we arrange a second visit. A second visit for the same unresolved repair has no additional visit charge.",
+      "answer_hi": "तकनीशियन आम पार्ट्स साथ लाते हैं, लेकिन हर पार्ट उपलब्ध होने की गारंटी नहीं है। पार्ट न होने पर हम दूसरी विज़िट तय करते हैं। उसी अधूरी मरम्मत के लिए दूसरी विज़िट पर कोई अतिरिक्त विज़िट चार्ज नहीं लगता।",
+      "values": {},
+      "questions": [
+        "Will the technician bring spare parts?",
+        "Do you have the parts with you?",
+        "क्या तकनीशियन पार्ट्स साथ लाएँगे?",
+        "क्या स्पेयर पार्ट्स मिल जाएँगे?",
+        "Kya technician parts saath layega?",
+        "Spare parts milenge kya?"
+      ]
+    },
+    {
+      "id": "payment",
+      "label": "Fictional sample policy, not a real Shramii policy",
+      "status": "approved for demo",
+      "appliance": null,
+      "required_subjects": [
+        "payment"
+      ],
+      "rejected_subjects": [
+        "price"
+      ],
+      "answer_en": "You can pay the technician by cash, card or UPI after the work. The first visit has a charge of [VISIT_CHARGE], payable even if you decline the repair. A second visit for the same unresolved repair has no additional visit charge.",
+      "answer_hi": "आप काम के बाद तकनीशियन को नकद, कार्ड या यूपीआई से भुगतान कर सकते हैं। पहली विज़िट का चार्ज [VISIT_CHARGE] है, जो मरम्मत न करवाने पर भी देना होगा। उसी अधूरी मरम्मत के लिए दूसरी विज़िट पर कोई अतिरिक्त विज़िट चार्ज नहीं लगता।",
+      "values": {
+        "VISIT_CHARGE": {
+          "en": "₹299",
+          "hi": "₹299"
+        }
+      },
+      "questions": [
+        "How can I pay?",
+        "Do you accept UPI or card payment?",
+        "भुगतान कैसे कर सकते हैं?",
+        "क्या यूपीआई से पेमेंट होगा?",
+        "Payment kaise karna hai?",
+        "UPI se payment ho jayega?"
+      ]
+    },
+    {
+      "id": "bill",
+      "label": "Fictional sample policy, not a real Shramii policy",
+      "status": "approved for demo",
+      "appliance": null,
+      "required_subjects": [
+        "bill"
+      ],
+      "rejected_subjects": [],
+      "answer_en": "The technician gives you a bill for the charges collected.",
+      "answer_hi": "तकनीशियन आपसे लिए गए शुल्क का बिल देते हैं।",
+      "values": {},
+      "questions": [
+        "Will I get a bill?",
+        "Do you give a receipt?",
+        "क्या बिल मिलेगा?",
+        "क्या रसीद मिलती है?",
+        "Bill milega kya?",
+        "Receipt dete ho kya?"
+      ]
+    },
+    {
+      "id": "cost_told_first",
+      "label": "Fictional sample policy, not a real Shramii policy",
+      "status": "approved for demo",
+      "appliance": null,
+      "required_subjects": [
+        "price",
+        "before_start"
+      ],
+      "rejected_subjects": [],
+      "answer_en": "The technician tells you the cost after finding the fault, before starting any repair. You can say no and pay only the visit charge.",
+      "answer_hi": "तकनीशियन खराबी देखने के बाद, मरम्मत शुरू करने से पहले खर्च बताते हैं। आप मना कर सकते हैं और केवल विज़िट चार्ज देना होगा।",
+      "values": {},
+      "questions": [
+        "Will you tell me the price before starting?",
+        "Do I get an estimate before the repair?",
+        "क्या मरम्मत शुरू करने से पहले खर्च बताएँगे?",
+        "क्या पहले एस्टिमेट मिलेगा?",
+        "Kaam shuru karne se pehle price bataoge?",
+        "Repair se pehle estimate milega?"
+      ]
+    },
+    {
+      "id": "repair_warranty",
+      "label": "Fictional sample policy, not a real Shramii policy",
+      "status": "approved for demo",
+      "appliance": null,
+      "required_subjects": [
+        "warranty"
+      ],
+      "rejected_subjects": [],
+      "answer_en": "The repair we perform and the parts we install for that repair have a warranty of [DAYS]. Damage caused by misuse and unrelated faults are not covered.",
+      "answer_hi": "हमारी की हुई मरम्मत और उसी मरम्मत में लगाए गए पार्ट्स पर [DAYS] की वारंटी है। गलत इस्तेमाल से हुआ नुकसान और दूसरी खराबियाँ इसमें शामिल नहीं हैं।",
+      "values": {
+        "DAYS": {
+          "en": "30 days",
+          "hi": "30 दिन"
+        }
+      },
+      "questions": [
+        "Is there a warranty on the repair?",
+        "Do you give a guarantee?",
+        "क्या मरम्मत पर वारंटी है?",
+        "रिपेयर की गारंटी मिलती है क्या?",
+        "Repair par warranty hai kya?",
+        "Guarantee dete ho kya?"
+      ]
+    },
+    {
+      "id": "change_visit",
+      "label": "Fictional sample policy, not a real Shramii policy",
+      "status": "approved for demo",
+      "appliance": null,
+      "required_subjects": [
+        "appointment",
+        "change",
+        "price"
+      ],
+      "rejected_subjects": [],
+      "answer_en": "There is no charge to change or cancel the appointment before the visit.",
+      "answer_hi": "विज़िट से पहले अपॉइंटमेंट बदलने या रद्द करने का कोई शुल्क नहीं है।",
+      "values": {},
+      "questions": [
+        "Is there a charge to change my appointment?",
+        "Do I pay a fee if I cancel the appointment?",
+        "क्या अपॉइंटमेंट बदलने का चार्ज लगता है?",
+        "अपॉइंटमेंट रद्द करने का शुल्क है क्या?",
+        "Appointment badalne ka charge lagta hai kya?",
+        "Appointment cancel karne ki fees hai kya?"
+      ]
+    },
+    {
+      "id": "adult_at_home",
+      "label": "Fictional sample policy, not a real Shramii policy",
+      "status": "approved for demo",
+      "appliance": null,
+      "required_subjects": [
+        "at_home"
+      ],
+      "rejected_subjects": [],
+      "answer_en": "You or another responsible adult must be at home during the visit.",
+      "answer_hi": "विज़िट के समय आपका या किसी दूसरे ज़िम्मेदार वयस्क का घर पर होना ज़रूरी है।",
+      "values": {},
+      "questions": [
+        "Do I have to be at home?",
+        "Does someone need to be at home for the visit?",
+        "क्या घर पर किसी का होना ज़रूरी है?",
+        "क्या मुझे घर पर रहना होगा?",
+        "Kya ghar par kisi ka hona zaroori hai?",
+        "Mujhe ghar par rehna padega kya?"
+      ]
+    },
+    {
+      "id": "prepare",
+      "label": "Fictional sample policy, not a real Shramii policy",
+      "status": "approved for demo",
+      "appliance": null,
+      "required_subjects": [
+        "prepare"
+      ],
+      "rejected_subjects": [],
+      "answer_en": "Please keep the space around the appliance clear. Do not open or repair the appliance yourself.",
+      "answer_hi": "कृपया उपकरण के आसपास की जगह खाली रखें। उपकरण को खुद न खोलें और न ठीक करें।",
+      "values": {},
+      "questions": [
+        "How should I prepare for the visit?",
+        "Is there anything to prepare before the technician comes?",
+        "विज़िट की तैयारी कैसे करें?",
+        "क्या पहले से कुछ तैयार रखना है?",
+        "Visit ke liye kya taiyari karni hai?",
+        "Pehle se kuch taiyar rakhna hai kya?"
+      ]
+    },
+    {
+      "id": "technician_id",
+      "label": "Fictional sample policy, not a real Shramii policy",
+      "status": "approved for demo",
+      "appliance": null,
+      "required_subjects": [
+        "identity"
+      ],
+      "rejected_subjects": [],
+      "answer_en": "The technician carries a Shramii identity card. You can ask to see it at the door. If you are unsure, verify the appointment through our official contact channel.",
+      "answer_hi": "तकनीशियन के पास श्रमी का पहचान पत्र होता है। आप दरवाज़े पर उसे देख सकते हैं। संदेह होने पर हमारे आधिकारिक संपर्क माध्यम से अपॉइंटमेंट की पुष्टि कर लें।",
+      "values": {},
+      "questions": [
+        "Does the technician have an identity card?",
+        "How do I identify the technician?",
+        "क्या तकनीशियन के पास पहचान पत्र है?",
+        "तकनीशियन की पहचान कैसे करें?",
+        "Technician ke paas ID card hai kya?",
+        "Technician ko kaise pehchane, ID card hoga?"
+      ]
+    }
+  ]
+}

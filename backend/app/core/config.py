@@ -50,6 +50,8 @@ class Settings(BaseSettings):
     llm_requests_per_minute: int = Field(5, ge=1, le=10)
     # What the provider allows on the free plan. Another number in its answers stops all requests.
     llm_provider_daily_limit: int = Field(100, ge=1)
+    # The lowest score at which an entry of the FAQ or price list may answer a question
+    rag_min_score: float = Field(0.45, ge=0.45, le=1)
     langsmith_tracing: bool = False
     langsmith_api_key: SecretStr = SecretStr("")
     langsmith_project: str = "shramii-ai"

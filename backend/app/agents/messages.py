@@ -35,6 +35,7 @@ _TEXT = {
         "question_noted": (
             "I do not have the answer to that. I will pass your question to a colleague."
         ),
+        "faq_sample": "This is fictional sample information for a demonstration.",
         "confirmed": "Your visit is confirmed for {day}, {period}. Thank you, goodbye.",
         "rescheduled": "Your visit is now on {day}, {period}. Thank you, goodbye.",
         "cancelled": "Your visit is cancelled. Thank you for telling us, goodbye.",
@@ -123,6 +124,7 @@ _TEXT = {
         "ask_time": "कौन सा समय ठीक रहेगा? कल खाली समय: {slots}।",
         "not_understood": "माफ़ कीजिए, बात समझ नहीं आई।",
         "question_noted": "इसका जवाब मेरे पास नहीं है। आपका सवाल हमारे साथी तक पहुँचा दिया जाएगा।",
+        "faq_sample": "यह जानकारी केवल डेमो के लिए काल्पनिक है।",
         "confirmed": "आपकी विज़िट {day} को {period} बजे पक्की है। धन्यवाद, नमस्ते।",
         "rescheduled": "आपकी विज़िट अब {day} को {period} बजे है। धन्यवाद, नमस्ते।",
         "cancelled": "आपकी विज़िट रद्द कर दी गई है। बताने के लिए धन्यवाद, नमस्ते।",

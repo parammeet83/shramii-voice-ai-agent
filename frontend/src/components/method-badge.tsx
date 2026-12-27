@@ -7,7 +7,7 @@ const METHODS: Record<string, { label: string; className: string }> = {
     className: "bg-secondary text-secondary-foreground",
   },
   fallback_model_error: {
-    label: "Fallback, AI model failed",
+    label: "AI model failed, sent to a person",
     className: "bg-warning/10 text-warning",
   },
   rules: { label: "Fixed rules", className: "bg-secondary text-secondary-foreground" },

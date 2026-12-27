@@ -10,6 +10,7 @@ from app.agents.calling import (
     CALL_ENDED,
     CHOICES,
     OUTCOMES,
+    after_key,
     agent_says,
     customer_turn,
     error,
@@ -20,6 +21,7 @@ from app.core.enums import CallOutcome, Priority
 from app.database.postgres import get_session_factory
 from app.graph.state import CallState, service_day
 from app.models import Visit
+from app.rag import answer as rag
 from app.services import call_records
 from app.services.scheduling import free_slots
 
@@ -153,11 +155,63 @@ def read_details(state: CallState) -> dict[str, Any]:
     )
     if reading.error:
         update["errors"] = [error("read_details", reading.error)]
-    if new.question and not new.safety_risk:
+    if new.question and reading.method == "language_model" and not new.safety_risk:
+        update["pending_question"] = {"said": new.question, "english": new.question_in_english}
+    elif new.question and not new.safety_risk:
         update["conversation_history"] = [
             agent_says(messages.say(update["conversation_language"], "question_noted"))
         ]
     return update
+
+
+def answer_question(state: CallState) -> dict[str, Any]:
+    """Answer from the approved FAQ and price list, or say that a person must answer."""
+    assert state["pending_question"]
+    said, english = state["pending_question"]["said"] or "", state["pending_question"]["english"]
+    language = state["conversation_language"]
+    key = f"{state['call_session_id']}:question-{state['responses']}"
+    log = call_records.find_question(key)
+    if log is None:
+        with get_session_factory()() as session:
+            booked = session.get_one(Visit, uuid.UUID(state["visit_id"])).appliance_type
+        result = rag.answer_question(said, english, language, booked, state["visit_id"])
+        log = call_records.save_question(
+            key,
+            state,
+            said,
+            question_in_english=english,
+            language=language,
+            answered=result.answer is not None,
+            answer=result.answer,
+            entries=result.entry_ids,
+            score=result.score,
+            reason=result.reason,
+        )
+    answer: str | None = log["answer"]
+    call_records.log_decision(
+        state,
+        f"question-{state['responses']}",
+        agent="detail",
+        decision="QUESTION_ANSWERED" if answer else "QUESTION_PASSED_ON",
+        reason=f"From the approved list: {', '.join(log['entries'])}" if answer else log["reason"],
+        method="language_model" if answer else "rules",
+    )
+    if not answer:
+        text = messages.say(language, "question_noted")
+        return {"pending_question": None, "conversation_history": [agent_says(text)]}
+    text = f"{answer} {messages.say(language, 'faq_sample')}"
+    return {
+        "pending_question": None,
+        "rag_answer": answer,
+        # An answered question needs no person any more.
+        "questions": state.get("questions", [])[:-1],
+        "conversation_history": [agent_says(text)],
+    }
+
+
+def after_question(state: CallState) -> str:
+    """Return to where the question interrupted the conversation."""
+    return after_reply(state) if state.get("asking") else after_key(state)
 
 
 def merge(state: CallState, new: ReplyReading) -> dict[str, Any]:
@@ -253,6 +307,8 @@ def after_reply(state: CallState) -> str:
         return "decide"
     if state.get("model_failure"):
         return "decide"
+    if state.get("pending_question"):
+        return "answer_question"
     if state.get("safety_risk") or state["extracted_details"]["requires_human"]:
         return "decide"
     if state["urgency_level"] == Priority.URGENT.value or state.get("new_location"):

@@ -129,8 +129,11 @@ def read_key(state: CallState) -> dict[str, Any]:
             for name in ("preferred_time_slot", "possible_slots", "time_is_vague")
         }
         update["requested_day"] = spoken["preferred_date"]
-        if reading.details.question:
-            update["questions"] = [reading.details.question]
+        if question := reading.details.question:
+            update["questions"] = [*state.get("questions", []), question]
+            if method == "language_model":
+                english = reading.details.question_in_english
+                update["pending_question"] = {"said": question, "english": english}
         if reading.error:
             update["errors"] = [error("read_key", reading.error)]
 
@@ -180,6 +183,8 @@ def after_key(state: CallState) -> str:
     """A yes or a new time needs details. Everything else goes straight to the decision agent."""
     if state["last_input"]["type"] in CALL_ENDED or state.get("safety_risk"):
         return "decide"
+    if state.get("pending_question"):
+        return "answer_question"
     if _is_request(state):
         return "decide"
     if state["intent"] in (Intent.CONFIRM, Intent.RESCHEDULE):

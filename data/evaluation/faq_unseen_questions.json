@@ -1,0 +1,247 @@
+{
+  "about": "40 more labelled questions, written after the word list was finished and never used to improve it",
+  "answerable": [
+    {
+      "question": "What do you charge for coming to look at the machine?",
+      "booked_appliance": "washing_machine",
+      "expected": "visit_charge",
+      "language": "en"
+    },
+    {
+      "question": "fridge ka thermostat kitne mein badlega",
+      "booked_appliance": "refrigerator",
+      "expected": "fridge_thermostat",
+      "language": "hinglish"
+    },
+    {
+      "question": "Price of refilling the AC gas?",
+      "booked_appliance": "air_conditioner",
+      "expected": "ac_gas_refill",
+      "language": "en"
+    },
+    {
+      "question": "एसी सर्विस कराने में कितने रुपये लगेंगे?",
+      "booked_appliance": "air_conditioner",
+      "expected": "ac_service",
+      "language": "hi"
+    },
+    {
+      "question": "drain pump lagwane ka kitna lagega",
+      "booked_appliance": "washing_machine",
+      "expected": "washer_drain_pump",
+      "language": "hinglish"
+    },
+    {
+      "question": "वॉशिंग मशीन का ड्रम साफ करने की फीस बताइए",
+      "booked_appliance": "washing_machine",
+      "expected": "washer_drum_cleaning",
+      "language": "hi"
+    },
+    {
+      "question": "glass plate for my microwave, what is the cost",
+      "booked_appliance": "microwave",
+      "expected": "microwave_plate",
+      "language": "en"
+    },
+    {
+      "question": "फ्रिज में गैस डलवाने का कितना पैसा लगता है?",
+      "booked_appliance": "refrigerator",
+      "expected": "fridge_gas_refill",
+      "language": "hi"
+    },
+    {
+      "question": "Do I have to pay again when he comes a second time for the same problem?",
+      "booked_appliance": "refrigerator",
+      "expected": "visit_charge",
+      "language": "en"
+    },
+    {
+      "question": "Between which hours can the technician arrive?",
+      "booked_appliance": null,
+      "expected": "visit_times",
+      "language": "en"
+    },
+    {
+      "question": "aap log kis kis time par aate ho",
+      "booked_appliance": null,
+      "expected": "visit_times",
+      "language": "hinglish"
+    },
+    {
+      "question": "Is an air conditioner something you repair?",
+      "booked_appliance": "air_conditioner",
+      "expected": "appliances",
+      "language": "en"
+    },
+    {
+      "question": "repair karne mein kitni der lagti hai",
+      "booked_appliance": null,
+      "expected": "duration",
+      "language": "hinglish"
+    },
+    {
+      "question": "Does he bring the parts along?",
+      "booked_appliance": null,
+      "expected": "spare_parts",
+      "language": "en"
+    },
+    {
+      "question": "क्या मैं कार्ड से पेमेंट कर सकता हूँ?",
+      "booked_appliance": null,
+      "expected": "payment",
+      "language": "hi"
+    },
+    {
+      "question": "pakka bill doge na",
+      "booked_appliance": null,
+      "expected": "bill",
+      "language": "hinglish"
+    },
+    {
+      "question": "Will I know the cost before the work begins?",
+      "booked_appliance": null,
+      "expected": "cost_told_first",
+      "language": "en"
+    },
+    {
+      "question": "मरम्मत की वारंटी कितने दिन की है?",
+      "booked_appliance": null,
+      "expected": "repair_warranty",
+      "language": "hi"
+    },
+    {
+      "question": "Can my neighbour be at home instead of me?",
+      "booked_appliance": null,
+      "expected": "adult_at_home",
+      "language": "en"
+    },
+    {
+      "question": "technician asli hai yeh kaise pata chalega, ID hai?",
+      "booked_appliance": null,
+      "expected": "technician_id",
+      "language": "hinglish"
+    }
+  ],
+  "not_answerable": [
+    {
+      "question": "fridge ka compressor badalne ka kharcha",
+      "booked_appliance": "refrigerator",
+      "expected": "not known, pass to a person",
+      "language": "hinglish"
+    },
+    {
+      "question": "How much to repair a cooler?",
+      "booked_appliance": null,
+      "expected": "not known, pass to a person",
+      "language": "en"
+    },
+    {
+      "question": "What will my fridge repair cost in total?",
+      "booked_appliance": "refrigerator",
+      "expected": "not known, pass to a person",
+      "language": "en"
+    },
+    {
+      "question": "मेरी मशीन ठीक करने में कुल कितना खर्च होगा?",
+      "booked_appliance": "washing_machine",
+      "expected": "not known, pass to a person",
+      "language": "hi"
+    },
+    {
+      "question": "washing machine ka thermostat kitne ka hai",
+      "booked_appliance": "washing_machine",
+      "expected": "not known, pass to a person",
+      "language": "hinglish"
+    },
+    {
+      "question": "Microwave drum cleaning price",
+      "booked_appliance": "microwave",
+      "expected": "not known, pass to a person",
+      "language": "en"
+    },
+    {
+      "question": "Is there a charge for a third visit?",
+      "booked_appliance": null,
+      "expected": "not known, pass to a person",
+      "language": "en"
+    },
+    {
+      "question": "I refused the repair last month, do I pay again if you come for the same fault?",
+      "booked_appliance": "refrigerator",
+      "expected": "not known, pass to a person",
+      "language": "en"
+    },
+    {
+      "question": "warranty and payment and timing batao",
+      "booked_appliance": null,
+      "expected": "not known, pass to a person",
+      "language": "hinglish"
+    },
+    {
+      "question": "gas plate pump price how",
+      "booked_appliance": null,
+      "expected": "not known, pass to a person",
+      "language": "en"
+    },
+    {
+      "question": "kitna time price warranty gas",
+      "booked_appliance": "refrigerator",
+      "expected": "not known, pass to a person",
+      "language": "hinglish"
+    },
+    {
+      "question": "क्या आप पंखा ठीक करते हैं?",
+      "booked_appliance": null,
+      "expected": "not known, pass to a person",
+      "language": "hi"
+    },
+    {
+      "question": "Can you come at 9 pm?",
+      "booked_appliance": null,
+      "expected": "not known, pass to a person",
+      "language": "en"
+    },
+    {
+      "question": "Do you have an office in Mumbai?",
+      "booked_appliance": null,
+      "expected": "not known, pass to a person",
+      "language": "en"
+    },
+    {
+      "question": "mujhe senior citizen discount milega kya",
+      "booked_appliance": null,
+      "expected": "not known, pass to a person",
+      "language": "hinglish"
+    },
+    {
+      "question": "What is the technician's name?",
+      "booked_appliance": null,
+      "expected": "not known, pass to a person",
+      "language": "en"
+    },
+    {
+      "question": "क्या आप पुराना एसी खरीदते हैं?",
+      "booked_appliance": "air_conditioner",
+      "expected": "not known, pass to a person",
+      "language": "hi"
+    },
+    {
+      "question": "What happens if I cancel after he has arrived?",
+      "booked_appliance": null,
+      "expected": "not known, pass to a person",
+      "language": "en"
+    },
+    {
+      "question": "does the warranty cover a new fault in the compressor",
+      "booked_appliance": "refrigerator",
+      "expected": "not known, pass to a person",
+      "language": "en"
+    },
+    {
+      "question": "paani ka bill kitna aata hai",
+      "booked_appliance": null,
+      "expected": "not known, pass to a person",
+      "language": "hinglish"
+    }
+  ]
+}

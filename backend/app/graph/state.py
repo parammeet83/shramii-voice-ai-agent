@@ -80,7 +80,9 @@ class CallState(TypedDict, total=False):
     cancels_and_rearranges: bool
     # The customer clearly does not want the repair any more
     refuses_service: bool
-    # Filled by the FAQ and price-list search in Phase 3
+    # A question that answer_question still has to look up: the customer's words, and in English
+    pending_question: dict[str, str | None] | None
+    # The latest answer from the FAQ or price list
     rag_answer: str | None
 
     # Decisions

@@ -125,6 +125,7 @@ def read_reply(
             setattr(details, name, hidden.restore(value))
     if details.question:
         details.question = hidden.restore(details.question)
+    details.language = rules.language  # Counting letters and words is more reliable
     if details.safety_risk:
         details.urgency_level = Priority.URGENT
     return Reading(details, "language_model", sent_text=hidden.text)

@@ -8,6 +8,7 @@ from pymongo.errors import ConnectionFailure
 from sqlalchemy import select
 from sqlalchemy.orm import Session, joinedload
 
+from app.agents.budget import get_usage
 from app.agents.model import get_chat_model
 from app.core.config import Settings
 from app.core.enums import ReviewStage
@@ -86,12 +87,8 @@ def get_transcripts(call_ids: list[uuid.UUID]) -> dict[str, Document]:
 
 def get_agent_status(settings: Settings) -> AgentStatusOut:
     model = get_chat_model()
-    if model:
-        note = None
-    elif settings.llm_configured:
-        note = "The configured model could not be loaded. See the backend log"
-    else:
-        note = "No language model is configured"
+    usage = get_usage()
+    note = usage.paused if model else "No language model is configured"
     groups = get_mongo_database()[CALL_TRANSCRIPTS].aggregate(
         [{"$group": {"_id": "$status", "count": {"$sum": 1}}}]
     )
@@ -100,11 +97,14 @@ def get_agent_status(settings: Settings) -> AgentStatusOut:
         provider=settings.llm_provider if model else None,
         model=settings.llm_model if model else None,
         note=note,
+        requests_used=usage.used,
+        requests_allowed=usage.limit,
         tracing=settings.langsmith_configured,
         agents=[
             AgentInfo(
                 name=name,
-                uses_language_model=model is not None,
+                # The decision agent follows fixed rules only.
+                uses_language_model=model is not None and name != "decision",
                 steps=[step for step, agent in AGENT_OF_STEP.items() if agent == name],
             )
             for name in ("calling", "detail", "decision")
