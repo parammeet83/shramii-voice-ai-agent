@@ -18,7 +18,9 @@ MAX_INVALID_ATTEMPTS = 3
 MAX_UNANSWERED_CALLS = 3
 
 _RECOMMENDED = {
-    EscalationReason.SAFETY_RISK: "Phone the customer now. Check that the appliance is unplugged",
+    EscalationReason.SAFETY_RISK: (
+        "Phone the customer now. Do not ask them to touch or unplug the appliance"
+    ),
     EscalationReason.UNCLEAR_RESPONSE: "Phone the customer and settle the time",
     EscalationReason.LOW_CONFIDENCE: "Read the conversation, then phone the customer",
     EscalationReason.SLOT_UNAVAILABLE: "Offer another day, or free a technician",

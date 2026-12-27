@@ -15,7 +15,13 @@ from sqlalchemy.orm import Session
 
 from app.agents import messages, reader
 from app.agents.calling import CALL_ENDED, agent_says, customer_turn, error
-from app.agents.decision import booking_result, cancel_visit, closing, move_visit
+from app.agents.decision import (
+    booking_result,
+    cancel_visit,
+    closing,
+    move_visit,
+    safety_message,
+)
 from app.agents.types import AssignedSlot, Decision, DecisionType, Intent, ReplyReading
 from app.core.config import get_settings
 from app.core.enums import (
@@ -257,6 +263,8 @@ def read_customer_answer(state: CallState) -> dict[str, Any]:
     )
 
     key = _reply_key(status, returns=returns, announced=announced)
+    if new and new.safety_risk:
+        key = safety_message(value)
     text = messages.say(state["conversation_language"], key) if key else None
     answered = status.value if status else "invalid"
     result = "executive" if returns or announced else answered

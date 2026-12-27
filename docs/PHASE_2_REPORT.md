@@ -99,7 +99,7 @@ contradictory replies, human handoff, saved state and model fallback. All are in
 | 3 | Presses 1, then "Actually, I will not be home" | Treated as a reschedule |
 | 4 | "Come sometime after lunch, maybe" | A person, with "perhaps afternoon" noted |
 | 5 | Asks for a full slot | The executive, with the free times listed. Then a call back |
-| 6 | Burning smell | Told to unplug, urgent case for a person |
+| 6 | Burning smell | Told to keep away and not to touch it. Urgent case for a person |
 | 7 | "How much will the repair cost?" | Question sent to a person, visit still confirmed |
 | 8 | "Do not call me again" | Number registered and never called again |
 

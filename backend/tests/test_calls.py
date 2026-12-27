@@ -396,7 +396,7 @@ def test_burning_smell_is_urgent_and_waits_for_a_person(desk: Desk) -> None:
     call = desk.call("SHR-1001", key("1"), says("There is a burning smell from the fridge"))
     assert kinds(call) == ["HUMAN_HANDOFF"]
     assert call["call_status"] == "waiting_for_human"
-    assert "unplug" in call["conversation_history"][-1]["text"]
+    assert "Do not touch the appliance" in call["conversation_history"][-1]["text"]
     assert desk.visit("SHR-1001").priority is Priority.URGENT
 
     case = desk.client.get("/api/v1/escalations").json()[0]

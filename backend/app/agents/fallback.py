@@ -28,13 +28,17 @@ _SAFETY = _any(
     r"\bspark",
     r"\b(on|caught|catch\w*) fire\b|\bfire\b",
     r"\bshocks?\b|\belectrocut",
-    r"\bmelt(ing|ed|s)?\b|\bgas (is )?(leak|smell)|\bsmell(s|ing)? (of |like )?gas\b",
+    r"\bmelt(ing|ed|s)?\b",
     r"\bjal(ne|ti|a|i|a?\s*hua)?\b.*\b(bad)?(boo|bu|smell|mehak)\b",
     r"\bdhu(a|aa)n?\b|\bchingari|\baag\b",
     r"\bcurrent\s+(lag|maar|mar|aa)|\b(jhatk|zatk)[ae]\b|\bshort circuit|\bexplo[ds]|\bblast",
     r"\b(feel|felt|feeling|get|got|getting|gives?|gave|giving)\s+(me\s+|us\s+)?(a\s+|the\s+|some\s+)?current\b",
     r"जल(ने|ती|ी)?\s*(की|हुई)?\s*(बदबू|बू|गंध|महक|स्मेल)",
     r"धु[आएंँ]|चिंगारी|चिनगारी|करंट|करेंट|आग|झटक[ाे]",
+)
+_GAS = _any(
+    r"\bgas (is |ki |ka )?(leak|smell|badb|(boo|bu|mehak)\b)|\bsmell(s|ing)? (of |like )?gas\b",
+    r"गैस\s+((की|का)\s+)?(लीक|रिस|बदबू|बू|गंध|महक|स्मेल)",
 )
 _DO_NOT_CALL = _any(
     r"\b(do not|don'?t|never|stop)\s+(ever\s+)?(call|phone|ring)(ing)?\b(?!\s+(before|after|at)\b)",
@@ -348,7 +352,11 @@ _WEEKDAYS = ("monday", "tuesday", "wednesday", "thursday", "friday", "saturday",
 
 
 def has_safety_risk(text: str) -> bool:
-    return bool(_SAFETY.search(text))
+    return bool(_SAFETY.search(text)) or mentions_gas(text)
+
+
+def mentions_gas(text: str) -> bool:
+    return bool(_GAS.search(text))
 
 
 def asks_not_to_be_called(text: str) -> bool:

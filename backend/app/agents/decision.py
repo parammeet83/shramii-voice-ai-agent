@@ -13,7 +13,7 @@ import structlog
 from langchain_core.messages import HumanMessage, SystemMessage
 from sqlalchemy.orm import Session
 
-from app.agents import messages, policy
+from app.agents import fallback, messages, policy
 from app.agents.calling import CALL_ENDED, agent_says, error
 from app.agents.model import ModelError, ask_model, get_chat_model
 from app.agents.types import (
@@ -306,7 +306,7 @@ def create_handoff(state: CallState) -> dict[str, Any]:
     turns = []
     if decided == DecisionType.HUMAN_HANDOFF:
         key = {
-            EscalationReason.SAFETY_RISK: "safety",
+            EscalationReason.SAFETY_RISK: safety_message(state["last_input"].get("value", "")),
             EscalationReason.DIFFERENT_TIME: "check_time",
             EscalationReason.DIFFERENT_LOCATION: "check_location",
             EscalationReason.UNSUPPORTED_REQUEST: "check_request",
@@ -340,6 +340,10 @@ def _request(state: CallState, handoff: Handoff) -> dict[str, Any]:
 def finish_call(state: CallState) -> dict[str, Any]:
     unanswered = state["decisions"][-1]["decision"] == DecisionType.NO_ANSWER_RETRY
     return {"call_status": "no_answer" if unanswered else "completed"}
+
+
+def safety_message(said: str) -> str:
+    return "safety_gas" if fallback.mentions_gas(said) else "safety"
 
 
 def closing(state: CallState, text: str) -> list[Any]:
