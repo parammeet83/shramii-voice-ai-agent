@@ -9,6 +9,9 @@ wrong matches, but it still misses most questions that are worded in a new way.
 **No request was sent to Groq during this work.** The new code has therefore not been tried with the real
 Qwen.
 
+**Later audit:** some of the results below describe commit `b73015c`. The
+[final verification](PHASE_3_FINAL_VERIFICATION.md) found six more faults in the masking, which are fixed.
+
 ## 1. Baseline
 
 Branch `phase-3`, commit `b7f91e5`, clean working tree, all earlier safety and do-not-call fixes present.

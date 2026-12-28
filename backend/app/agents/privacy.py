@@ -9,7 +9,7 @@ import unicodedata
 import uuid
 from dataclasses import dataclass, field
 
-from app.agents.names import Span, find_names, find_unknown_words, is_ordinary
+from app.agents.names import MARKER, Span, find_names, find_unknown_words, is_ordinary
 from app.database.postgres import get_session_factory
 from app.models import Visit
 from app.services.seeding import is_demo_customer
@@ -58,6 +58,8 @@ def load_caller(visit_id: str) -> Caller:
 # Invisible characters could split a name so that it is not found. The Hindi joiners change only how
 # a letter is drawn.
 _INVISIBLE = re.compile("[\u034f\u115f\u1160\u17b4\u17b5\u3164\ufe00-\ufe0f]")
+# Very long gaps would make the patterns below slow.
+_SPACES = re.compile(r"[ \t]{2,}")
 _DIGITS = str.maketrans("०१२३४५६७८९", "0123456789")
 # Words in the demo addresses that are not personal by themselves
 _GENERIC = frozenset(
@@ -127,6 +129,11 @@ _PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
         ),
     ),
     ("PHONE", re.compile(r"\+?\d(?:[\s().-]?\d){6,}")),
+    # "98765, 43210", and any other long number. Prices and times are shorter.
+    ("PHONE", re.compile(r"\d{3,}(?:[\s().,/-]{1,3}\d{3,})+")),
+    ("ID", re.compile(r"\d{5,}")),
+    # "zu.be.da"
+    ("ID", re.compile(r"(?<![\w.])[^\W\d_]{1,2}(?:\.[^\W\d_]{1,2}){2,}(?!\w)")),
     (
         "ID",
         re.compile(
@@ -226,7 +233,6 @@ _AFTER_PLACE = re.compile(
     r"|के\s+(?:पास|सामने|पीछे|बगल|नज़दीक|नजदीक)|वाली\s+(?:गली|बिल्डिंग))(?![\wऀ-ॣ])",
     re.I,
 )
-MARKER = re.compile(r"\[(?:NAME|PHONE|ADDRESS|PLACE|ID|CONTACT)_\d+\]")
 # English with accents, and Hindi
 _READABLE = re.compile(r"[A-Za-z\u00aa-\u024fऀ-ॿ]")
 # After redaction these mean that something personal was announced and may still be there
@@ -253,7 +259,9 @@ def redact(text: str, caller: Caller) -> Redacted:
     """Replace personal details with markers, or raise if that cannot be done safely."""
     if not caller.is_demo:
         raise PrivacyError("The customer is not one of the fictional demo customers")
-    result = Redacted(MARKER.sub(" ", clean(text)))  # A marker typed by a customer means nothing
+    result = Redacted(
+        clean(MARKER.sub(" ", clean(text)))
+    )  # A marker typed by a customer means nothing
 
     for label, pattern in (*_known_details(caller), *_PATTERNS):
         result.text = _hide_all(result, label, pattern)
@@ -277,7 +285,7 @@ def clean(text: str) -> str:
     """One way of writing each character, without invisible ones that could split a name."""
     text = unicodedata.normalize("NFKC", text)
     text = "".join(char for char in text if unicodedata.category(char) != "Cf")
-    return _INVISIBLE.sub("", text).translate(_DIGITS)
+    return _SPACES.sub(" ", _INVISIBLE.sub("", text).translate(_DIGITS))
 
 
 def check_safe_to_send(text: str, caller: Caller) -> None:

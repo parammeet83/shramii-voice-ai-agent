@@ -16,6 +16,8 @@ from app.rag.knowledge import fold, known_words
 
 _TOKEN = re.compile(r"[^\s,.;:।?!()\"“”\[\]|/]+")
 _GAP = re.compile(r"[ \t.]*")
+# What stands in the text for a hidden detail
+MARKER = re.compile(r"\[(?:NAME|PHONE|ADDRESS|PLACE|ID|CONTACT)_\d+\]")
 
 # First names and surnames. Names that are also everyday words ("raj", "kamal") are left out.
 _NAMES = """
@@ -205,7 +207,7 @@ _ORDINARY = """
     खतरनाक खतरा खराब खरीदते खरीदने खरीदा ख़राब खाना खाने खाली खींच खुश गंदा गंध गड़बड़ गरम गरमी
     गर्म गर्मी गलत गाड़ी गिर गिरकर गिरता गिरती गीला गीली गीले गुरुवार गुस्सा गोल ग्यारह घंटा
     घंटी घटा घटिया घूम घूमता घूमती चाबी चाय चार चाहता चाहती चाहते चिंगारियाँ चिंगारी चिंता
-    चिनगारियाँ चिनगारी चिपक चेक चौकीदार छत छह छुएँ छुट्टी छोटा छोटी जगह जनवरी जमता जमती जमा जल
+    चिनगारियाँ चिनगारी चिपक चेक चौकीदार छत छह छुएँ छुट्टी छोटा छोटी जगह जनवरी जमता जमती जम जमा जल
     जलने जला जली जहाँ ज़ोर ज़्यादा जुलाई जून जैसा जैसे ज्यादा झटका झाग झूठ टप टपक टाइमर टूट टूटा
     टूटी ट्रे ठंड ठंडक ठंडा ठंडी ठंडे ठण्डा ठीक डर डिस्काउंट डॉक्टर ड्राइवर ढक्कन तकलीफ तबीयत
     तभी तय तापमान तार ताला तीन तीस तीसरा तीसरी तेज तेज़ तेल तोड़ त्योहार थका थकी दफ्तर दरवाज़ा
@@ -273,23 +275,21 @@ def _ordinary_words() -> frozenset[str]:
 
 def is_ordinary(word: str) -> bool:
     """True for a word that cannot be a name here. Numbers and markers count as ordinary."""
-    word = re.sub(r"['’]\w*$", "", word)  # noqa: RUF001
+    # "won't" and "wife's", but not the name in "'Zubeda" or "D'Souza"
+    word = re.sub(r"(?<=\w)['’](?:s|t|m|d|re|ve|ll)$", "", word, flags=re.I)  # noqa: RUF001
     folded = fold(word)
     if folded in _name_list():
         return False
     parts = folded.split()
-    if len(word) <= 2 or not re.search(r"[^\W\d_]", word):
+    # Single letters, and error codes such as "4E"
+    if len(word) < 2 or re.fullmatch(r"\d\w|\w\d", word) or not re.search(r"[^\W\d_]", word):
         return True
     return all(part in _ordinary_words() for part in parts)
 
 
 def find_names(text: str) -> list[Span]:
     """The positions of everything that looks like a name, in order and without overlaps."""
-    tokens = [
-        match
-        for match in _TOKEN.finditer(text)
-        if not (text[match.start() - 1 : match.start()] == "[" and text[match.end()] == "]")
-    ]
+    tokens = _words_outside_markers(text)
     starts = {match.start(): number for number, match in enumerate(tokens)}
     named: set[int] = set()
 
@@ -344,11 +344,13 @@ def find_names(text: str) -> list[Span]:
 
 def find_unknown_words(text: str) -> list[Span]:
     """Words that are not known to be ordinary. Any of them might be a name or a place."""
-    return [
-        match.span()
-        for match in _TOKEN.finditer(text)
-        if text[match.start() - 1 : match.start()] != "[" and not is_ordinary(match[0])
-    ]
+    return [word.span() for word in _words_outside_markers(text) if not is_ordinary(word[0])]
+
+
+def _words_outside_markers(text: str) -> list[re.Match[str]]:
+    """Only a real marker is left out. A customer can type a bracket as well."""
+    inside = {match.start() + 1 for match in MARKER.finditer(text)}
+    return [word for word in _TOKEN.finditer(text) if word.start() not in inside]
 
 
 def _is_listed(word: str) -> bool:

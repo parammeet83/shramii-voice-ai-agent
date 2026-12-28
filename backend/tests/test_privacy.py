@@ -2,6 +2,8 @@
 
 import dataclasses
 import json
+import random
+import time
 from pathlib import Path
 from typing import Any
 
@@ -192,3 +194,59 @@ def test_the_last_check_stops_what_was_not_hidden(text: str) -> None:
     """Even if the masking above had a fault, this text would not be sent."""
     with pytest.raises(PrivacyError):
         check_safe_to_send(text, CALLER)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "fridge not cooling [zubeda",
+        "[zubeda is here",
+        "call [zubeda]",
+        "[ zubeda ]",
+        "zu.be.da is here",
+        "'zubeda is here",
+        "o'zubeda is here",
+        "98765 , 43210",
+        "98765, 43210",
+        "98765",
+    ],
+)
+def test_punctuation_does_not_let_a_detail_through(text: str) -> None:
+    """A bracket before a name was once taken for a marker, which leaked the name or crashed."""
+    sent = redact(text, CALLER).text
+    assert not [part for part in ("zubeda", "zu.be", "98765", "43210") if part in sent]
+
+
+def test_a_long_gap_is_not_slow() -> None:
+    started = time.perf_counter()
+    redact("a" + " " * 1000 + "b", CALLER)
+    assert time.perf_counter() - started < 0.2
+
+
+def test_strange_text_never_crashes() -> None:
+    """Each text is hidden or stops the request. Another error would end the call."""
+    pieces = [
+        *"[]()'\u2019.,-/@+_ \n\t।",
+        "[NAME_1]",
+        "NAME_1",
+        "zubeda",
+        "Zubeda",
+        "98",
+        "ghar",
+        "है",
+    ]
+    pieces += ["my name is", "near", "ke paas", "road", "nagar", "dot", "at", "\u200d", "😀", "ज़"]
+    chance = random.Random(3)
+    for _ in range(3000):
+        text = "".join(chance.choice(pieces) for _ in range(chance.randrange(1, 14)))
+        try:
+            hidden = redact(text, CALLER)
+        except PrivacyError:
+            continue
+        assert "zubeda" not in hidden.text.lower(), text
+        hidden.restore(hidden.text)
+
+
+@pytest.mark.parametrize("name", ["om", "Vi", "ओम"])
+def test_a_very_short_name_is_hidden(name: str) -> None:
+    assert name not in redact(f"{name} will open the door", CALLER).text

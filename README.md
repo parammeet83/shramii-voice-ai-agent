@@ -170,4 +170,5 @@ the old one.
 - [Phase 2 report](docs/PHASE_2_REPORT.md) and [verification report](docs/PHASE_2_VERIFICATION.md)
 - [Phase 3 report](docs/PHASE_3_REPORT.md), with a demo script, and
   [verification report](docs/PHASE_3_VERIFICATION.md) and
-  [final stabilization report](docs/PHASE_3_FINAL_STABILIZATION_REPORT.md)
+  [final stabilization report](docs/PHASE_3_FINAL_STABILIZATION_REPORT.md), checked by a
+  [final verification](docs/PHASE_3_FINAL_VERIFICATION.md)

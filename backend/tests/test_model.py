@@ -476,3 +476,11 @@ def test_an_invented_request_is_kept_in_the_customers_words(
     call = desk.call("SHR-1001", key("1"), says("The fridge is not cooling"))
     assert kinds(call) == ["HUMAN_HANDOFF"]
     assert "pizza" not in str(call)
+
+
+def test_a_bracket_before_a_name_does_not_end_the_call(desk: Desk, use: Any) -> None:
+    """This reply once gave an unexpected error (status 500) or was sent with the name."""
+    model_ = use(ReplyReading(confidence=0.95, problem_description="fridge not cooling"))
+    call = desk.call("SHR-1001", key("1"), says("fridge not cooling [zubeda"))
+    assert call["extracted_details"]["problem_description"] == "fridge not cooling"
+    assert "zubeda" not in str(model_.sent)

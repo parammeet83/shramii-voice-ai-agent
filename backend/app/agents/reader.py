@@ -13,6 +13,7 @@ from langchain_core.prompts import ChatPromptTemplate
 
 from app.agents import fallback, privacy, safeguards
 from app.agents.model import ModelError, ask_model, get_chat_model
+from app.agents.names import MARKER
 from app.agents.privacy import PrivacyError, Redacted
 from app.agents.types import Asked, Intent, Method, ReplyReading
 from app.core.enums import Priority
@@ -142,7 +143,7 @@ def read_reply(
 
 def _was_said(value: str, text: str) -> bool:
     """At least half of the words come from the reply. "Noise" and "noisy" are alike."""
-    if set(privacy.MARKER.findall(value)) - set(privacy.MARKER.findall(text)):
+    if set(MARKER.findall(value)) - set(MARKER.findall(text)):
         return False
     said = {word[:4] for word in normalise(text).split()}
     words = {word[:4] for word in normalise(value).split()}
