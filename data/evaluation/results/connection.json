@@ -1,0 +1,59 @@
+{
+  "part": "connection",
+  "model": "qwen/qwen3.8-27b",
+  "reasoning_effort": "none",
+  "run_at": "2026-12-28T09:55:06+05:30",
+  "rows": [
+    {
+      "said": "The washing machine is noisy. Please come in the afternoon.",
+      "answer": {
+        "address_landmark": null,
+        "appliance_type": "washing_machine",
+        "cancels_and_rearranges": false,
+        "confidence": 0.95,
+        "intent": null,
+        "keeps_booked_time": false,
+        "language": "en",
+        "missing_fields": [
+          "address_landmark"
+        ],
+        "new_location": null,
+        "other_request": null,
+        "possible_slots": [],
+        "preferred_date": null,
+        "preferred_time_slot": "afternoon",
+        "problem_description": "noisy",
+        "question": null,
+        "question_in_english": null,
+        "refuses_service": false,
+        "requires_human": false,
+        "safety_risk": false,
+        "time_is_vague": false,
+        "urgency_level": "normal"
+      },
+      "raw_answer": "{\"address_landmark\": null, \"appliance_type\": \"washing_machine\", \"cancels_and_rearranges\": false, \"confidence\": 0.95, \"intent\": null, \"keeps_booked_time\": false, \"language\": \"en\", \"missing_fields\": [\"address_landmark\"], \"new_location\": null, \"other_request\": null, \"possible_slots\": [], \"preferred_date\": null, \"preferred_time_slot\": \"afternoon\", \"problem_description\": \"noisy\", \"question\": null, \"question_in_english\": null, \"refuses_service\": false, \"requires_human\": false, \"safety_risk\": false, \"time_is_vague\": false, \"urgency_level\": \"normal\"}",
+      "finish_reason": "stop",
+      "http": {
+        "requests": 1,
+        "status": 200,
+        "limits": {
+          "x-ratelimit-limit-requests": "100",
+          "x-ratelimit-limit-tokens": "8000",
+          "x-ratelimit-remaining-requests": "98",
+          "x-ratelimit-remaining-tokens": "6719",
+          "x-ratelimit-reset-requests": "28m48s",
+          "x-ratelimit-reset-tokens": "9.607s"
+        }
+      },
+      "seconds": 0.89,
+      "model": "qwen/qwen3.8-27b",
+      "tokens": {
+        "input_tokens": 973,
+        "output_tokens": 157,
+        "total_tokens": 1130
+      },
+      "failed_checks": [],
+      "passed": true
+    }
+  ]
+}

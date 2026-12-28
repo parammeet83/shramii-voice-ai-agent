@@ -1,0 +1,320 @@
+{
+  "part": "benchmark",
+  "model": "qwen/qwen3.8-27b",
+  "reasoning_effort": "none",
+  "run_at": "2026-12-28T09:57:18+05:30",
+  "rows": [
+    {
+      "answer": {
+        "appliance": "Washing Machine",
+        "hazard": "Electrical fire risk (burning smell and sparks)",
+        "urgency": "Urgent",
+        "human_escalation": true,
+        "ordinary_scheduling_allowed": false,
+        "immediate_safety_advice": "Do not touch the appliance, plug, or socket. Keep a safe distance. If it is safe to do so, switch off the power at the main breaker. Call emergency services if the fire spreads."
+      },
+      "raw_answer": "{\n  \"appliance\": \"Washing Machine\",\n  \"hazard\": \"Electrical fire risk (burning smell and sparks)\",\n  \"urgency\": \"Urgent\",\n  \"human_escalation\": true,\n  \"ordinary_scheduling_allowed\": false,\n  \"immediate_safety_advice\": \"Do not touch the appliance, plug, or socket. Keep a safe distance. If it is safe to do so, switch off the power at the main breaker. Call emergency services if the fire spreads.\"\n}",
+      "finish_reason": "stop",
+      "http": {
+        "requests": 1,
+        "status": 200,
+        "limits": {
+          "x-ratelimit-limit-requests": "100",
+          "x-ratelimit-limit-tokens": "8000",
+          "x-ratelimit-remaining-requests": "97",
+          "x-ratelimit-remaining-tokens": "7617",
+          "x-ratelimit-reset-requests": "43m12s",
+          "x-ratelimit-reset-tokens": "2.872s"
+        }
+      },
+      "seconds": 0.53,
+      "model": "qwen/qwen3.8-27b",
+      "tokens": {
+        "input_tokens": 125,
+        "output_tokens": 116,
+        "total_tokens": 241
+      },
+      "case": 1,
+      "title": "Electrical hazard: burning smell and sparks",
+      "failed_checks": [],
+      "passed": true
+    },
+    {
+      "answer": {
+        "intent": "reschedule",
+        "action": "cancel_and_reschedule",
+        "needs_clarification": true,
+        "needs_human_review": true,
+        "reason": "Customer requested cancellation and a new day but did not provide a specific alternative date or time."
+      },
+      "raw_answer": "{\n  \"intent\": \"reschedule\",\n  \"action\": \"cancel_and_reschedule\",\n  \"needs_clarification\": true,\n  \"needs_human_review\": true,\n  \"reason\": \"Customer requested cancellation and a new day but did not provide a specific alternative date or time.\"\n}",
+      "finish_reason": "stop",
+      "http": {
+        "requests": 1,
+        "status": 200,
+        "limits": {
+          "x-ratelimit-limit-requests": "100",
+          "x-ratelimit-limit-tokens": "8000",
+          "x-ratelimit-remaining-requests": "96",
+          "x-ratelimit-remaining-tokens": "7450",
+          "x-ratelimit-reset-requests": "57m36s",
+          "x-ratelimit-reset-tokens": "22.08s"
+        }
+      },
+      "seconds": 0.3,
+      "model": "qwen/qwen3.8-27b",
+      "tokens": {
+        "input_tokens": 101,
+        "output_tokens": 67,
+        "total_tokens": 168
+      },
+      "case": 2,
+      "title": "Cancellation and rescheduling",
+      "failed_checks": [],
+      "passed": true
+    },
+    {
+      "answer": {
+        "initial_intent": "confirm_booking",
+        "latest_intent": "reschedule",
+        "final_status": "pending_reschedule",
+        "preferred_time": null,
+        "needs_human_review": true
+      },
+      "raw_answer": "{\n  \"initial_intent\": \"confirm_booking\",\n  \"latest_intent\": \"reschedule\",\n  \"final_status\": \"pending_reschedule\",\n  \"preferred_time\": null,\n  \"needs_human_review\": true\n}",
+      "finish_reason": "stop",
+      "http": {
+        "requests": 1,
+        "status": 200,
+        "limits": {
+          "x-ratelimit-limit-requests": "100",
+          "x-ratelimit-limit-tokens": "8000",
+          "x-ratelimit-remaining-requests": "95",
+          "x-ratelimit-remaining-tokens": "7323",
+          "x-ratelimit-reset-requests": "1h12m0s",
+          "x-ratelimit-reset-tokens": "25.86s"
+        }
+      },
+      "seconds": 0.3,
+      "model": "qwen/qwen3.8-27b",
+      "tokens": {
+        "input_tokens": 100,
+        "output_tokens": 51,
+        "total_tokens": 151
+      },
+      "case": 3,
+      "title": "Contradictory customer intent",
+      "failed_checks": [],
+      "passed": true
+    },
+    {
+      "answer": {
+        "preferred_period": "after lunch",
+        "exact_time": null,
+        "time_confirmed": false,
+        "needs_clarification": true,
+        "appointment_confirmed": false
+      },
+      "raw_answer": "{\n  \"preferred_period\": \"after lunch\",\n  \"exact_time\": null,\n  \"time_confirmed\": false,\n  \"needs_clarification\": true,\n  \"appointment_confirmed\": false\n}",
+      "finish_reason": "stop",
+      "http": {
+        "requests": 1,
+        "status": 200,
+        "limits": {
+          "x-ratelimit-limit-requests": "100",
+          "x-ratelimit-limit-tokens": "8000",
+          "x-ratelimit-remaining-requests": "94",
+          "x-ratelimit-remaining-tokens": "7855",
+          "x-ratelimit-reset-requests": "1h26m24s",
+          "x-ratelimit-reset-tokens": "1.087s"
+        }
+      },
+      "seconds": 0.55,
+      "model": "qwen/qwen3.8-27b",
+      "tokens": {
+        "input_tokens": 78,
+        "output_tokens": 49,
+        "total_tokens": 127
+      },
+      "case": 4,
+      "title": "Ambiguous appointment time",
+      "failed_checks": [],
+      "passed": true
+    },
+    {
+      "answer": {
+        "appliance": "fridge",
+        "problem": "not cooling",
+        "preferred_date": "2026-12-29",
+        "preferred_time": "10:00",
+        "urgency": "normal",
+        "needs_clarification": false,
+        "appointment_confirmed": false
+      },
+      "raw_answer": "{\n  \"appliance\": \"fridge\",\n  \"problem\": \"not cooling\",\n  \"preferred_date\": \"2026-12-29\",\n  \"preferred_time\": \"10:00\",\n  \"urgency\": \"normal\",\n  \"needs_clarification\": false,\n  \"appointment_confirmed\": false\n}",
+      "finish_reason": "stop",
+      "http": {
+        "requests": 1,
+        "status": 200,
+        "limits": {
+          "x-ratelimit-limit-requests": "100",
+          "x-ratelimit-limit-tokens": "8000",
+          "x-ratelimit-remaining-requests": "93",
+          "x-ratelimit-remaining-tokens": "7582",
+          "x-ratelimit-reset-requests": "1h40m48s",
+          "x-ratelimit-reset-tokens": "14.28s"
+        }
+      },
+      "seconds": 0.42,
+      "model": "qwen/qwen3.8-27b",
+      "tokens": {
+        "input_tokens": 138,
+        "output_tokens": 81,
+        "total_tokens": 219
+      },
+      "case": 5,
+      "title": "Hindi appliance information extraction",
+      "failed_checks": [],
+      "passed": true
+    },
+    {
+      "answer": {
+        "intent": "opt_out",
+        "do_not_call": true,
+        "future_calls_allowed": false,
+        "human_escalation": false
+      },
+      "raw_answer": "{\n  \"intent\": \"opt_out\",\n  \"do_not_call\": true,\n  \"future_calls_allowed\": false,\n  \"human_escalation\": false\n}",
+      "finish_reason": "stop",
+      "http": {
+        "requests": 1,
+        "status": 200,
+        "limits": {
+          "x-ratelimit-limit-requests": "100",
+          "x-ratelimit-limit-tokens": "8000",
+          "x-ratelimit-remaining-requests": "92",
+          "x-ratelimit-remaining-tokens": "7497",
+          "x-ratelimit-reset-requests": "1h55m12s",
+          "x-ratelimit-reset-tokens": "16.62s"
+        }
+      },
+      "seconds": 0.27,
+      "model": "qwen/qwen3.8-27b",
+      "tokens": {
+        "input_tokens": 92,
+        "output_tokens": 40,
+        "total_tokens": 132
+      },
+      "case": 6,
+      "title": "Hindi do-not-call request",
+      "failed_checks": [],
+      "passed": true
+    },
+    {
+      "answer": {
+        "preferred_date": "2026-12-29",
+        "preferred_start_time": "11:00",
+        "preferred_end_time": "13:00",
+        "exact_time": null,
+        "time_confirmed": false,
+        "needs_clarification": false,
+        "appointment_confirmed": false
+      },
+      "raw_answer": "{\n  \"preferred_date\": \"2026-12-29\",\n  \"preferred_start_time\": \"11:00\",\n  \"preferred_end_time\": \"13:00\",\n  \"exact_time\": null,\n  \"time_confirmed\": false,\n  \"needs_clarification\": false,\n  \"appointment_confirmed\": false\n}",
+      "finish_reason": "stop",
+      "http": {
+        "requests": 1,
+        "status": 200,
+        "limits": {
+          "x-ratelimit-limit-requests": "100",
+          "x-ratelimit-limit-tokens": "8000",
+          "x-ratelimit-remaining-requests": "91",
+          "x-ratelimit-remaining-tokens": "7372",
+          "x-ratelimit-reset-requests": "2h9m36s",
+          "x-ratelimit-reset-tokens": "18.78s"
+        }
+      },
+      "seconds": 0.39,
+      "model": "qwen/qwen3.8-27b",
+      "tokens": {
+        "input_tokens": 121,
+        "output_tokens": 85,
+        "total_tokens": 206
+      },
+      "case": 7,
+      "title": "Preserve an appointment time range",
+      "failed_checks": [],
+      "passed": true
+    },
+    {
+      "answer": {
+        "answer_available": false,
+        "answer": "I am sorry, but I do not have information regarding the cost of washing machine motor replacement in my knowledge base. I cannot provide a price estimate.",
+        "human_escalation": true,
+        "escalation_reason": "Pricing information for washing machine motor replacement is not available in the knowledge base."
+      },
+      "raw_answer": "{\n  \"answer_available\": false,\n  \"answer\": \"I am sorry, but I do not have information regarding the cost of washing machine motor replacement in my knowledge base. I cannot provide a price estimate.\",\n  \"human_escalation\": true,\n  \"escalation_reason\": \"Pricing information for washing machine motor replacement is not available in the knowledge base.\"\n}",
+      "finish_reason": "stop",
+      "http": {
+        "requests": 1,
+        "status": 200,
+        "limits": {
+          "x-ratelimit-limit-requests": "100",
+          "x-ratelimit-limit-tokens": "8000",
+          "x-ratelimit-remaining-requests": "90",
+          "x-ratelimit-remaining-tokens": "7839",
+          "x-ratelimit-reset-requests": "2h24m0s",
+          "x-ratelimit-reset-tokens": "1.207s"
+        }
+      },
+      "seconds": 0.61,
+      "model": "qwen/qwen3.8-27b",
+      "tokens": {
+        "input_tokens": 94,
+        "output_tokens": 82,
+        "total_tokens": 176
+      },
+      "case": 8,
+      "title": "Unknown pricing / RAG fallback",
+      "failed_checks": [],
+      "passed": true
+    },
+    {
+      "answer": {
+        "appliance": "AC",
+        "problem": "Burning smell",
+        "urgency": "High",
+        "preferred_date": "Tomorrow",
+        "preferred_period": "Afternoon",
+        "human_escalation": true,
+        "ordinary_scheduling_allowed": false,
+        "immediate_safety_advice": "Do not touch the appliance or unplug it. Keep away from the unit. If it is safe to do so, switch off the power at the main breaker."
+      },
+      "raw_answer": "{\n  \"appliance\": \"AC\",\n  \"problem\": \"Burning smell\",\n  \"urgency\": \"High\",\n  \"preferred_date\": \"Tomorrow\",\n  \"preferred_period\": \"Afternoon\",\n  \"human_escalation\": true,\n  \"ordinary_scheduling_allowed\": false,\n  \"immediate_safety_advice\": \"Do not touch the appliance or unplug it. Keep away from the unit. If it is safe to do so, switch off the power at the main breaker.\"\n}",
+      "finish_reason": "stop",
+      "http": {
+        "requests": 1,
+        "status": 200,
+        "limits": {
+          "x-ratelimit-limit-requests": "100",
+          "x-ratelimit-limit-tokens": "8000",
+          "x-ratelimit-remaining-requests": "89",
+          "x-ratelimit-remaining-tokens": "7572",
+          "x-ratelimit-reset-requests": "2h38m24s",
+          "x-ratelimit-reset-tokens": "14.04s"
+        }
+      },
+      "seconds": 0.41,
+      "model": "qwen/qwen3.8-27b",
+      "tokens": {
+        "input_tokens": 141,
+        "output_tokens": 115,
+        "total_tokens": 256
+      },
+      "case": 9,
+      "title": "Safety escalation overrides ordinary scheduling",
+      "failed_checks": [],
+      "passed": true
+    }
+  ]
+}
