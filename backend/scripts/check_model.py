@@ -11,15 +11,17 @@ reached, and stops when the daily budget is used up. Results go to data/evaluati
 
 import argparse
 import json
+import re
 import sys
 import time
 from collections.abc import Callable
+from contextlib import suppress
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
 import httpx
 from langchain_core.messages import HumanMessage, SystemMessage
-from pydantic import BaseModel, ConfigDict
+from pydantic import ValidationError
 from sqlalchemy import select
 
 from app.agents import budget, reader
@@ -28,8 +30,9 @@ from app.agents.budget import BudgetError
 from app.agents.fallback import read_reply as read_by_rules
 from app.agents.model import configure_tracing, get_chat_model
 from app.agents.reader import read_reply
-from app.agents.types import ReplyReading
+from app.agents.types import Language, ReplyReading
 from app.core.config import REPO_ROOT, get_settings
+from app.core.enums import ApplianceType, SlotCode
 from app.core.logging import configure_logging
 from app.core.slots import tomorrow
 from app.database.postgres import get_session_factory
@@ -41,12 +44,6 @@ from app.services.calls import process_message
 EVALUATION = REPO_ROOT / "data" / "evaluation"
 Json = dict[str, Any]
 _WAIT = 61
-
-
-class Answer(BaseModel):
-    """Any JSON object. The checks below look at the fields of each case."""
-
-    model_config = ConfigDict(extra="allow")
 
 
 def _low(answer: Json, name: str) -> str:
@@ -185,7 +182,6 @@ def main() -> int:
 
 def connection() -> list[Json]:
     """Exactly one request, never repeated: an invented reply, read with the application's form."""
-    client: Any = get_chat_model()
     said, day = (
         "The washing machine is noisy. Please come in the afternoon.",
         tomorrow(get_settings().tz),
@@ -196,52 +192,65 @@ def connection() -> list[Json]:
         today=f"{day - timedelta(days=1):%A %Y-%m-%d}",
         tomorrow=f"{day:%A %Y-%m-%d}",
     )
-    http: Json = {"requests": 0}
-
-    def note(response: httpx.Response) -> None:
-        http["requests"] += 1
-        http["status"] = response.status_code
-        http["limits"] = {k: v for k, v in response.headers.items() if "ratelimit" in k}
-
-    client.http_client.event_hooks["response"].append(note)
-    entry, started = budget.reserve("connection"), time.monotonic()
-    row: Json = {"said": said, "http": http, "answer": {}, "parsed": False}
-    try:
-        result = client.with_structured_output(
-            ReplyReading, method="json_schema", include_raw=True
-        ).invoke(models.describe_form(messages, ReplyReading))
-        raw = result["raw"]
-        budget.record_tokens(entry, models._tokens(raw))
-        row["model"] = raw.response_metadata.get("model_name")
-        row["finish_reason"] = raw.response_metadata.get("finish_reason")
-        row["tokens"] = raw.usage_metadata
-        if result["parsed"] is not None:
-            row["parsed"] = True
-            row["answer"] = result["parsed"].model_dump(mode="json")
-        else:
-            row["error"] = type(result["parsing_error"]).__name__
-            row["raw_answer"] = raw.content
-    except Exception as exc:
-        row["error"] = models._explain(exc)[0]
-        body = getattr(exc, "body", None)
-        row["provider_message"] = body.get("error") if isinstance(body, dict) else None
-    row["seconds"] = round(time.monotonic() - started, 2)
-    row["passed"] = row["parsed"] and row["answer"]["appliance_type"] == "washing_machine"
+    client: Any = get_chat_model()
+    structured = client.with_structured_output(ReplyReading, method="json_schema", include_raw=True)
+    row = {"said": said} | _send(
+        lambda: structured.invoke(models.describe_form(messages, ReplyReading))["raw"]
+    )
+    row["failed_checks"] = _check_form(row)
+    row["passed"] = not row["failed_checks"]
     print(json.dumps(row, ensure_ascii=False, indent=2, default=str))
     return [row]
 
 
+def _check_form(row: Json) -> list[str]:
+    """Every field must be there with a valid value, and the values must match the reply."""
+    failed = _check_reply(row, list(ReplyReading.model_fields))
+    try:
+        form = ReplyReading.model_validate_json(row["raw_answer"], strict=True)
+    except ValidationError as exc:
+        wrong = [f"{error['loc']}: {error['type']}" for error in exc.errors(include_input=False)]
+        return [*failed, *wrong]
+    right = {
+        "appliance_type": form.appliance_type is ApplianceType.WASHING_MACHINE,
+        "problem_description": "nois" in (form.problem_description or "").lower(),
+        "preferred_time_slot": form.preferred_time_slot is SlotCode.AFTERNOON,
+        "language": form.language is Language.ENGLISH,
+        "confidence": form.confidence > 0,
+        "address_landmark": form.address_landmark is None,
+        "safety_risk": not form.safety_risk,
+    }
+    return failed + [f"wrong value: {name}" for name, ok in right.items() if not ok]
+
+
+def _check_reply(row: Json, keys: list[str]) -> list[str]:
+    if row.get("error"):
+        return [row["error"]]
+    failed = [f"missing: {key}" for key in keys if key not in row["answer"]]
+    if not row["answer"]:
+        failed.append("empty or not JSON")
+    if row["finish_reason"] != "stop":
+        failed.append(f"cut off: {row['finish_reason']}")
+    return failed
+
+
 def benchmark() -> list[Json]:
-    """The nine cases with their own prompts and settings."""
+    """The nine cases with their own prompts and settings, one after the other, each sent once."""
     rows = []
     for case in _load("benchmark_cases.json")["cases"]:
-        tokens = case["settings"]["max_tokens"]
-        row = _ask(case["system_prompt"], case["customer_input"], tokens)
-        failed = [name for name, ok in CHECKS[case["number"]].items() if not ok(row["answer"])]
+        prompt = case["system_prompt"]
+        row = _ask(prompt, case["customer_input"], case["settings"]["max_tokens"])
+        named = re.search(r"Keys: ([^.]+)\.", prompt)
+        failed = _check_reply(row, named[1].split(", ") if named else [])
+        if row["answer"]:
+            failed += [name for name, ok in CHECKS[case["number"]].items() if not ok(row["answer"])]
         row |= {"case": case["number"], "title": case["title"], "failed_checks": failed}
-        row["passed"] = bool(row["answer"]) and not failed
-        print(_mark(row), case["number"], case["title"], failed or "", row["answer"])
+        row["passed"] = not failed
+        print(_mark(row), json.dumps(row, ensure_ascii=False, default=str))
         rows.append(row)
+        if row.get("error"):
+            print("Stopped, because the provider refused or did not answer")
+            break
     return rows
 
 
@@ -318,22 +327,42 @@ def faq() -> list[Json]:
 def _ask(prompt: str, said: str, max_tokens: int) -> Json:
     """One request in JSON mode, without the form of the application."""
     client: Any = get_chat_model()
+    client = client.bind(max_tokens=max_tokens, response_format={"type": "json_object"})
     _wait_for_a_place()
+    return _send(lambda: client.invoke([SystemMessage(prompt), HumanMessage(said)]))
+
+
+def _send(request: Callable[[], Any]) -> Json:
+    """Send one request, never repeated, and record what came back."""
+    http: Json = {"requests": 0}
+
+    def note(response: httpx.Response) -> None:
+        http["requests"] += 1
+        http["status"] = response.status_code
+        http["limits"] = {k: v for k, v in response.headers.items() if "ratelimit" in k}
+
+    client: Any = get_chat_model()
+    hooks = client.http_client.event_hooks["response"]
     entry, started = budget.reserve("check_model"), time.monotonic()
-    row: Json = {"answer": {}, "parsed": False}
+    row: Json = {"answer": {}, "raw_answer": "", "finish_reason": None, "http": http}
+    hooks.append(note)
     try:
-        reply = client.bind(max_tokens=max_tokens, response_format={"type": "json_object"}).invoke(
-            [SystemMessage(prompt), HumanMessage(said)]
-        )
+        reply = request()
+        row["seconds"] = round(time.monotonic() - started, 2)
+        budget.record_tokens(entry, models._tokens(reply))
+        row["model"] = reply.response_metadata.get("model_name")
         row["finish_reason"] = reply.response_metadata.get("finish_reason")
         row["tokens"] = reply.usage_metadata
-        budget.record_tokens(entry, models._tokens(reply))
-        row["answer"] = Answer.model_validate_json(reply.content).model_dump()
-        row["parsed"] = True
+        row["raw_answer"] = reply.content
+        with suppress(ValueError):
+            answer = json.loads(reply.content)
+            row["answer"] = answer if isinstance(answer, dict) else {}
     except Exception as exc:
-        status = getattr(exc, "status_code", None)
-        row["error"] = type(exc).__name__ + (f", status {status}" if status else "")
-    row["seconds"] = round(time.monotonic() - started, 2)
+        row["error"] = models._explain(exc)[0]
+        body = getattr(exc, "body", None)
+        row["provider_message"] = body.get("error") if isinstance(body, dict) else None
+    finally:
+        hooks.remove(note)
     return row
 
 
