@@ -12,7 +12,8 @@ Every required part exists. These limits apply:
   no model call. See [LANGSMITH_SETUP.md](LANGSMITH_SETUP.md).
 - The integration design is a proposal. The ten training examples are samples, and no model was trained
   with them.
-- The [demo video](DEMO_VIDEO_SCRIPT.md) has a computer voice and shows a saved answer of Qwen, not a live one.
+- The [demo video](DEMO_VIDEO_SCRIPT.md) is 3:16.53 long, 16.53 seconds over the three minutes of the assignment. It shows a saved
+  answer of Qwen, not a live one.
 
 ## Calls and voice
 

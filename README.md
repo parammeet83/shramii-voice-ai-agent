@@ -8,7 +8,7 @@ All customers, technicians and phone numbers are fictional. The numbers start wi
 country code, so they cannot be dialled.
 
 **Status: a working prototype, not ready for production.** Calls are simulated in the browser, by voice or text. Watch the
-[three-minute demo video](submission/Shramii_AI_Demo.mp4), or try it with the [demo guide](docs/DEMO_GUIDE.md).
+[demo video](submission/Shramii_AI_Demo.mp4) (3:16.53, in the author's own voice), or try it with the [demo guide](docs/DEMO_GUIDE.md).
 The [submission checklist](docs/FINAL_SUBMISSION_CHECKLIST.md) shows what is finished and what is not.
 
 **The prices and policies are fictional sample data.** They are not real Shramii prices or policies.
@@ -41,7 +41,7 @@ flowchart LR
 | `data/evaluation/` | Test cases and questions, and the results with the real model |
 | `data/training/` | Ten example pairs for fine-tuning. No model was fine-tuned |
 | `docs/` | Design, test results and reports |
-| `submission/` | The demo video |
+| `submission/` | The demo video, and the integration design as a one-page PDF |
 | `tools/` | Portable MongoDB and local database files. Not in git |
 
 ## How the agents work
@@ -212,10 +212,10 @@ The full list is in [known limitations](docs/KNOWN_LIMITATIONS.md).
 - [Submission checklist](docs/FINAL_SUBMISSION_CHECKLIST.md)
 - [Demo video](submission/Shramii_AI_Demo.mp4) and its [script](docs/DEMO_VIDEO_SCRIPT.md)
 - [Agent workflow diagram](docs/AGENT_WORKFLOW.md)
-- [Integration design](docs/INTEGRATION_DESIGN.md)
+- [Integration design](docs/INTEGRATION_DESIGN.md), also as [one page PDF](submission/Integration_Design.pdf)
 - [Results of the eight test cases](docs/ASSIGNMENT_TEST_RESULTS.md)
 - [Ten training examples](data/training/README.md)
-- [LangSmith setup](docs/LANGSMITH_SETUP.md)
+- [LangSmith traces](docs/LANGSMITH_SETUP.md): links to one successful and one failed run
 - [Interview preparation](docs/INTERVIEW_PREPARATION.md)
 
 **About the system**
