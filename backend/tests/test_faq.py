@@ -102,8 +102,73 @@ def test_another_appliance_is_rejected() -> None:
     assert search("microwave gas refill price", None, "refrigerator").entries == []
 
 
+@pytest.mark.parametrize(
+    ("said", "expected"),
+    [
+        ("फ़्रीज़ का थर्मोस्टैट बदलने की क़ीमत?", "fridge_thermostat"),
+        ("पम्प बदलने में कितना ख़र्चा आएगा", "washer_drain_pump"),
+        ("ac ki sarvis kitne me hoti hai", "ac_service"),
+        ("AC mein gas dalwane ka kitna lagega", "ac_gas_refill"),
+        ("repair par garanti milti hai?", "repair_warranty"),
+        ("Do I pay the visit charge if I decline the repair?", "visit_charge"),
+        ("dusri baar aane ke paise lagenge kya", "visit_charge"),
+    ],
+)
+def test_other_spellings_and_wordings_are_found(said: str, expected: str) -> None:
+    found = search(said, None, None).entries
+    assert found and found[0].id == expected
+
+
+@pytest.mark.parametrize(
+    "said",
+    [
+        "Do you charge more for a visit on a holiday?",
+        "Is the AC service fee lower in winter?",
+        "Can I pay next week?",
+        "paani ka bill kitna aata hai",
+        "क्या विज़िट चार्ज में से कुछ कम हो सकता है?",
+        "वॉशिंग मशीन के ड्रम की बेयरिंग का दाम?",
+        "naya drum kitne ka",
+        "kitni der mein aaoge",
+        "How much is it?",
+    ],
+)
+def test_an_unknown_word_or_missing_subject_goes_to_a_person(said: str) -> None:
+    """Each of these is close to an approved text, but nothing there answers it."""
+    assert search(said, None, "washing_machine").entries == []
+
+
+@pytest.mark.parametrize(
+    ("said", "english"),
+    [
+        ("cooler ki service ka rate", "What is the price of AC service?"),
+        ("fridge gas refill ka price", "How much is an AC gas refill?"),
+        ("compressor kitne ka hai", "What is the visit charge?"),
+        ("bill galat hai, visit charge?", "Do I need to be at home?"),
+    ],
+)
+def test_a_wrong_translation_gives_no_answer(said: str, english: str) -> None:
+    assert search(said, english, None).entries == []
+
+
+def test_no_evaluation_question_gets_a_wrong_price() -> None:
+    """The final questions have two known wrong matches, and neither is about a price."""
+    wrong = []
+    for name in (
+        "faq_unseen_questions",
+        "faq_final_questions",
+        *(f"faq_tuning_questions_{n}" for n in (1, 2, 3)),
+    ):
+        questions = load(f"{name}.json")
+        for row in (*questions["answerable"], *questions["not_answerable"]):
+            found = search(row["question"], None, row["booked_appliance"]).entries
+            wrong += [(row["question"], e.id) for e in found[:1] if e.id != row["expected"]]
+            assert len(found) <= 3
+    assert sorted(entry for _, entry in wrong) == ["adult_at_home", "payment"]
+
+
 def test_the_english_version_helps() -> None:
-    said = "kitne lagenge jab banda dekhne aayega"
+    said = "sirf jhaankne ka hisab bataiye"
     assert search(said, None, None).entries == []
     assert search(said, "What is the visit charge?", None).entries[0].id == "visit_charge"
 

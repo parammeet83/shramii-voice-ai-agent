@@ -1,10 +1,13 @@
 """No personal detail may reach the language model. The customers here are the fictional ones."""
 
 import dataclasses
+import json
+from pathlib import Path
+from typing import Any
 
 import pytest
 
-from app.agents.privacy import Caller, PrivacyError, redact
+from app.agents.privacy import Caller, PrivacyError, check_safe_to_send, redact
 
 CALLER = Caller(
     is_demo=True,
@@ -154,3 +157,38 @@ def test_ordinary_words_stay_readable() -> None:
 def test_a_request_after_a_place_is_not_hidden(said: str, sent: str) -> None:
     """Speech arrives without punctuation."""
     assert redact(said, CALLER).text.endswith(sent)
+
+
+SENTENCES = json.loads(
+    Path(__file__).with_name("privacy_sentences.json").read_text(encoding="utf-8")
+)
+
+
+@pytest.mark.parametrize("row", SENTENCES["personal"], ids=lambda row: row["said"])
+def test_difficult_personal_details_are_hidden_or_stop_the_request(row: dict[str, Any]) -> None:
+    try:
+        sent = redact(row["said"], CALLER).text
+    except PrivacyError:
+        return
+    assert not [secret for secret in row["secrets"] if secret in sent]
+
+
+def test_ordinary_replies_stay_readable() -> None:
+    """A rare word may be hidden, but nearly every reply without personal details is unchanged."""
+    changed = [said for said in SENTENCES["ordinary"] if redact(said, CALLER).text != said]
+    assert len(changed) <= 0.05 * len(SENTENCES["ordinary"]), changed
+
+
+def test_an_unknown_word_is_hidden_and_comes_back() -> None:
+    hidden = redact("the zorblax is loud", CALLER)
+    assert hidden.text == "the [NAME_1] is loud"
+    assert hidden.restore(hidden.text) == "the zorblax is loud"
+
+
+@pytest.mark.parametrize(
+    "text", ["I am ramesh", "the zorblax", "Sun\u200bita", "\u0405unita", "call 98765 43210"]
+)
+def test_the_last_check_stops_what_was_not_hidden(text: str) -> None:
+    """Even if the masking above had a fault, this text would not be sent."""
+    with pytest.raises(PrivacyError):
+        check_safe_to_send(text, CALLER)

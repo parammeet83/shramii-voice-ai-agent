@@ -452,3 +452,27 @@ def test_the_model_cannot_hide_that_it_is_urgent(desk: Desk, use: Any) -> None:
     use(ReplyReading(confidence=0.95, **details))
     call = desk.call("SHR-1001", key("1"), says(said))
     assert desk.case(call).priority is Priority.URGENT
+
+
+def test_the_words_decide_which_appliance_was_named(desk: Desk, use: Any) -> None:
+    use(ReplyReading(confidence=0.95, appliance_type=ApplianceType.MICROWAVE))
+    call = desk.call("SHR-1001", key("1"), says("The fridge is not cooling"))
+    assert call["extracted_details"]["appliance_type"] == "refrigerator"
+
+
+def test_a_question_that_the_model_missed_is_not_lost(desk: Desk, use: Any) -> None:
+    said = "The fridge is not cooling, near the bus stop. How much is a new compressor?"
+    details = {"problem_description": "The fridge is not cooling", "address_landmark": "bus stop"}
+    use(ReplyReading(confidence=0.95, **details))
+    call = desk.call("SHR-1001", key("1"), says(said))
+    assert desk.case(call).reason is EscalationReason.UNANSWERED_QUESTION
+
+
+@pytest.mark.parametrize("name", ["new_location", "other_request"])
+def test_an_invented_request_is_kept_in_the_customers_words(
+    desk: Desk, use: Any, name: str
+) -> None:
+    use(ReplyReading(confidence=0.95, **{name: "Deliver twelve pizzas"}))
+    call = desk.call("SHR-1001", key("1"), says("The fridge is not cooling"))
+    assert kinds(call) == ["HUMAN_HANDOFF"]
+    assert "pizza" not in str(call)

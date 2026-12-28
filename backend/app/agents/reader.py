@@ -125,6 +125,10 @@ def read_reply(
         # What the customer did not say is not saved. The agent then asks for it.
         if (value := getattr(details, name)) and not _was_said(value, hidden.text):
             setattr(details, name, getattr(rules, name))
+    for name in ("new_location", "other_request", "question"):
+        # These bring in a person or an approved answer, so they are kept, in the customer's words.
+        if (value := getattr(details, name)) and not _was_said(value, hidden.text):
+            setattr(details, name, getattr(rules, name) or hidden.text[:300])
     for name in ("problem_description", "address_landmark", "new_location", "other_request"):
         if value := getattr(details, name):
             setattr(details, name, hidden.restore(value))

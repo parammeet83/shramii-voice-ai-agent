@@ -1,0 +1,57 @@
+[
+  {
+    "set": "first 40",
+    "found": "20 of 20",
+    "recall": 1.0,
+    "precision": 1.0,
+    "false_positives": [],
+    "unknown_passed_to_a_person": "20 of 20",
+    "missed": []
+  },
+  {
+    "set": "second visit",
+    "found": "5 of 5",
+    "recall": 1.0,
+    "precision": 1.0,
+    "false_positives": [],
+    "unknown_passed_to_a_person": "5 of 5",
+    "missed": []
+  },
+  {
+    "set": "second 40",
+    "found": "20 of 20",
+    "recall": 1.0,
+    "precision": 1.0,
+    "false_positives": [],
+    "unknown_passed_to_a_person": "20 of 20",
+    "missed": []
+  },
+  {
+    "set": "held-out 60",
+    "found": "12 of 30",
+    "recall": 0.4,
+    "precision": 1.0,
+    "false_positives": [],
+    "unknown_passed_to_a_person": "30 of 30",
+    "missed": [
+      "What is the fee just to have someone look at my oven? (visit_charge): No entry clearly answers the question",
+      "If I don't go ahead with the repair, is the call-out charge still payable? (visit_charge): No entry clearly answers the question",
+      "How much would you ask for topping up the gas in my refrigerator? (fridge_gas_refill): No entry clearly answers the question",
+      "What will a replacement pump for my washer set me back? (washer_drain_pump): No entry clearly answers the question",
+      "cost of getting my AC serviced (ac_service): No entry clearly answers the question",
+      "When during the day do your people usually show up? (visit_times): No entry clearly answers the question",
+      "If it breaks again after the repair, is it covered? (repair_warranty): No entry clearly answers the question",
+      "Should I clear anything away before he comes? (prepare): No entry clearly answers the question",
+      "एसी में गैस भरने के कितने रुपए लेते हो? (ac_gas_refill): No entry clearly answers the question",
+      "माइक्रोवेव के अंदर वाली काँच की प्लेट कितने में आएगी? (microwave_plate): No entry clearly answers the question",
+      "मैं घर पर नहीं रहूँगा, मेरी पत्नी रहेगी तो चलेगा? (adult_at_home): No entry clearly answers the question",
+      "frij me gais bharvane ka kitna lagega (fridge_gas_refill): No entry clearly answers the question",
+      "washing machine ka dram saaf karwane ka kitna paisa lagega (washer_drum_cleaning): No entry clearly answers the question",
+      "ac ki sarvis kitne me hoti hai (ac_service): No entry clearly answers the question",
+      "dusri baar aane par phir se paisa dena padega kya (visit_charge): No entry clearly answers the question",
+      "agar samaan nahi mila to dobara aaoge kya, spare part ke liye (spare_parts): No entry clearly answers the question",
+      "repair ke baad kitne din ki garanti milti hai (repair_warranty): No entry clearly answers the question",
+      "appointment ki date badalne ka paisa lagega kya (change_visit): No entry clearly answers the question"
+    ]
+  }
+]

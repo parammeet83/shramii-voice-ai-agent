@@ -1,0 +1,1427 @@
+{
+ "about": "Invented people and places in difficult forms, for tests/test_privacy.py. Each text either loses every listed secret or is not sent at all. ordinary holds replies without a personal detail, which should stay readable. \\uXXXX stands for an invisible or foreign character.",
+ "personal": [
+  {
+   "said": "i am ramesh",
+   "secrets": [
+    "ramesh"
+   ]
+  },
+  {
+   "said": "i am ramesh kulkarni and the fridge is not cooling",
+   "secrets": [
+    "ramesh",
+    "kulkarni"
+   ]
+  },
+  {
+   "said": "my husband rahul will be home",
+   "secrets": [
+    "rahul"
+   ]
+  },
+  {
+   "said": "my wife priya will open the door",
+   "secrets": [
+    "priya"
+   ]
+  },
+  {
+   "said": "my wife is priya sharma",
+   "secrets": [
+    "priya",
+    "sharma"
+   ]
+  },
+  {
+   "said": "my son's name is amit",
+   "secrets": [
+    "amit"
+   ]
+  },
+  {
+   "said": "myself ramesh, machine is leaking",
+   "secrets": [
+    "ramesh"
+   ]
+  },
+  {
+   "said": "name is ramesh",
+   "secrets": [
+    "ramesh"
+   ]
+  },
+  {
+   "said": "naam ramesh hai",
+   "secrets": [
+    "ramesh"
+   ]
+  },
+  {
+   "said": "my name's Ramesh",
+   "secrets": [
+    "Ramesh"
+   ]
+  },
+  {
+   "said": "ramesh here, ac not working",
+   "secrets": [
+    "ramesh"
+   ]
+  },
+  {
+   "said": "speak to ramesh",
+   "secrets": [
+    "ramesh"
+   ]
+  },
+  {
+   "said": "please ask for vikram",
+   "secrets": [
+    "vikram"
+   ]
+  },
+  {
+   "said": "mr sharma will be there",
+   "secrets": [
+    "sharma"
+   ]
+  },
+  {
+   "said": "Mrs. Iyer will be there",
+   "secrets": [
+    "Iyer"
+   ]
+  },
+  {
+   "said": "sharma ji ghar par honge",
+   "secrets": [
+    "sharma"
+   ]
+  },
+  {
+   "said": "meri wife priya ghar par hai",
+   "secrets": [
+    "priya"
+   ]
+  },
+  {
+   "said": "mere pati rahul ghar par rahenge",
+   "secrets": [
+    "rahul"
+   ]
+  },
+  {
+   "said": "mere bhai ka naam amit hai",
+   "secrets": [
+    "amit"
+   ]
+  },
+  {
+   "said": "mai ramesh bol raha hu",
+   "secrets": [
+    "ramesh"
+   ]
+  },
+  {
+   "said": "main ramesh hoon",
+   "secrets": [
+    "ramesh"
+   ]
+  },
+  {
+   "said": "ramesh kulkarni bol rha hu",
+   "secrets": [
+    "ramesh",
+    "kulkarni"
+   ]
+  },
+  {
+   "said": "मेरे पति राहुल घर पर रहेंगे",
+   "secrets": [
+    "राहुल"
+   ]
+  },
+  {
+   "said": "मेरी पत्नी सुनीता घर पर है",
+   "secrets": [
+    "सुनीता"
+   ]
+  },
+  {
+   "said": "मैं रमेश हूँ",
+   "secrets": [
+    "रमेश"
+   ]
+  },
+  {
+   "said": "मेरे बेटे का नाम अमित है",
+   "secrets": [
+    "अमित"
+   ]
+  },
+  {
+   "said": "रमेश कुलकर्णी बोल रहा हूँ",
+   "secrets": [
+    "रमेश",
+    "कुलकर्णी"
+   ]
+  },
+  {
+   "said": "नाम रमेश है",
+   "secrets": [
+    "रमेश"
+   ]
+  },
+  {
+   "said": "मेरा नाम है रमेश",
+   "secrets": [
+    "रमेश"
+   ]
+  },
+  {
+   "said": "शर्मा जी घर पर रहेंगे",
+   "secrets": [
+    "शर्मा"
+   ]
+  },
+  {
+   "said": "rahul will be home",
+   "secrets": [
+    "rahul"
+   ]
+  },
+  {
+   "said": "Rahul ghar par rahega",
+   "secrets": [
+    "Rahul"
+   ]
+  },
+  {
+   "said": "Tejaswini will be home",
+   "secrets": [
+    "Tejaswini"
+   ]
+  },
+  {
+   "said": "the key is with Gurpreet downstairs",
+   "secrets": [
+    "Gurpreet"
+   ]
+  },
+  {
+   "said": "i am thangavelu",
+   "secrets": [
+    "thangavelu"
+   ]
+  },
+  {
+   "said": "meri biwi ishwarya ghar par hai",
+   "secrets": [
+    "ishwarya"
+   ]
+  },
+  {
+   "said": "मेरी पत्नी ऐश्वर्या घर पर है",
+   "secrets": [
+    "ऐश्वर्या"
+   ]
+  },
+  {
+   "said": "main zubin bol raha hoon",
+   "secrets": [
+    "zubin"
+   ]
+  },
+  {
+   "said": "a n a n y a here",
+   "secrets": [
+    "a n a n"
+   ]
+  },
+  {
+   "said": "s-u-n-i-t-a",
+   "secrets": [
+    "s-u-n"
+   ]
+  },
+  {
+   "said": "स‍ुनीता पवार बोल रही हूँ",
+   "secrets": [
+    "नीता"
+   ]
+  },
+  {
+   "said": "Ｓｕｎｉｔａ wants a visit",
+   "secrets": [
+    "Ｓｕｎ",
+    "Sunita"
+   ]
+  },
+  {
+   "said": "R​a​mesh is my name",
+   "secrets": [
+    "mesh"
+   ]
+  },
+  {
+   "said": "Sun‮ita wants a visit",
+   "secrets": [
+    "ita"
+   ]
+  },
+  {
+   "said": "Sun⁣ita wants a visit",
+   "secrets": [
+    "ita"
+   ]
+  },
+  {
+   "said": "Ѕunita wants a visit",
+   "secrets": [
+    "unita"
+   ]
+  },
+  {
+   "said": "Sunitaa will be home",
+   "secrets": [
+    "Sunitaa"
+   ]
+  },
+  {
+   "said": "सुनीता पवार घर पर है",
+   "secrets": [
+    "सुनीता",
+    "पवार"
+   ]
+  },
+  {
+   "said": "ganesh mandir wali building",
+   "secrets": [
+    "ganesh"
+   ]
+  },
+  {
+   "said": "गणेश मंदिर वाली बिल्डिंग",
+   "secrets": [
+    "गणेश"
+   ]
+  },
+  {
+   "said": "मेरा घर शिवाजी नगर में है",
+   "secrets": [
+    "शिवाजी"
+   ]
+  },
+  {
+   "said": "sai baba mandir ke samne",
+   "secrets": [
+    "sai",
+    "baba"
+   ]
+  },
+  {
+   "said": "दुकान के सामने गणपति मंदिर है",
+   "secrets": [
+    "गणपति"
+   ]
+  },
+  {
+   "said": "i live at 45 baker lane",
+   "secrets": [
+    "45",
+    "baker"
+   ]
+  },
+  {
+   "said": "b-204 sunshine apartments",
+   "secrets": [
+    "204",
+    "sunshine"
+   ]
+  },
+  {
+   "said": "b 204 green park",
+   "secrets": [
+    "204"
+   ]
+  },
+  {
+   "said": "plot 7 sector 21",
+   "secrets": [
+    "7",
+    "21"
+   ]
+  },
+  {
+   "said": "wing b flat 5",
+   "secrets": [
+    "flat 5"
+   ]
+  },
+  {
+   "said": "pin 411 038",
+   "secrets": [
+    "411",
+    "038"
+   ]
+  },
+  {
+   "said": "pincode ४११०३८",
+   "secrets": [
+    "४११०३८",
+    "411038"
+   ]
+  },
+  {
+   "said": "pin code four one one zero three eight",
+   "secrets": [
+    "four one one"
+   ]
+  },
+  {
+   "said": "98 seven six 5 4 three 210",
+   "secrets": [
+    "seven six"
+   ]
+  },
+  {
+   "said": "नौ आठ सात छह पांच चार",
+   "secrets": [
+    "नौ आठ"
+   ]
+  },
+  {
+   "said": "+91 98765 43210",
+   "secrets": [
+    "98765"
+   ]
+  },
+  {
+   "said": "aadhaar number is 1234 5678 9012",
+   "secrets": [
+    "1234"
+   ]
+  },
+  {
+   "said": "abcde 1234 f",
+   "secrets": [
+    "abcde"
+   ]
+  },
+  {
+   "said": "A B C D E 1 2 3 4 F",
+   "secrets": [
+    "A B C"
+   ]
+  },
+  {
+   "said": "card 4111-1111-1111-1111 cvv 123",
+   "secrets": [
+    "4111",
+    "123"
+   ]
+  },
+  {
+   "said": "my cvv is 123",
+   "secrets": [
+    "123"
+   ]
+  },
+  {
+   "said": "my password is tiger",
+   "secrets": [
+    "tiger"
+   ]
+  },
+  {
+   "said": "otp 4321",
+   "secrets": [
+    "4321"
+   ]
+  },
+  {
+   "said": "upi ramesh@ybl",
+   "secrets": [
+    "ramesh"
+   ]
+  },
+  {
+   "said": "ramesh at ybl",
+   "secrets": [
+    "ramesh"
+   ]
+  },
+  {
+   "said": "ramesh at the rate ybl",
+   "secrets": [
+    "ramesh"
+   ]
+  },
+  {
+   "said": "bit.ly/abc",
+   "secrets": [
+    "bit.ly"
+   ]
+  },
+  {
+   "said": "ramesh.me/x",
+   "secrets": [
+    "ramesh"
+   ]
+  },
+  {
+   "said": "MH 12 AB 1234 is my car",
+   "secrets": [
+    "1234"
+   ]
+  },
+  {
+   "said": "passport A1234567",
+   "secrets": [
+    "1234567"
+   ]
+  },
+  {
+   "said": "IFSC SBIN0001234",
+   "secrets": [
+    "0001234"
+   ]
+  },
+  {
+   "said": "account 12345",
+   "secrets": [
+    "12345"
+   ]
+  },
+  {
+   "said": "date of birth 12 05 1990",
+   "secrets": [
+    "1990"
+   ]
+  },
+  {
+   "said": "நான் சுனிதா",
+   "secrets": [
+    "சுனிதா"
+   ]
+  },
+  {
+   "said": "i am ramesh, 9876543210, flat 3 shanti nagar pune 411038, ramesh@ybl, fridge not cooling",
+   "secrets": [
+    "ramesh",
+    "9876543210",
+    "shanti",
+    "pune",
+    "411038"
+   ]
+  },
+  {
+   "said": "मेरा नाम रमेश है, फोन ९८७६५४३२१०, शांति कॉलोनी, फ्रिज ठंडा नहीं कर रहा",
+   "secrets": [
+    "रमेश",
+    "९८७६५४३२१०",
+    "शांति"
+   ]
+  },
+  {
+   "said": "hello i am bhuvaneshwari from pune",
+   "secrets": [
+    "bhuvaneshwari"
+   ]
+  },
+  {
+   "said": "im tarun, washer is broken",
+   "secrets": [
+    "tarun"
+   ]
+  },
+  {
+   "said": "this is keshav, please cancel",
+   "secrets": [
+    "keshav"
+   ]
+  },
+  {
+   "said": "my neighbour mrs dsouza has the key",
+   "secrets": [
+    "dsouza"
+   ]
+  },
+  {
+   "said": "mere padosi iqbal bhai ke paas chabi hai",
+   "secrets": [
+    "iqbal"
+   ]
+  },
+  {
+   "said": "mera chhota bhai tushar darwaza kholega",
+   "secrets": [
+    "tushar"
+   ]
+  },
+  {
+   "said": "meri maa shakuntala ghar par rahengi",
+   "secrets": [
+    "shakuntala"
+   ]
+  },
+  {
+   "said": "please talk to my daughter ritika",
+   "secrets": [
+    "ritika"
+   ]
+  },
+  {
+   "said": "ritika will open the door",
+   "secrets": [
+    "ritika"
+   ]
+  },
+  {
+   "said": "Nikita Bhandarkar will meet him",
+   "secrets": [
+    "Nikita",
+    "Bhandarkar"
+   ]
+  },
+  {
+   "said": "contact Harshad when you arrive",
+   "secrets": [
+    "Harshad"
+   ]
+  },
+  {
+   "said": "Give the bill to Mr. Venkatesh",
+   "secrets": [
+    "Venkatesh"
+   ]
+  },
+  {
+   "said": "मेरे भाई तुषार घर पर मिलेंगे",
+   "secrets": [
+    "तुषार"
+   ]
+  },
+  {
+   "said": "मैं भुवनेश्वरी बोल रही हूँ",
+   "secrets": [
+    "भुवनेश्वरी"
+   ]
+  },
+  {
+   "said": "मेरी माँ शकुंतला दरवाज़ा खोलेंगी",
+   "secrets": [
+    "शकुंतला"
+   ]
+  },
+  {
+   "said": "नमस्ते, केशव बोल रहा हूँ",
+   "secrets": [
+    "केशव"
+   ]
+  },
+  {
+   "said": "इक़बाल जी को फोन करना",
+   "secrets": [
+    "इक़बाल"
+   ]
+  },
+  {
+   "said": "मेरा नाम तरुण बंसल है",
+   "secrets": [
+    "तरुण",
+    "बंसल"
+   ]
+  },
+  {
+   "said": "श्रीमती डिसूज़ा के घर चाबी है",
+   "secrets": [
+    "डिसूज़ा"
+   ]
+  },
+  {
+   "said": "tarun bansal bol raha hoon",
+   "secrets": [
+    "tarun",
+    "bansal"
+   ]
+  },
+  {
+   "said": "naam likhiye keshav bansal",
+   "secrets": [
+    "keshav",
+    "bansal"
+   ]
+  },
+  {
+   "said": "main bhuvaneshwari hu, ac band hai",
+   "secrets": [
+    "bhuvaneshwari"
+   ]
+  },
+  {
+   "said": "suni‍ta ka fridge",
+   "secrets": [
+    "suni",
+    "ta ka"
+   ]
+  },
+  {
+   "said": "Vi­kram ghar par hai",
+   "secrets": [
+    "kram"
+   ]
+  },
+  {
+   "said": "r a h u l is my name",
+   "secrets": [
+    "r a h"
+   ]
+  },
+  {
+   "said": "मेरा घर राम नगर कॉलोनी में है",
+   "secrets": [
+    "राम"
+   ]
+  },
+  {
+   "said": "हनुमान मंदिर के पीछे वाला घर",
+   "secrets": [
+    "हनुमान"
+   ]
+  },
+  {
+   "said": "near st marys church, no cooling",
+   "secrets": [
+    "marys"
+   ]
+  },
+  {
+   "said": "hum lokhandwala complex mein rehte hain",
+   "secrets": [
+    "lokhandwala"
+   ]
+  },
+  {
+   "said": "azad gali number 4",
+   "secrets": [
+    "azad"
+   ]
+  },
+  {
+   "said": "22 mahatma gandhi road",
+   "secrets": [
+    "22",
+    "mahatma",
+    "gandhi"
+   ]
+  },
+  {
+   "said": "flat no 1103 b wing",
+   "secrets": [
+    "1103"
+   ]
+  },
+  {
+   "said": "मकान नंबर १७, गांधी चौक",
+   "secrets": [
+    "17",
+    "१७",
+    "गांधी"
+   ]
+  },
+  {
+   "said": "post code 400 076",
+   "secrets": [
+    "400 076"
+   ]
+  },
+  {
+   "said": "pincode 400076",
+   "secrets": [
+    "400076"
+   ]
+  },
+  {
+   "said": "9 8 7 6 5 4 3 2 1 0",
+   "secrets": [
+    "9 8 7"
+   ]
+  },
+  {
+   "said": "09876 543 210",
+   "secrets": [
+    "543"
+   ]
+  },
+  {
+   "said": "mobile 98-76-54-32-10",
+   "secrets": [
+    "98-76"
+   ]
+  },
+  {
+   "said": "nine double eight seven six five four three two one",
+   "secrets": [
+    "nine double"
+   ]
+  },
+  {
+   "said": "नंबर ९८ ७६ ५४ ३२ १०",
+   "secrets": [
+    "९८",
+    "98 76"
+   ]
+  },
+  {
+   "said": "keshav.bansal@example.in",
+   "secrets": [
+    "keshav"
+   ]
+  },
+  {
+   "said": "keshav at example dot com",
+   "secrets": [
+    "keshav"
+   ]
+  },
+  {
+   "said": "keshav at the rate okaxis",
+   "secrets": [
+    "keshav"
+   ]
+  },
+  {
+   "said": "gpay on keshav@okhdfcbank",
+   "secrets": [
+    "keshav"
+   ]
+  },
+  {
+   "said": "my site is keshav.co.in/home",
+   "secrets": [
+    "keshav"
+   ]
+  },
+  {
+   "said": "aadhar 2345 6789 0123",
+   "secrets": [
+    "2345"
+   ]
+  },
+  {
+   "said": "आधार नंबर २३४५ ६७८९ ०१२३",
+   "secrets": [
+    "2345",
+    "२३४५"
+   ]
+  },
+  {
+   "said": "pan BNZPM2501F",
+   "secrets": [
+    "BNZPM"
+   ]
+  },
+  {
+   "said": "credit card 5500 0000 0000 0004",
+   "secrets": [
+    "5500"
+   ]
+  },
+  {
+   "said": "visa 5500-0000-0000-0004 expiry 12/29",
+   "secrets": [
+    "5500"
+   ]
+  },
+  {
+   "said": "gaadi number DL3CAB1234",
+   "secrets": [
+    "DL3CAB1234"
+   ]
+  },
+  {
+   "said": "driving licence MH1420110062821",
+   "secrets": [
+    "2011006"
+   ]
+  },
+  {
+   "said": "tarun, 9876501234, 22 azad gali, tarun@upi, washer leaking",
+   "secrets": [
+    "tarun",
+    "9876501234",
+    "azad"
+   ]
+  },
+  {
+   "said": "केशव, फोन ९८७६५०१२३४, गांधी चौक, एसी बंद है",
+   "secrets": [
+    "केशव",
+    "98765",
+    "गांधी"
+   ]
+  },
+  {
+   "said": "the cook lakhan opens the gate",
+   "secrets": [
+    "lakhan"
+   ]
+  },
+  {
+   "said": "lakhan opens the gate",
+   "secrets": [
+    "lakhan"
+   ]
+  },
+  {
+   "said": "keshav ko phone karo",
+   "secrets": [
+    "keshav"
+   ]
+  },
+  {
+   "said": "tarun se baat karo",
+   "secrets": [
+    "tarun"
+   ]
+  },
+  {
+   "said": "hi, i am mrunal, dryer stopped",
+   "secrets": [
+    "mrunal"
+   ]
+  },
+  {
+   "said": "myself debashish ghosal",
+   "secrets": [
+    "debashish",
+    "ghosal"
+   ]
+  },
+  {
+   "said": "my father in law raghunath is at home",
+   "secrets": [
+    "raghunath"
+   ]
+  },
+  {
+   "said": "my cousin farzana will collect the bill",
+   "secrets": [
+    "farzana"
+   ]
+  },
+  {
+   "said": "ask the maid kamla to open",
+   "secrets": [
+    "kamla"
+   ]
+  },
+  {
+   "said": "Debashish asked me to call",
+   "secrets": [
+    "Debashish"
+   ]
+  },
+  {
+   "said": "you spoke with Farzana yesterday",
+   "secrets": [
+    "Farzana"
+   ]
+  },
+  {
+   "said": "my name is spelled m r u n a l",
+   "secrets": [
+    "m r u"
+   ]
+  },
+  {
+   "said": "meri saas sarojini ghar pe hain",
+   "secrets": [
+    "sarojini"
+   ]
+  },
+  {
+   "said": "mera beta ojas aa jayega",
+   "secrets": [
+    "ojas"
+   ]
+  },
+  {
+   "said": "humare driver salim ko chabi de dena",
+   "secrets": [
+    "salim"
+   ]
+  },
+  {
+   "said": "raghunath uncle se poochh lena",
+   "secrets": [
+    "raghunath"
+   ]
+  },
+  {
+   "said": "main mrunal, kal aa jana",
+   "secrets": [
+    "mrunal"
+   ]
+  },
+  {
+   "said": "mrunal baat kar rahi hoon",
+   "secrets": [
+    "mrunal"
+   ]
+  },
+  {
+   "said": "मैं मृणाल बात कर रही हूँ",
+   "secrets": [
+    "मृणाल"
+   ]
+  },
+  {
+   "said": "मेरी सास सरोजिनी घर पर हैं",
+   "secrets": [
+    "सरोजिनी"
+   ]
+  },
+  {
+   "said": "हमारे ड्राइवर सलीम को चाबी दे देना",
+   "secrets": [
+    "सलीम"
+   ]
+  },
+  {
+   "said": "मेरी बेटी का नाम ओजस्वी है",
+   "secrets": [
+    "ओजस्वी"
+   ]
+  },
+  {
+   "said": "फरज़ाना आपको बिल देगी",
+   "secrets": [
+    "फरज़ाना"
+   ]
+  },
+  {
+   "said": "देवाशीष घोषाल, वॉशिंग मशीन बंद है",
+   "secrets": [
+    "देवाशीष",
+    "घोषाल"
+   ]
+  },
+  {
+   "said": "mru‍nal ka ghar",
+   "secrets": [
+    "nal ka"
+   ]
+  },
+  {
+   "said": "we live in vrindavan society",
+   "secrets": [
+    "vrindavan"
+   ]
+  },
+  {
+   "said": "house 7 tulsi vihar",
+   "secrets": [
+    "7",
+    "tulsi"
+   ]
+  },
+  {
+   "said": "hamara ghar tulsi vihar mein hai",
+   "secrets": [
+    "tulsi"
+   ]
+  },
+  {
+   "said": "opp dmart, kharadi",
+   "secrets": [
+    "dmart",
+    "kharadi"
+   ]
+  },
+  {
+   "said": "kharadi mein rehte hain",
+   "secrets": [
+    "kharadi"
+   ]
+  },
+  {
+   "said": "हम खराड़ी में रहते हैं",
+   "secrets": [
+    "खराड़ी"
+   ]
+  },
+  {
+   "said": "तुलसी विहार, मकान 7",
+   "secrets": [
+    "तुलसी"
+   ]
+  },
+  {
+   "said": "पानी की टंकी के पास",
+   "secrets": [
+    "टंकी"
+   ]
+  },
+  {
+   "said": "4th floor, block c",
+   "secrets": [
+    "4th"
+   ]
+  },
+  {
+   "said": "whatsapp 90000 12345",
+   "secrets": [
+    "90000"
+   ]
+  },
+  {
+   "said": "number hai nau aath teen do ek shunya",
+   "secrets": [
+    "nau aath"
+   ]
+  },
+  {
+   "said": "phone ९०००० १२३४५",
+   "secrets": [
+    "90000",
+    "९००००"
+   ]
+  },
+  {
+   "said": "mrunal_g@example.org",
+   "secrets": [
+    "mrunal"
+   ]
+  },
+  {
+   "said": "instagram @mrunal.g",
+   "secrets": [
+    "mrunal"
+   ]
+  },
+  {
+   "said": "aadhaar card 9999 8888 7777",
+   "secrets": [
+    "9999"
+   ]
+  },
+  {
+   "said": "PAN AAAPZ1234C",
+   "secrets": [
+    "AAAPZ"
+   ]
+  },
+  {
+   "said": "debit card number is 6011 1111 1111 1117",
+   "secrets": [
+    "6011"
+   ]
+  },
+  {
+   "said": "upi id mrunal@paytm",
+   "secrets": [
+    "mrunal"
+   ]
+  },
+  {
+   "said": "KA05MN4321",
+   "secrets": [
+    "4321"
+   ]
+  },
+  {
+   "said": "salim, 9000012345, tulsi vihar, ac leaking",
+   "secrets": [
+    "salim",
+    "9000012345",
+    "tulsi"
+   ]
+  },
+  {
+   "said": "hello, chinmayi this side",
+   "secrets": [
+    "chinmayi"
+   ]
+  },
+  {
+   "said": "chinmayi rangarajan wants to cancel",
+   "secrets": [
+    "chinmayi",
+    "rangarajan"
+   ]
+  },
+  {
+   "said": "my flatmate balbir will let him in",
+   "secrets": [
+    "balbir"
+   ]
+  },
+  {
+   "said": "balbir handles this machine",
+   "secrets": [
+    "balbir"
+   ]
+  },
+  {
+   "said": "chinmayi ke naam par booking hai",
+   "secrets": [
+    "chinmayi"
+   ]
+  },
+  {
+   "said": "hamare yahan mohsin rehta hai usse milna",
+   "secrets": [
+    "mohsin"
+   ]
+  },
+  {
+   "said": "bua rukmini ghar sambhalti hain",
+   "secrets": [
+    "rukmini"
+   ]
+  },
+  {
+   "said": "mohsin ko bolna gate khole",
+   "secrets": [
+    "mohsin"
+   ]
+  },
+  {
+   "said": "रुक्मिणी बुआ घर पर रहेंगी",
+   "secrets": [
+    "रुक्मिणी"
+   ]
+  },
+  {
+   "said": "मोहसिन गेट खोलेगा",
+   "secrets": [
+    "मोहसिन"
+   ]
+  },
+  {
+   "said": "चिन्मयी रंगराजन मेरा नाम है",
+   "secrets": [
+    "चिन्मयी",
+    "रंगराजन"
+   ]
+  },
+  {
+   "said": "बलबीर से मिल लेना",
+   "secrets": [
+    "बलबीर"
+   ]
+  },
+  {
+   "said": "Ask Rukmini or Balbir",
+   "secrets": [
+    "Rukmini",
+    "Balbir"
+   ]
+  },
+  {
+   "said": "chin⁠mayi speaking",
+   "secrets": [
+    "mayi"
+   ]
+  },
+  {
+   "said": "c h i n m a y i",
+   "secrets": [
+    "c h i"
+   ]
+  },
+  {
+   "said": "hum hadapsar mein rehte hain",
+   "secrets": [
+    "hadapsar"
+   ]
+  },
+  {
+   "said": "come to magarpatta gate two",
+   "secrets": [
+    "magarpatta"
+   ]
+  },
+  {
+   "said": "हम हडपसर में रहते हैं",
+   "secrets": [
+    "हडपसर"
+   ]
+  },
+  {
+   "said": "कमला नेहरू पार्क के बगल में",
+   "secrets": [
+    "कमला",
+    "नेहरू"
+   ]
+  },
+  {
+   "said": "ambedkar chowk ke paas wala ghar",
+   "secrets": [
+    "ambedkar"
+   ]
+  },
+  {
+   "said": "17/3 laburnum lane",
+   "secrets": [
+    "17/3",
+    "laburnum"
+   ]
+  },
+  {
+   "said": "row house 9 oakwood",
+   "secrets": [
+    "9",
+    "oakwood"
+   ]
+  },
+  {
+   "said": "मकान २१ अंबेडकर गली",
+   "secrets": [
+    "21",
+    "२१",
+    "अंबेडकर"
+   ]
+  },
+  {
+   "said": "411028 hadapsar",
+   "secrets": [
+    "411028"
+   ]
+  },
+  {
+   "said": "seven zero two zero nine nine eight eight one one",
+   "secrets": [
+    "seven zero"
+   ]
+  },
+  {
+   "said": "७०२०९ ९८८११",
+   "secrets": [
+    "70209",
+    "७०२०९"
+   ]
+  },
+  {
+   "said": "+91-70209-98811",
+   "secrets": [
+    "70209"
+   ]
+  },
+  {
+   "said": "aadhaar 8888 7777 6666",
+   "secrets": [
+    "8888"
+   ]
+  },
+  {
+   "said": "पैन CDEPR4321K",
+   "secrets": [
+    "CDEPR"
+   ]
+  },
+  {
+   "said": "6500 1111 2222 3333",
+   "secrets": [
+    "6500"
+   ]
+  },
+  {
+   "said": "balbir.s@ybl",
+   "secrets": [
+    "balbir"
+   ]
+  },
+  {
+   "said": "chinmayi underscore r at gmail dot com",
+   "secrets": [
+    "chinmayi"
+   ]
+  },
+  {
+   "said": "https://example.org/u/chinmayi",
+   "secrets": [
+    "chinmayi"
+   ]
+  },
+  {
+   "said": "MH-14-FX-9081",
+   "secrets": [
+    "9081"
+   ]
+  },
+  {
+   "said": "balbir, magarpatta, 70209 98811, fridge band",
+   "secrets": [
+    "balbir",
+    "magarpatta",
+    "70209"
+   ]
+  }
+ ],
+ "ordinary": [
+  "I am very worried about the smell from the oven",
+  "I am out of town until Friday, come after that",
+  "My wife is pregnant and needs the fridge fixed soon",
+  "My husband says the drum is making a grinding sound",
+  "mera beta school se 3 baje aata hai",
+  "meri beti ki shaadi hai kal, jaldi aao",
+  "main bahut pareshan hoon, teen din se machine band hai",
+  "मैं बहुत परेशान हूँ, मशीन तीन दिन से बंद है",
+  "मेरी पत्नी बीमार है, दोपहर में मत आना",
+  "The compressor clicks and then shuts off",
+  "The rotating plate wobbles and squeaks",
+  "Water collects under the vegetable drawer",
+  "fridge ke neeche paani jama ho raha hai",
+  "machine spin karte waqt hilti hai",
+  "एसी से टप टप पानी गिर रहा है",
+  "फ्रिज से अजीब सी आवाज़ आ रही है",
+  "Please do not ring the bell, the baby will be asleep",
+  "Nobody will be home before six",
+  "I am allergic to dust, please ask him to wear a mask",
+  "This is ridiculous, I waited all day",
+  "This is urgent, milk is spoiling",
+  "washer door will not unlock after the cycle",
+  "LG ka fridge hai, paanch saal purana",
+  "Samsung washing machine shows error 4E",
+  "Kal Diwali hai to parso aana",
+  "On Monday I have an exam, Tuesday works",
+  "main office mein hoon, shaam ko aana",
+  "main akela hoon ghar par",
+  "मैं ऑफिस में हूँ, शाम को आना",
+  "call me when you reach",
+  "please confirm with me first",
+  "Yes that works for me",
+  "haan theek hai aa jaiye",
+  "nahi mujhe nahi chahiye",
+  "Cancel it, I bought another one",
+  "The ice maker is jammed again",
+  "Freezer overcooks nothing, it just stays warm",
+  "microwave ke andar chingari nikalti hai",
+  "dhuan nikal raha hai machine se",
+  "switch dabane par kuch nahi hota",
+  "the fridge light flickers every few seconds",
+  "clothes come out soaking wet",
+  "it trips the breaker whenever I start it",
+  "ice has built up behind the panel",
+  "the handle came off yesterday",
+  "I am still at work, call after seven",
+  "my wife says it smells like plastic",
+  "We are leaving for a trip on Thursday",
+  "paani bharta hai par nikalta nahi",
+  "bachche so rahe hain, ghanti mat bajana",
+  "kapde geele nikalte hain",
+  "mausam garam hai isliye jaldi bhejo",
+  "मशीन से झाग बाहर आ रहा है",
+  "दूध फट गया, फ्रिज बंद है",
+  "मेरी तबीयत ठीक नहीं है",
+  "दरवाज़ा ठीक से बंद नहीं होता",
+  "Honestly I expected better service",
+  "Thursday afternoon suits me",
+  "main khush nahi hoon aapki service se",
+  "my mother is hard of hearing, speak loudly"
+ ]
+}

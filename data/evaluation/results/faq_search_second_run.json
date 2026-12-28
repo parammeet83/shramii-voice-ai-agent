@@ -1,0 +1,85 @@
+[
+  {
+    "set": "first 40",
+    "found": "20 of 20",
+    "recall": 1.0,
+    "precision": 1.0,
+    "false_positives": [],
+    "unknown_passed_to_a_person": "20 of 20",
+    "missed": []
+  },
+  {
+    "set": "second visit",
+    "found": "5 of 5",
+    "recall": 1.0,
+    "precision": 1.0,
+    "false_positives": [],
+    "unknown_passed_to_a_person": "5 of 5",
+    "missed": []
+  },
+  {
+    "set": "second 40",
+    "found": "20 of 20",
+    "recall": 1.0,
+    "precision": 1.0,
+    "false_positives": [],
+    "unknown_passed_to_a_person": "20 of 20",
+    "missed": []
+  },
+  {
+    "set": "tuning 60",
+    "found": "28 of 30",
+    "recall": 0.93,
+    "precision": 1.0,
+    "false_positives": [],
+    "unknown_passed_to_a_person": "30 of 30",
+    "missed": [
+      "washing machine ka dram saaf karwane ka kitna paisa lagega (washer_drum_cleaning): No entry clearly answers the question",
+      "agar samaan nahi mila to dobara aaoge kya, spare part ke liye (spare_parts): No entry clearly answers the question"
+    ]
+  },
+  {
+    "set": "tuning 40",
+    "found": "20 of 20",
+    "recall": 1.0,
+    "precision": 1.0,
+    "false_positives": [],
+    "unknown_passed_to_a_person": "20 of 20",
+    "missed": []
+  },
+  {
+    "set": "final 60",
+    "found": "5 of 30",
+    "recall": 0.17,
+    "precision": 1.0,
+    "false_positives": [],
+    "unknown_passed_to_a_person": "30 of 30",
+    "missed": [
+      "What's the damage for a technician just coming round to have a look? (visit_charge): The question mentions something the list does not cover",
+      "I'd like the coolant in my AC refilled. Price? (ac_gas_refill): No entry clearly answers the question",
+      "Quote me for a full AC wash and service (ac_service): No entry clearly answers the question",
+      "The glass turntable in the microwave cracked, what do you charge for one? (microwave_plate): No entry clearly answers the question",
+      "My refrigerator thermostat has to be swapped, how much? (fridge_thermostat): No entry clearly answers the question",
+      "What's the earliest and latest you send people out? (visit_times): No entry clearly answers the question",
+      "Do you handle microwaves as well as fridges? (appliances): The question mentions something the list does not cover",
+      "How long should I set aside for the appointment? (duration): No entry clearly answers the question",
+      "Will you have the right components with you? (spare_parts): No entry clearly answers the question",
+      "Do I settle up with the technician directly, and how? (payment): No entry clearly answers the question",
+      "घर पर मिस्त्री भेजने की फ़ीस क्या लेते हैं? (visit_charge): No entry clearly answers the question",
+      "मेरे फ्रिज में गैस ख़त्म हो गई है, भरवाने में कितना लगेगा? (fridge_gas_refill): No entry clearly answers the question",
+      "ड्रेन पम्प नया डलवाना है, क़ीमत क्या होगी? (washer_drain_pump): No entry clearly answers the question",
+      "कारीगर को काम निपटाने में कितने घंटे लगेंगे? (duration): No entry clearly answers the question",
+      "पेमेंट फ़ोनपे से कर दूँ तो चलेगा? (payment): No entry clearly answers the question",
+      "क्या मरम्मत के बाद वारंटी मिलती है आपसे? (repair_warranty): No entry clearly answers the question",
+      "मुझे ख़ुद घर पर रुकना पड़ेगा क्या? (adult_at_home): No entry clearly answers the question",
+      "तकनीशियन आए तो उससे आईडी माँग सकता हूँ? (technician_id): No entry clearly answers the question",
+      "बुकिंग आगे बढ़ाने के पैसे तो नहीं लगेंगे? (change_visit): No entry clearly answers the question",
+      "bas check karne aane ka kya loge (visit_charge): No entry clearly answers the question",
+      "mere washing machine ka drain pump change hoga to total kitna (washer_drain_pump): The question mentions something the list does not cover",
+      "AC ki jet service kitne ki padti hai (ac_service): No entry clearly answers the question",
+      "subah kitne baje se log aana shuru karte hain (visit_times): No entry clearly answers the question",
+      "aapke yahan se AC aur fridge dono theek hote hain kya (appliances): The question mentions something the list does not cover",
+      "repair karne ke baad raseed doge kya (bill): No entry clearly answers the question"
+    ]
+  }
+]

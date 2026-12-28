@@ -101,6 +101,9 @@ the drain pump question was repeated, and it is now answered.
 
 ## Remaining limitations
 
+This list describes commit `b7f91e5`. The FAQ search and the masking of names were improved afterwards, see
+the [final stabilization report](PHASE_3_FINAL_STABILIZATION_REPORT.md).
+
 - Fixes 2, 4, 5 and 6 have not yet met a real mistake by Qwen.
 - The FAQ search still misses questions that are worded in a new way: search alone finds 6 of 20 unseen
   questions. They go to a person.

@@ -9,6 +9,7 @@ import unicodedata
 import uuid
 from dataclasses import dataclass, field
 
+from app.agents.names import Span, find_names, find_unknown_words, is_ordinary
 from app.database.postgres import get_session_factory
 from app.models import Visit
 from app.services.seeding import is_demo_customer
@@ -54,8 +55,9 @@ def load_caller(visit_id: str) -> Caller:
         )
 
 
-# Invisible characters could split a name so that it is not found. Hindi needs the two joiners.
-_INVISIBLE = re.compile(r"[\u00ad\u200b\u2060\ufeff]|(?<=[A-Za-z0-9])[\u200c\u200d]")
+# Invisible characters could split a name so that it is not found. The Hindi joiners change only how
+# a letter is drawn.
+_INVISIBLE = re.compile("[\u034f\u115f\u1160\u17b4\u17b5\u3164\ufe00-\ufe0f]")
 _DIGITS = str.maketrans("०१२३४५६७८९", "0123456789")
 # Words in the demo addresses that are not personal by themselves
 _GENERIC = frozenset(
@@ -74,20 +76,30 @@ _DIGIT_WORD = (
 _STOP = (
     r"(?:and|but|so|is|it|i|my|the|please|hai|hain|ho|raha|rahi|rahe|nahi|nahin|kar|karta|karti|aur"
     r"|par|pe|se|ka|ki|ke|mera|mere|meri|hamara|hamare|ghar|makan|main|mein|है|हैं|और|पर|से|मेरा|मेरे"
-    r"|मेरी|हमारा|हमारे|घर|नहीं|रहा|रही|कर|करता|करती|का|की|के|में|मैं)"
+    r"|kal|aaj|parso|today|tomorrow|morning|evening|subah|shaam|sham|a|any|at|in|to|from|near|next|of"
+    r"|rha|rhi|beta|beti|bachche|bachcha|children|kids|son|daughter|बेटा|बेटी|बच्चे|कल|आज|परसों|सुबह|शाम|कोई|किसी|मेरी|हमारा|हमारे|घर|नहीं|रहा|रही|कर|करता|करती|का|की|के|में|मैं)"
 )
 # Speech has no punctuation. These words start a request, so a place ends before them.
 _REQUEST = (
     r"change|cancel|re-?schedule|shift|move|postpone|call|phone|send|how|what|when|can|could|will"
-    r"|would|tomorrow|today|kal"
+    r"|would|tomorrow|today|kal|fridge|refrigerator|machine|washing|washer|ac|microwave|oven"
+    r"|noise|leaks?|leaking|cooling|heating|problem"
 )
-_WORD = r"[^\s,.;:।?!\[\]]+"
-_BEFORE_MARK = rf"(?<!\S)((?:(?!{_STOP}(?!\S)){_WORD}\s+){{0,2}}(?!{_STOP}(?!\S)){_WORD})"
+_GAP = re.compile(r"[ \t]+")
+_BEFORE_WORD = re.compile(r"(?<!\S)[^\s,.;:।?!\[\]]+$")
+_MOST_WORDS = 3
+_ONE_LETTER_OR_DIGIT = r"[A-Za-z0-9]"
 
 _PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
     # Contact details
-    ("CONTACT", re.compile(r"\bhttps?://\S+|\bwww\.\S+|\b[\w-]+\.(?:com|in|org|net)\b\S*", re.I)),
+    (
+        "CONTACT",
+        re.compile(
+            r"\bhttps?://\S+|\bwww\.\S+|(?<!\S)(?:[\w-]+\.)+(?:com|in|org|net|co|io)\b\S*", re.I
+        ),
+    ),
     ("CONTACT", re.compile(r"\S+@\S+")),
+    ("CONTACT", re.compile(r"(?<!\S)\S+\s+at\s+\S+\s+dot\s+\S+", re.I)),
     (
         "CONTACT",
         re.compile(
@@ -98,10 +110,47 @@ _PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
         ),
     ),
     # Identity numbers, and any run of six or more digits, also with spaces or dashes between
+    ("CONTACT", re.compile(r"(?<!\S)[\w-]+(?:\.[\w-]+)*\.[a-z]{2,}/\S*", re.I)),
     ("ID", re.compile(r"\b[A-Z]{5}\s?\d{4}\s?[A-Z]\b", re.I)),
+    # Passport, bank code and vehicle number
+    (
+        "ID",
+        re.compile(
+            r"\b(?:[A-Z]{1,4}\d{6,}|[A-Z]{2}[\s-]?\d{1,2}[\s-]?[A-Z]{1,3}[\s-]?\d{4})\b", re.I
+        ),
+    ),
+    # Letters or digits said one by one: "s u n i t a", "A B C D E 1 2 3 4 F"
+    (
+        "ID",
+        re.compile(
+            rf"(?<![\w.]){_ONE_LETTER_OR_DIGIT}(?:[\s.-]+{_ONE_LETTER_OR_DIGIT}){{3,}}(?!\w)"
+        ),
+    ),
     ("PHONE", re.compile(r"\+?\d(?:[\s().-]?\d){6,}")),
-    ("ID", re.compile(r"(?<!\d)\d{6}(?!\d)")),
+    (
+        "ID",
+        re.compile(
+            r"(?<!\d)\d{6}(?!\d)|(?<=\bpin )\d{3}\s\d{3}\b|(?<=\bcode )\d{3}\s\d{3}\b", re.I
+        ),
+    ),
+    (
+        "ID",
+        re.compile(
+            r"(?:(?<=\bcvv )|(?<=\botp )|(?<=\baccount )|(?<=\baccount number )|(?<=\bpassport )"
+            r"|(?<=\bpin ))\w*\d\w*(?:[\s-]\d+)*",
+            re.I,
+        ),
+    ),
     ("PHONE", re.compile(rf"(?<!\S){_DIGIT_WORD}(?:[\s,-]+{_DIGIT_WORD}){{4,}}(?!\S)", re.I)),
+    # Digits and words mixed: "98 seven six 5"
+    (
+        "PHONE",
+        re.compile(
+            rf"(?<!\S)(?=(?:\S+\s+){{0,9}}\d)(?:{_DIGIT_WORD}|\d+)(?:[\s,-]+(?:{_DIGIT_WORD}|\d+)){{4,}}"
+            r"(?!\S)",
+            re.I,
+        ),
+    ),
     # Introductions
     (
         "NAME",
@@ -125,19 +174,9 @@ _PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
     (
         "NAME",
         re.compile(
-            r"(?<!\S)(?!(?:main|mein|मैं)\s)[^\s,.;।\[\]]+(?: [^\s,.;।\[\]]+)?"
+            r"(?<!\S)(?!(?:main|mai|mein|मैं)\s)[^\s,.;।\[\]]+(?: [^\s,.;।\[\]]+)?"
             r"(?= (?:bol (?:raha|rahi)|बोल (?:रहा|रही))(?!\w))",
             re.I,
-        ),
-    ),
-    # A capital letter shows a name here: "I am Ramesh", "my husband Rahul"
-    (
-        "NAME",
-        re.compile(
-            r"(?:(?<=\b[Ii] am )|(?<=\b[Ii]'m ))[A-Z][a-z]+(?: [A-Z][a-z]+)?"
-            r"|(?:(?<=\bhusband )|(?<=\bwife )|(?<=\bbrother )|(?<=\bsister )|(?<=\bson )"
-            r"|(?<=\bdaughter )|(?<=\bfather )|(?<=\bmother )|(?<=\bneighbour )|(?<=\bask for ))"
-            r"[A-Z][a-z]+(?: [A-Z][a-z]+)?"
         ),
     ),
     # Addresses
@@ -148,15 +187,8 @@ _PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
             r"(?:no\.?|number|num|nambar)?\s*[a-z]?-?\d+[a-z]?\b(?:\s*/\s*\d+)?"
             r"|(?:फ्लैट|मकान|प्लॉट|घर)\s*(?:नंबर|न\.?)?\s*\d+"
             r"|\b\d+(?:st|nd|rd|th)\s+(?:floor|cross|main|street|lane)\b"
+            r"|\b[b-h][\s-]?\d{2,4}\b"
             r"|\b(?:sector|block|phase|wing|gali|lane)\s*(?:no\.?|number)?\s*(?:\d+|[a-z])\b",
-            re.I,
-        ),
-    ),
-    (
-        "ADDRESS",
-        re.compile(
-            rf"{_BEFORE_MARK}\s+(?:road|street|nagar|colony|society|residency|apartments?"
-            r"|chowk|layout|vihar|enclave|marg|towers?|heights|रोड|नगर|कॉलोनी|सोसाइटी|चौक|मार्ग)(?!\w)",
             re.I,
         ),
     ),
@@ -178,24 +210,41 @@ _PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
             re.I,
         ),
     ),
-    (
-        "PLACE",
-        re.compile(
-            rf"{_BEFORE_MARK}(?=\s+(?:ke\s+(?:paas|pass|saamne|samne|peeche|piche|bagal)|wali\s+gali"
-            r"|के\s+(?:पास|सामने|पीछे|बगल|नज़दीक|नजदीक)|वाली\s+गली)(?!\w))",
-            re.I,
-        ),
-    ),
+)
+# The words before these belong to an address, and the word itself is hidden as well.
+_AFTER_ADDRESS = re.compile(
+    r"\s+(?:road|street|lane|nagar|colony|society|residency|apartments?|chowk|layout|vihar|enclave"
+    r"|marg|towers?|heights|chawl|puram|wadi|gali|bazaa?r|market|station|mandir|masjid|temple|church"
+    r"|gurudwara|school|college|hospital|clinic|mall|park|garden|building|complex|villas?"
+    r"|रोड|नगर|कॉलोनी|सोसाइटी|सोसायटी|चौक|मार्ग|गली|विहार|अपार्टमेंट|बिल्डिंग|टावर|बाज़ार|बाजार|मार्केट|स्टेशन|मंदिर"
+    r"|मस्जिद|गुरुद्वारा|चर्च|स्कूल|कॉलेज|अस्पताल|मॉल|पार्क)(?![\wऀ-ॣ])",
+    re.I,
+)
+# The words before these are a landmark.
+_AFTER_PLACE = re.compile(
+    r"\s+(?:ke\s+(?:paas|pass|saamne|samne|peeche|piche|bagal|nazdeek)|wali\s+(?:gali|building)"
+    r"|के\s+(?:पास|सामने|पीछे|बगल|नज़दीक|नजदीक)|वाली\s+(?:गली|बिल्डिंग))(?![\wऀ-ॣ])",
+    re.I,
 )
 MARKER = re.compile(r"\[(?:NAME|PHONE|ADDRESS|PLACE|ID|CONTACT)_\d+\]")
+# English with accents, and Hindi
+_READABLE = re.compile(r"[A-Za-z\u00aa-\u024fऀ-ॿ]")
 # After redaction these mean that something personal was announced and may still be there
 _SUSPICIOUS = re.compile(
     r"\d(?:[\s-]?\d){5,}|@"
     r"|\b(?:my name is|mera naam|my address is|mera (?:pata|address)"
     r"|my (?:phone |mobile )?number is"
     r"|mera (?:phone |mobile )?number|aadhaar|aadhar|pan (?:card|number)|credit card|debit card"
-    r"|otp|account number)\b\s*(?!\[)\S"
+    r"|otp|account number|cvv|password|passport|ifsc|date of birth|dob)\b\s*(?!\[)\S"
     r"|(?:मेरा नाम|मेरा पता|मेरा नंबर|मेरा फ़ोन नंबर|मेरा फोन नंबर|आधार|पैन कार्ड)\s*(?!\[)\S",
+    re.I,
+)
+
+
+# "azad gali number 4" is [ADDRESS_1] by now, with a word of the address before it.
+_BEFORE_ADDRESS = re.compile(r"[ \t]+(?=\[(?:ADDRESS|PLACE)_\d+\])")
+_ANNOUNCED_ADDRESS = re.compile(
+    r"\b(?:my address is|mera (?:pata|address)(?: hai)?)\b\s*(?!\[)\S|मेरा पता(?: है)?\s*(?!\[)\S",
     re.I,
 )
 
@@ -204,23 +253,85 @@ def redact(text: str, caller: Caller) -> Redacted:
     """Replace personal details with markers, or raise if that cannot be done safely."""
     if not caller.is_demo:
         raise PrivacyError("The customer is not one of the fictional demo customers")
-    text = _INVISIBLE.sub("", unicodedata.normalize("NFC", text)).translate(_DIGITS)
-    result = Redacted(MARKER.sub(" ", text))  # A marker typed by a customer means nothing
+    result = Redacted(MARKER.sub(" ", clean(text)))  # A marker typed by a customer means nothing
 
     for label, pattern in (*_known_details(caller), *_PATTERNS):
         result.text = _hide_all(result, label, pattern)
+    if _ANNOUNCED_ADDRESS.search(result.text):
+        # Nobody knows where a freely spoken address ends.
+        raise PrivacyError("The text may still contain a personal detail (address)")
+    result.text = _hide_before(result, "PLACE", _AFTER_PLACE, whole=False)
+    result.text = _hide_before(result, "ADDRESS", _AFTER_ADDRESS, whole=True)
+    result.text = _hide_before(result, "PLACE", _BEFORE_ADDRESS, whole=False)
+    result.text = _hide_names(result, find_names(result.text))
+    # Before the unknown words are hidden, because "OTP" and "CVV" are unknown words as well
+    if _SUSPICIOUS.search(MARKER.sub("[]", result.text)):
+        raise PrivacyError("The text may still contain a personal detail")
+    # Whatever is left and unknown might be a name too. The real word comes back on this computer.
+    result.text = _hide_names(result, find_unknown_words(result.text))
     check_safe_to_send(result.text, caller)
     return result
 
 
+def clean(text: str) -> str:
+    """One way of writing each character, without invisible ones that could split a name."""
+    text = unicodedata.normalize("NFKC", text)
+    text = "".join(char for char in text if unicodedata.category(char) != "Cf")
+    return _INVISIBLE.sub("", text).translate(_DIGITS)
+
+
 def check_safe_to_send(text: str, caller: Caller) -> None:
     """The last check, on exactly what is about to be sent."""
-    visible = MARKER.sub("[]", unicodedata.normalize("NFC", text).translate(_DIGITS))
+    if clean(text) != text:
+        raise PrivacyError("The text has characters that could hide a personal detail")
+    if any(char.isalpha() and not _READABLE.fullmatch(char) for char in text):
+        raise PrivacyError("The text has letters that the privacy check cannot read")
+    visible = MARKER.sub("[]", text)
     for label, pattern in _known_details(caller):
         if pattern.search(visible):
             raise PrivacyError(f"The text may still contain a personal detail ({label.lower()})")
-    if _SUSPICIOUS.search(visible):
+    if _SUSPICIOUS.search(visible) or find_names(text) or find_unknown_words(text):
         raise PrivacyError("The text may still contain a personal detail")
+
+
+def _hide_names(result: Redacted, found: list[Span]) -> str:
+    text, end, parts = result.text, 0, list[str]()
+    for start, stop in found:
+        parts += [text[end:start], _marker_for(result, "NAME", text[start:stop])]
+        end = stop
+    text = "".join((*parts, text[end:]))
+    # The same person may be mentioned again without a sign.
+    for marker, original in result.hidden.items():
+        if marker.startswith("[NAME_"):
+            for word in original.split():
+                if len(word) > 2 and not is_ordinary(word):
+                    text = re.sub(rf"(?<!\w){re.escape(word)}(?!\w)", marker, text, flags=re.I)
+    return text
+
+
+def _hide_before(result: Redacted, label: str, pattern: re.Pattern[str], *, whole: bool) -> str:
+    """Hide up to three words before a word like "nagar". An ordinary word ends the name."""
+    text, position = result.text, 0
+    while match := pattern.search(text, position):
+        start = match.start()
+        for count in range(_MOST_WORDS):
+            before = _BEFORE_WORD.search(text[:start].rstrip(" \t"))
+            if not before or re.fullmatch(_STOP, before[0], re.I):
+                break
+            word = before[0]
+            # The nearest word is hidden even if it is ordinary, as in "Green Park".
+            always = count == 0 and pattern is not _BEFORE_ADDRESS
+            if not always and is_ordinary(word) and not (whole and re.fullmatch(r"[\d/-]+", word)):
+                break
+            start = before.start()
+        stop = match.end() if whole else match.start()
+        if start == match.start():
+            position = match.end()
+            continue
+        marker = _marker_for(result, label, text[start:stop])
+        text = text[:start] + marker + text[stop:]
+        position = start + len(marker)
+    return text
 
 
 def _hide_all(result: Redacted, label: str, pattern: re.Pattern[str]) -> str:
@@ -231,13 +342,17 @@ def _hide(result: Redacted, label: str, match: re.Match[str]) -> str:
     original = match[0].strip()
     if not original or ("[" in original and MARKER.fullmatch(original)):
         return match[0]
+    return match[0].replace(original, _marker_for(result, label, original))
+
+
+def _marker_for(result: Redacted, label: str, original: str) -> str:
     for marker, known in result.hidden.items():
         if known == original:
-            return match[0].replace(original, marker)
+            return marker
     marker = f"[{label}_{len(result.hidden) + 1}]"
     # Text that already holds a marker is stored with its real words.
     result.hidden[marker] = result.restore(original)
-    return match[0].replace(original, marker)
+    return marker
 
 
 def _known_details(caller: Caller) -> list[tuple[str, re.Pattern[str]]]:

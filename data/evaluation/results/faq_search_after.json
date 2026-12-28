@@ -1,0 +1,106 @@
+[
+  {
+    "set": "first 40",
+    "found": "20 of 20",
+    "recall": 1.0,
+    "precision": 1.0,
+    "false_positives": [],
+    "unknown_passed_to_a_person": "20 of 20",
+    "missed": []
+  },
+  {
+    "set": "second visit",
+    "found": "5 of 5",
+    "recall": 1.0,
+    "precision": 1.0,
+    "false_positives": [],
+    "unknown_passed_to_a_person": "5 of 5",
+    "missed": []
+  },
+  {
+    "set": "second 40",
+    "found": "20 of 20",
+    "recall": 1.0,
+    "precision": 1.0,
+    "false_positives": [],
+    "unknown_passed_to_a_person": "20 of 20",
+    "missed": []
+  },
+  {
+    "set": "tuning 60",
+    "found": "28 of 30",
+    "recall": 0.93,
+    "precision": 1.0,
+    "false_positives": [],
+    "unknown_passed_to_a_person": "30 of 30",
+    "missed": [
+      "washing machine ka dram saaf karwane ka kitna paisa lagega (washer_drum_cleaning): No entry clearly answers the question",
+      "agar samaan nahi mila to dobara aaoge kya, spare part ke liye (spare_parts): No entry clearly answers the question"
+    ]
+  },
+  {
+    "set": "tuning 40",
+    "found": "20 of 20",
+    "recall": 1.0,
+    "precision": 1.0,
+    "false_positives": [],
+    "unknown_passed_to_a_person": "20 of 20",
+    "missed": []
+  },
+  {
+    "set": "second tuning 60",
+    "found": "19 of 30",
+    "recall": 0.63,
+    "precision": 1.0,
+    "false_positives": [],
+    "unknown_passed_to_a_person": "30 of 30",
+    "missed": [
+      "What's the damage for a technician just coming round to have a look? (visit_charge): The question mentions something the list does not cover",
+      "Quote me for a full AC wash and service (ac_service): No entry clearly answers the question",
+      "What's the earliest and latest you send people out? (visit_times): No entry clearly answers the question",
+      "Do I settle up with the technician directly, and how? (payment): No entry clearly answers the question",
+      "घर पर मिस्त्री भेजने की फ़ीस क्या लेते हैं? (visit_charge): No entry clearly answers the question",
+      "मेरे फ्रिज में गैस ख़त्म हो गई है, भरवाने में कितना लगेगा? (fridge_gas_refill): No entry clearly answers the question",
+      "बुकिंग आगे बढ़ाने के पैसे तो नहीं लगेंगे? (change_visit): No entry clearly answers the question",
+      "mere washing machine ka drain pump change hoga to total kitna (washer_drain_pump): The question mentions something the list does not cover",
+      "AC ki jet service kitne ki padti hai (ac_service): No entry clearly answers the question",
+      "subah kitne baje se log aana shuru karte hain (visit_times): No entry clearly answers the question",
+      "aapke yahan se AC aur fridge dono theek hote hain kya (appliances): No entry clearly answers the question"
+    ]
+  },
+  {
+    "set": "final 60",
+    "found": "8 of 30",
+    "recall": 0.27,
+    "precision": 0.8,
+    "false_positives": [
+      "Has my payment gone through? (unknown): ['payment']",
+      "agar main ghar par na mila to fine lagega kya (unknown): ['adult_at_home']"
+    ],
+    "unknown_passed_to_a_person": "28 of 30",
+    "missed": [
+      "I only want a diagnosis for now. What will that visit cost me? (visit_charge): No entry clearly answers the question",
+      "Could you give me a price for putting gas into my fridge? (fridge_gas_refill): No entry clearly answers the question",
+      "My washer won't empty, I think it's the pump. How much for a new one fitted? (washer_drain_pump): No entry clearly answers the question",
+      "What do you take for servicing one split AC? (ac_service): No entry clearly answers the question",
+      "How much would a fresh thermostat for the refrigerator be? (fridge_thermostat): No entry clearly answers the question",
+      "Is evening an option, or what slots do you offer? (visit_times): No entry clearly answers the question",
+      "Would you also be able to fix my microwave? (appliances): No entry clearly answers the question",
+      "Will he write me a receipt for what I paid? (bill): No entry clearly answers the question",
+      "Is your work guaranteed, and for how many days? (repair_warranty): No entry clearly answers the question",
+      "Can I leave the keys with my neighbour while he works? (adult_at_home): No entry clearly answers the question",
+      "सिर्फ मशीन चेक करवाने के लिए आने का कितना लेंगे? (visit_charge): No entry clearly answers the question",
+      "एसी ठंडा नहीं कर रहा, गैस भरवाने में कितने रुपये लगेंगे? (ac_gas_refill): No entry clearly answers the question",
+      "आपके लोग सुबह किस समय से आना शुरू करते हैं? (visit_times): No entry clearly answers the question",
+      "क्या पैसे नकद में देने होंगे या यूपीआई भी चलेगा? (payment): No entry clearly answers the question",
+      "पार्ट्स आप लाओगे या मुझे खरीदने होंगे? (spare_parts): No entry clearly answers the question",
+      "काम से पहले पूरा खर्च बता दिया जाएगा? (cost_told_first): No entry clearly answers the question",
+      "मशीन के आसपास की जगह खाली करनी है क्या? (prepare): No entry clearly answers the question",
+      "fridge ki gas khatam lagti hai, dobara bharne ka kya rate (fridge_gas_refill): No entry clearly answers the question",
+      "ek ghante mein kaam ho jayega ya zyada time lagta hai (duration): The question mentions something the list does not cover",
+      "card swipe machine laate ho ya cash dena padega (payment): No entry clearly answers the question",
+      "kaise maan lu ki jo aaya hai woh aapka hi technician hai (technician_id): No entry clearly answers the question",
+      "agar main appointment cancel kar du to charge katega kya (change_visit): No entry clearly answers the question"
+    ]
+  }
+]

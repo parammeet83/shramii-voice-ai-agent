@@ -147,15 +147,17 @@ Keep the Groq account on the free plan, without a payment method. Restart the ba
 1. **Danger and do-not-call** are found by fixed rules. Then the model is not asked at all.
 2. **Personal details are masked** by `agents/privacy.py`: name, phone, address, places, PIN code,
    identity numbers, email, UPI and links. "Near City Mall" is sent as "near [PLACE_1]", and the real
-   words are put back on this computer. If something personal may remain, nothing is sent. Only the
-   fictional customers in `data/seed` may be used.
+   words are put back on this computer. Every word that `agents/names.py` does not know as ordinary
+   is hidden too, because it might be a name. If something personal may remain, nothing is sent. No
+   check knows every name, so only the fictional customers in `data/seed` may be used.
 3. **The budget** in `agents/budget.py` takes a place in MongoDB before each request, also for a
    repeat. The count survives restarts and `-ResetDemo`. If it cannot be read, nothing is sent. If
    Groq reports another daily limit than the free plan's, requests stop.
 4. **Qwen fills in a form**, checked with Pydantic. An invalid answer is asked for once more.
 5. **Fixed checks** in `agents/safeguards.py` compare the form with the words. Clock times, dates and
    cancellations must agree. An opt-out, a refusal or a yes counts only if the fixed rules find it too.
-   A problem or landmark must come from the customer's own words.
+   A problem, landmark, new address or other request must come from the customer's own words. They
+   also decide which appliance was named, and a question that Qwen missed is added.
 
 If a step fails, or the checks disagree, the visit stays unchanged. The executive gets the customer's
 own words and the reason. The keyword reader never replaces a failed model.
@@ -176,6 +178,8 @@ the agent says so with every answer.
 
 - The score is 0.6 for words and 0.4 for three-letter pieces (TF-IDF), and must reach 0.45.
 - The question must contain every subject an entry requires, and none that it does not cover.
+- Different spellings are made equal. A question with a word that is unknown to the search gets no answer.
+- Qwen's English version is searched together with the customer's words. Both must fit the same entry.
 - Two entries with almost the same score mean that the question is unclear.
 - Qwen sees markers such as `[PRICE_1]` instead of numbers. Code fills in the amounts.
 - An answer with a number, a promise, or words that are not in the entry is rejected. So is one that
@@ -187,7 +191,7 @@ A question without a clear answer goes to a person and does not hold up the visi
 
 `uv run python -m scripts.check_model benchmark` runs the nine benchmark cases. `connection`,
 `replies` and `faq` are the other parts. They use the same budget, and save their results in
-`data/evaluation/results`.
+`data/evaluation/results`. `python -m scripts.evaluate_faq` measures the search alone and sends nothing.
 
 LangSmith tracing must stay off, because a trace contains what customers said.
 

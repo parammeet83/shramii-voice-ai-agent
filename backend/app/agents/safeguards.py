@@ -33,6 +33,11 @@ def reconcile(model: ReplyReading, rules: ReplyReading, tomorrow: date) -> str |
     if rules.urgency_level is Priority.URGENT:
         model.urgency_level = Priority.URGENT
 
+    # The words decide which appliance was named, and a question must not get lost.
+    model.appliance_type = rules.appliance_type or model.appliance_type
+    if rules.question and not model.question:
+        model.question, model.question_in_english = rules.question, None
+
     if conflict := _check_time(model, rules) or _check_day(model, rules, tomorrow):
         return conflict
     model.new_location = model.new_location or rules.new_location
