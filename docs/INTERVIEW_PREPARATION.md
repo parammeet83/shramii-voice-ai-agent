@@ -100,8 +100,11 @@ It knows the customer's record and a list of ordinary words, and hides unknown w
 can still pass. The browser's speech recognition hears everything first. So only fictional data may be used.
 
 **18. What does a LangSmith trace show?**
-The steps, decisions and errors by type. Everything that is not known to be harmless is `[hidden]`. Say honestly whether
-the two traces have been sent. On 28 December they had not.
+The steps, decisions and errors by type. Everything that is not known to be harmless is `[hidden]`. Both
+traces are public: the [successful call](https://aws.smith.langchain.com/public/4f11bc66-3d9f-4eaf-a732-0b4c600a1828/r/fb9c8eef-0310-4f50-a322-b4ee15f1e20b?start_time=2026-12-28T14%3A19%3A19.626659Z)
+and the [failed call](https://aws.smith.langchain.com/public/fb717fda-a706-4a30-bd06-49159049eb56/r/9e68d421-4732-4108-ab4b-06901c20e04e?start_time=2026-12-28T14%3A19%3A19.70778Z).
+They used the keyword reader, so they show no model call. Open both links before the interview, because LangSmith keeps traces
+only for a limited time.
 
 **19. Why are calls simulated?**
 The assignment allows it, and a real line costs money and needs consent and compliance. The integration design shows how a
@@ -126,7 +129,7 @@ With automated tests on real test databases, browser scripts, and separate runs 
 always named as replays.
 
 **25. Was anything not tested?**
-Yes: a real telephone, a real LangSmith account, Docker on this computer, many real speakers, and load. The real Qwen was not tested
+Yes: a real telephone, Docker on this computer, many real speakers, and load. The real Qwen was not tested
 again after the last changes to masking and search.
 
 **26. What must change before production?**

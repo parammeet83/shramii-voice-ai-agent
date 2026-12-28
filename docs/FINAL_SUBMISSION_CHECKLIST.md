@@ -4,10 +4,8 @@
 
 ## Can the assignment now be submitted as fully complete?
 
-**NO.** One required item is missing: **the two LangSmith traces**. They need the owner's own LangSmith account.
-Everything else is ready.
-
-The reviewer also needs a way to reach the repository, because it is only on this computer.
+**YES.** Every required item exists, some with the limitations listed below. One step is left for the owner: the reviewer
+needs a way to reach the repository, because it is only on this computer.
 
 ## Each requirement
 
@@ -16,8 +14,8 @@ The reviewer also needs a way to reach the repository, because it is only on thi
 | Repository | COMPLETE WITH LIMITATIONS | Clean and committed. No remote is set up |
 | README and setup | COMPLETE | [README](../README.md). Setup was followed on a fresh copy on 28 December |
 | Three-minute demo video | COMPLETE WITH LIMITATIONS | [Video](../submission/Shramii_AI_Demo.mp4), 2:58. Real application, computer voice, one saved Qwen answer replayed. [Script](DEMO_VIDEO_SCRIPT.md) |
-| LangSmith trace of a successful run | PENDING OWNER ACTION | Prepared and tested without sending. Link: *not created yet* |
-| LangSmith trace of a failed run | PENDING OWNER ACTION | Same. Link: *not created yet* |
+| LangSmith trace of a successful run | COMPLETE | [Successful call: visit confirmed](https://aws.smith.langchain.com/public/4f11bc66-3d9f-4eaf-a732-0b4c600a1828/r/fb9c8eef-0310-4f50-a322-b4ee15f1e20b?start_time=2026-12-28T14%3A19%3A19.626659Z) |
+| LangSmith trace of a failed run | COMPLETE | [Failed call: no definite time, handed to a person](https://aws.smith.langchain.com/public/fb717fda-a706-4a30-bd06-49159049eb56/r/9e68d421-4732-4108-ab4b-06901c20e04e?start_time=2026-12-28T14%3A19%3A19.70778Z) |
 | Agent flow diagram | COMPLETE | [AGENT_WORKFLOW.md](AGENT_WORKFLOW.md) |
 | One-page integration design | COMPLETE | [INTEGRATION_DESIGN.md](INTEGRATION_DESIGN.md), and [one A3 page as PDF](../submission/Integration_Design.pdf). It is a proposal, nothing is connected |
 | Results of eight test cases | COMPLETE | [ASSIGNMENT_TEST_RESULTS.md](ASSIGNMENT_TEST_RESULTS.md), 8 of 8 passed |
@@ -35,11 +33,11 @@ The reviewer also needs a way to reach the repository, because it is only on thi
 | Eight cases have evidence | Yes, read from the databases during the run |
 | Demo script | 2:58, taken from the recording |
 | Interview preparation | Compared with the code |
-| Links and file names in all documents | 106 links checked, all work |
+| Links and file names in all documents | 105 internal links checked, all work |
 | Secrets, `.env` in Git | None |
 | Sample data | Fictional. The numbers cannot be dialled |
-| Traces | Marked as pending. Nothing was sent |
-| Backend tests, `ruff`, `mypy` | 933 of 933 passed, no findings |
+| Traces | Uploaded and publicly shared. Both links were opened on 28 December and show the expected result. Ids and reasons are hidden in the overview of each |
+| Backend tests, `ruff`, `mypy` | 942 of 942 passed, no findings |
 | Frontend `lint`, `typecheck`, `build` | Passed |
 | Demo guide in the real dashboard | 10 of 10 checks passed, with a temporary database |
 | Live Qwen | Not tested again. No request was sent |
@@ -56,9 +54,9 @@ The package was built on `82d0f67`.
 
 ## What the owner has to do
 
-1. **Required: make the two traces.** Follow [LANGSMITH_SETUP.md](LANGSMITH_SETUP.md). Look through both
-   traces, share them, and write the links in the table above.
-2. **Required: hand over the repository**, for example as a private GitHub repository that the reviewer may open, or as a
+1. **Required: hand over the repository**, for example as a private GitHub repository that the reviewer may open, or as a
    ZIP made with `git archive -o shramii.zip HEAD`. Do not zip the folder itself, because it contains `.env`.
+2. **Check how long the trace links stay available.** LangSmith deletes traces after a retention period that depends on the
+   account. Look it up there, and keep a screenshot of both traces.
 3. **Watch the video.** Replace it with your own recording if you prefer your own voice.
 4. **Practise the 20 minutes** with [INTERVIEW_PREPARATION.md](INTERVIEW_PREPARATION.md).

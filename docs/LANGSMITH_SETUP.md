@@ -1,9 +1,12 @@
 # LangSmith traces
 
-**Both traces are pending. They need the owner's LangSmith account.** `.env` holds only a three-digit placeholder as
-key, and tracing is off. No trace was sent, so there is no trace id or link.
+**Both traces were uploaded on 28 December 2026 and are publicly shared:**
 
-What is ready is one command that makes both traces without personal data. It was tested on this computer only.
+- [Successful call: visit confirmed](https://aws.smith.langchain.com/public/4f11bc66-3d9f-4eaf-a732-0b4c600a1828/r/fb9c8eef-0310-4f50-a322-b4ee15f1e20b?start_time=2026-12-28T14%3A19%3A19.626659Z)
+- [Failed call: no definite time, handed to a person](https://aws.smith.langchain.com/public/fb717fda-a706-4a30-bd06-49159049eb56/r/9e68d421-4732-4108-ab4b-06901c20e04e?start_time=2026-12-28T14%3A19%3A19.70778Z)
+
+LangSmith keeps traces only for a limited time, which depends on the account. Check the retention there, and keep a
+screenshot of both. If a link stops working, one command makes new traces, as described below.
 
 ## What is sent
 
@@ -45,7 +48,8 @@ LANGSMITH_ENDPOINT=https://api.smith.langchain.com
 ```
 
 The endpoint must match the region of the account. If LangSmith opens at `eu.smith.langchain.com`, use
-`https://eu.api.smith.langchain.com`. A variable set in the PowerShell window wins over `.env`.
+`https://eu.api.smith.langchain.com`. If it opens at `aws.smith.langchain.com`, use `https://aws.api.smith.langchain.com`, as for
+the two traces above. A variable set in the PowerShell window wins over `.env`.
 
 **3. Check first. This sends nothing:**
 
@@ -83,4 +87,7 @@ read the trace. **Settings > Shared URLs** lists the links and can end the shari
   The list of all distinct values was also read by eye.
 - `backend/tests/test_tracing.py` checks the mask with the state of a real simulated call.
 - The upload, a refused upload and a refused read-back were tested with a stand-in on this computer.
-- **Not tested:** a successful `--send` with a real account. The first attempt of the owner was refused with HTTP 403.
+- The owner's real upload worked with the endpoint of the AWS region. An earlier attempt with the default US endpoint was
+  refused with HTTP 403.
+- Both public links were opened. They show `CONFIRM_VISIT` for the first call, and `HUMAN_HANDOFF` with an unchanged booking
+  for the second. Ids and reasons are hidden in the overview. Not every single step was opened by hand.

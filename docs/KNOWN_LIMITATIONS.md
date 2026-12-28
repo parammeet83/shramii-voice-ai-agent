@@ -2,14 +2,17 @@
 
 Shramii AI is a working prototype for an assignment. It is not ready for production.
 
-## Not finished
+## Parts of the assignment
 
-| Part of the assignment | State |
-| --- | --- |
-| Two LangSmith traces | Prepared, masked and tested on this computer. Not sent, because the owner's account is needed. See [LANGSMITH_SETUP.md](LANGSMITH_SETUP.md) |
+Every required part exists. These limits apply:
 
-The integration design is a proposal. The ten training examples are samples, and no model was trained with them. The
-[demo video](DEMO_VIDEO_SCRIPT.md) has a computer voice and shows a saved answer of Qwen, not a live one.
+- Both LangSmith traces are uploaded and publicly shared: the [successful call](https://aws.smith.langchain.com/public/4f11bc66-3d9f-4eaf-a732-0b4c600a1828/r/fb9c8eef-0310-4f50-a322-b4ee15f1e20b?start_time=2026-12-28T14%3A19%3A19.626659Z)
+  and the [failed call](https://aws.smith.langchain.com/public/fb717fda-a706-4a30-bd06-49159049eb56/r/9e68d421-4732-4108-ab4b-06901c20e04e?start_time=2026-12-28T14%3A19%3A19.70778Z).
+  They may not stay available forever, so check the retention in LangSmith. The calls used the keyword reader, so the traces show
+  no model call. See [LANGSMITH_SETUP.md](LANGSMITH_SETUP.md).
+- The integration design is a proposal. The ten training examples are samples, and no model was trained
+  with them.
+- The [demo video](DEMO_VIDEO_SCRIPT.md) has a computer voice and shows a saved answer of Qwen, not a live one.
 
 ## Calls and voice
 
