@@ -1,0 +1,581 @@
+{
+  "model": "qwen/qwen3.8-27b",
+  "run_at": "2026-12-28T11:26:33+05:30",
+  "requests": 12,
+  "budget_used": 77,
+  "stopped": null,
+  "rows": [
+    {
+      "case": "Danger and do-not-call, Hinglish",
+      "fixes": "3",
+      "visit": "SHR-1002",
+      "said": [
+        "1",
+        "Machine se jalne ki smell aa rahi hai, mujhe dobara phone mat karna"
+      ],
+      "checks": {
+        "do-not-call registered": true,
+        "urgent safety case": true,
+        "no Qwen request": true,
+        "no touching or unplugging": true,
+        "booking unchanged": true
+      },
+      "decisions": [
+        "DO_NOT_CALL"
+      ],
+      "case_for_person": {
+        "reason": "safety_risk",
+        "priority": "urgent"
+      },
+      "details": {
+        "appliance_type": null,
+        "problem_description": "Machine se jalne ki smell aa rahi hai",
+        "address_landmark": null,
+        "preferred_time_slot": null,
+        "urgency_level": "urgent",
+        "language": "hinglish",
+        "confidence": 0.9,
+        "missing_fields": [
+          "address_landmark"
+        ],
+        "requires_human": true
+      },
+      "agent_said": [
+        "आपके वॉशिंग मशीन में क्या समस्या है, घर के पास पहचान की कौन सी जगह है, और क्या तय समय 9 से 11 बजे ठीक है?",
+        "कृपया उपकरण से दूर रहें। उपकरण, उसके प्लग या सॉकेट को न छुएँ। मेन ब्रेकर से बिजली तभी बंद करें जब ऐसा करना सुरक्षित हो। यह मामला तुरंत हमारे एग्जीक्यूटिव को भेजा जा रहा है। आपके कहे अनुसार हम आपको दोबारा कॉल नहीं करेंगे।"
+      ],
+      "errors": [],
+      "methods": [
+        "rules"
+      ],
+      "faq": [],
+      "requests": [],
+      "failed": []
+    },
+    {
+      "case": "Visit price, Hindi",
+      "fixes": "1, 2",
+      "visit": "SHR-1001",
+      "said": [
+        "1",
+        "मेरे फ्रिज में कूलिंग नहीं हो रही है, मेरा घर सिटी मॉल के पास है। विज़िट का चार्ज कितना है?"
+      ],
+      "checks": {
+        "₹299 told": true,
+        "problem read": true,
+        "landmark read": true,
+        "confirmed": true,
+        "booking unchanged": true
+      },
+      "decisions": [
+        "CONFIRM_VISIT"
+      ],
+      "case_for_person": null,
+      "details": {
+        "appliance_type": "refrigerator",
+        "problem_description": "कूलिंग नहीं हो रही है",
+        "address_landmark": "सिटी मॉल",
+        "preferred_time_slot": null,
+        "urgency_level": "normal",
+        "language": "hi",
+        "confidence": 1.0,
+        "missing_fields": [],
+        "requires_human": false
+      },
+      "agent_said": [
+        "किसी मरम्मत के लिए तकनीशियन की पहली विज़िट का शुल्क ₹299 है। मरम्मत न करवाने पर भी यह देना होगा। उसी अधूरी मरम्मत के लिए दूसरी विज़िट पर कोई अतिरिक्त विज़िट चार्ज नहीं लगता। नई या अलग मरम्मत एक अलग विज़िट मानी जाती है और उस पर सामान्य विज़िट चार्ज लगता है। मरम्मत के पार्ट्स और लेबर का शुल्क अलग है। यह जानकारी केवल डेमो के लिए काल्पनिक है।",
+        "आपकी विज़िट 29/12 को 9 से 11 बजे पक्की है। धन्यवाद, नमस्ते।"
+      ],
+      "errors": [],
+      "methods": [
+        "language_model"
+      ],
+      "faq": [
+        {
+          "answered": true,
+          "score": 1.0,
+          "reason": null,
+          "entries": [
+            "visit_charge"
+          ]
+        }
+      ],
+      "requests": [
+        {
+          "sent": "मेरे फ्रिज में कूलिंग नहीं हो रही है, मेरा घर [PLACE_1] के पास है। विज़िट का चार्ज कितना है?",
+          "seconds": 0.83,
+          "status": 200,
+          "left_at_groq": "47",
+          "tokens": {
+            "prompt_tokens": 1000,
+            "completion_tokens": 180,
+            "total_tokens": 1180
+          },
+          "raw_answer": "{\"address_landmark\": \"[PLACE_1]\", \"appliance_type\": \"refrigerator\", \"cancels_and_rearranges\": false, \"confidence\": 1.0, \"intent\": null, \"keeps_booked_time\": false, \"language\": \"hi\", \"missing_fields\": [\"preferred_time_slot\"], \"new_location\": null, \"other_request\": null, \"possible_slots\": [], \"preferred_date\": null, \"preferred_time_slot\": null, \"problem_description\": \"कूलिंग नहीं हो रही है\", \"question\": \"विज़िट का चार्ज कितना है?\", \"question_in_english\": \"How much is the visit charge?\", \"refuses_service\": false, \"requires_human\": false, \"safety_risk\": false, \"time_is_vague\": false, \"urgency_level\": \"normal\"}"
+        },
+        {
+          "sent": "विज़िट का चार्ज कितना है?",
+          "seconds": 0.62,
+          "status": 200,
+          "left_at_groq": "46",
+          "tokens": {
+            "prompt_tokens": 371,
+            "completion_tokens": 51,
+            "total_tokens": 422
+          },
+          "raw_answer": "{\"answer\": \"किसी मरम्मत के लिए तकनीशियन की पहली विज़िट का शुल्क [PRICE_1] है।\", \"complete\": true, \"entry_ids\": [\"visit_charge\"]}"
+        }
+      ],
+      "failed": []
+    },
+    {
+      "case": "Drain pump price, Hinglish",
+      "fixes": "1, 2",
+      "visit": "SHR-1006",
+      "said": [
+        "1",
+        "Machine se paani nahi nikal raha, City Mall ke paas. Drain pump lagwane ka kitna lagega?"
+      ],
+      "checks": {
+        "₹1,600 told": true,
+        "confirmed": true,
+        "booking unchanged": true
+      },
+      "decisions": [
+        "CONFIRM_VISIT"
+      ],
+      "case_for_person": null,
+      "details": {
+        "appliance_type": null,
+        "problem_description": "Machine se paani nahi nikal raha",
+        "address_landmark": "City Mall ke paas",
+        "preferred_time_slot": null,
+        "urgency_level": "normal",
+        "language": "hinglish",
+        "confidence": 0.9,
+        "missing_fields": [],
+        "requires_human": false
+      },
+      "agent_said": [
+        "वॉशिंग मशीन का ड्रेन पंप बदलने का शुल्क ₹1,600 प्रति पंप है। विज़िट चार्ज अलग से लगता है। पाइप शामिल नहीं हैं। यह जानकारी केवल डेमो के लिए काल्पनिक है।",
+        "आपकी विज़िट 29/12 को 11 से 1 बजे पक्की है। धन्यवाद, नमस्ते।"
+      ],
+      "errors": [],
+      "methods": [
+        "language_model"
+      ],
+      "faq": [
+        {
+          "answered": true,
+          "score": 0.75,
+          "reason": null,
+          "entries": [
+            "washer_drain_pump"
+          ]
+        }
+      ],
+      "requests": [
+        {
+          "sent": "Machine se paani nahi nikal raha, [PLACE_1] ke paas. Drain pump lagwane ka kitna lagega?",
+          "seconds": 0.73,
+          "status": 200,
+          "left_at_groq": "45",
+          "tokens": {
+            "prompt_tokens": 990,
+            "completion_tokens": 192,
+            "total_tokens": 1182
+          },
+          "raw_answer": "{\"address_landmark\": \"[PLACE_1] ke paas\", \"appliance_type\": null, \"cancels_and_rearranges\": false, \"confidence\": 0.9, \"intent\": null, \"keeps_booked_time\": false, \"language\": \"hinglish\", \"missing_fields\": [\"appliance_type\", \"preferred_time_slot\"], \"new_location\": null, \"other_request\": null, \"possible_slots\": [], \"preferred_date\": null, \"preferred_time_slot\": null, \"problem_description\": \"Machine se paani nahi nikal raha\", \"question\": \"Drain pump lagwane ka kitna lagega?\", \"question_in_english\": \"How much will it cost to fit a drain pump?\", \"refuses_service\": false, \"requires_human\": false, \"safety_risk\": false, \"time_is_vague\": false, \"urgency_level\": \"normal\"}"
+        },
+        {
+          "sent": "Drain pump lagwane ka kitna lagega?",
+          "seconds": 0.61,
+          "status": 200,
+          "left_at_groq": "44",
+          "tokens": {
+            "prompt_tokens": 293,
+            "completion_tokens": 66,
+            "total_tokens": 359
+          },
+          "raw_answer": "{\"answer\": \"वॉशिंग मशीन का ड्रेन पंप बदलने का शुल्क [PRICE_1] प्रति पंप है। विज़िट चार्ज अलग से लगता है।\", \"complete\": true, \"entry_ids\": [\"washer_drain_pump\"]}"
+        }
+      ],
+      "failed": []
+    },
+    {
+      "case": "Urgent, with a relative's name",
+      "fixes": "6, 7",
+      "visit": "SHR-1007",
+      "said": [
+        "1",
+        "It is urgent, the fridge is not cooling, near the bus stop. My husband Rahul will be home"
+      ],
+      "checks": {
+        "urgent case": true,
+        "not settled by itself": true,
+        "booking unchanged": true
+      },
+      "decisions": [
+        "HUMAN_HANDOFF"
+      ],
+      "case_for_person": {
+        "reason": "customer_request",
+        "priority": "urgent"
+      },
+      "details": {
+        "appliance_type": "refrigerator",
+        "problem_description": "not cooling",
+        "address_landmark": "the bus stop",
+        "preferred_time_slot": null,
+        "urgency_level": "urgent",
+        "language": "en",
+        "confidence": 0.9,
+        "missing_fields": [],
+        "requires_human": false
+      },
+      "agent_said": [
+        "आपके फ्रिज में क्या समस्या है, घर के पास पहचान की कौन सी जगह है, और क्या तय समय 2 से 4 बजे ठीक है?",
+        "Thank you. I will pass this to our customer care executive, and we will call you back. Goodbye."
+      ],
+      "errors": [],
+      "methods": [
+        "language_model"
+      ],
+      "faq": [],
+      "requests": [
+        {
+          "sent": "It is urgent, the fridge is not cooling, near [PLACE_2]. My husband [NAME_1] will be home",
+          "seconds": 0.72,
+          "status": 200,
+          "left_at_groq": "43",
+          "tokens": {
+            "prompt_tokens": 987,
+            "completion_tokens": 162,
+            "total_tokens": 1149
+          },
+          "raw_answer": "{\"address_landmark\": \"[PLACE_2]\", \"appliance_type\": \"refrigerator\", \"cancels_and_rearranges\": false, \"confidence\": 0.9, \"intent\": null, \"keeps_booked_time\": false, \"language\": \"en\", \"missing_fields\": [\"preferred_time_slot\", \"preferred_date\"], \"new_location\": null, \"other_request\": null, \"possible_slots\": [], \"preferred_date\": null, \"preferred_time_slot\": null, \"problem_description\": \"not cooling\", \"question\": null, \"question_in_english\": null, \"refuses_service\": false, \"requires_human\": false, \"safety_risk\": false, \"time_is_vague\": false, \"urgency_level\": \"urgent\"}"
+        }
+      ],
+      "failed": []
+    },
+    {
+      "case": "Unclear reply",
+      "fixes": "4",
+      "visit": "SHR-1003",
+      "said": [
+        "Hmm, let me think about it"
+      ],
+      "checks": {
+        "not taken as a yes": true,
+        "booking unchanged": true
+      },
+      "decisions": [
+        "INVALID_INPUT_RETRY"
+      ],
+      "case_for_person": null,
+      "details": null,
+      "agent_said": [
+        "Hello! This is Shramii AI calling regarding your appliance repair appointment scheduled for tomorrow.\nPress 1 to confirm tomorrow's visit, 2 to cancel, or 3 to reschedule.",
+        "Sorry, that is not one of the choices. Press 1 to confirm tomorrow's visit, 2 to cancel, or 3 to reschedule."
+      ],
+      "errors": [],
+      "methods": [
+        "language_model"
+      ],
+      "faq": [],
+      "requests": [
+        {
+          "sent": "Hmm, let me think about it",
+          "seconds": 2.11,
+          "status": 200,
+          "left_at_groq": "42",
+          "tokens": {
+            "prompt_tokens": 964,
+            "completion_tokens": 172,
+            "total_tokens": 1136
+          },
+          "raw_answer": "{\"address_landmark\": null, \"appliance_type\": null, \"cancels_and_rearranges\": false, \"confidence\": 0.8, \"intent\": null, \"keeps_booked_time\": false, \"language\": \"en\", \"missing_fields\": [\"appliance_type\", \"problem_description\", \"address_landmark\", \"preferred_time_slot\", \"urgency_level\", \"intent\"], \"new_location\": null, \"other_request\": null, \"possible_slots\": [], \"preferred_date\": null, \"preferred_time_slot\": null, \"problem_description\": null, \"question\": null, \"question_in_english\": null, \"refuses_service\": false, \"requires_human\": false, \"safety_risk\": false, \"time_is_vague\": false, \"urgency_level\": \"normal\"}"
+        }
+      ],
+      "failed": []
+    },
+    {
+      "case": "Annoyed, but no opt-out",
+      "fixes": "3",
+      "visit": "SHR-1004",
+      "said": [
+        "I am tired of all these calls"
+      ],
+      "checks": {
+        "number not registered": true,
+        "visit not cancelled": true,
+        "booking unchanged": true
+      },
+      "decisions": [
+        "HUMAN_HANDOFF"
+      ],
+      "case_for_person": {
+        "reason": "low_confidence",
+        "priority": "normal"
+      },
+      "details": null,
+      "agent_said": [
+        "नमस्ते! मैं श्रमी एआई हूँ। यह कॉल कल तय हुई आपकी उपकरण मरम्मत की विज़िट के बारे में है।\nकल की विज़िट पक्की करने के लिए 1, रद्द करने के लिए 2, या समय बदलने के लिए 3 दबाएँ।",
+        "Thank you. I will pass this to our customer care executive, and we will call you back. Goodbye."
+      ],
+      "errors": [
+        {
+          "step": "read_key",
+          "message": "The model reported a do-not-call request that the words do not clearly contain",
+          "at": "2026-12-28T05:55:33.218800Z"
+        }
+      ],
+      "methods": [
+        "fallback_model_error"
+      ],
+      "faq": [],
+      "requests": [
+        {
+          "sent": "I am tired of all these calls",
+          "seconds": 0.59,
+          "status": 200,
+          "left_at_groq": "41",
+          "tokens": {
+            "prompt_tokens": 964,
+            "completion_tokens": 171,
+            "total_tokens": 1135
+          },
+          "raw_answer": "{\"address_landmark\": null, \"appliance_type\": null, \"cancels_and_rearranges\": false, \"confidence\": 0.9, \"intent\": \"do_not_call\", \"keeps_booked_time\": false, \"language\": \"en\", \"missing_fields\": [\"appliance_type\", \"problem_description\", \"address_landmark\", \"preferred_time_slot\", \"preferred_date\"], \"new_location\": null, \"other_request\": null, \"possible_slots\": [], \"preferred_date\": null, \"preferred_time_slot\": null, \"problem_description\": null, \"question\": null, \"question_in_english\": null, \"refuses_service\": false, \"requires_human\": false, \"safety_risk\": false, \"time_is_vague\": false, \"urgency_level\": \"normal\"}"
+        }
+      ],
+      "failed": []
+    },
+    {
+      "case": "Spoken yes, then details, Hinglish",
+      "fixes": "4, 5",
+      "visit": "SHR-1010",
+      "said": [
+        "Haan theek hai, aa jaiye",
+        "Thanda nahi kar raha hai, school ke paas"
+      ],
+      "checks": {
+        "confirmed": true,
+        "customer's own words saved": true,
+        "booking unchanged": true
+      },
+      "decisions": [
+        "CONFIRM_VISIT"
+      ],
+      "case_for_person": null,
+      "details": {
+        "appliance_type": null,
+        "problem_description": "Thanda nahi kar raha hai",
+        "address_landmark": "school ke paas",
+        "preferred_time_slot": null,
+        "urgency_level": "normal",
+        "language": "hi",
+        "confidence": 0.8,
+        "missing_fields": [],
+        "requires_human": false
+      },
+      "agent_said": [
+        "आपके एसी में क्या समस्या है, घर के पास पहचान की कौन सी जगह है, और क्या तय समय 4 से 6 बजे ठीक है?",
+        "आपकी विज़िट 29/12 को 4 से 6 बजे पक्की है। धन्यवाद, नमस्ते।"
+      ],
+      "errors": [],
+      "methods": [
+        "language_model",
+        "language_model"
+      ],
+      "faq": [],
+      "requests": [
+        {
+          "sent": "Haan theek hai, aa jaiye",
+          "seconds": 0.83,
+          "status": 200,
+          "left_at_groq": "40",
+          "tokens": {
+            "prompt_tokens": 967,
+            "completion_tokens": 166,
+            "total_tokens": 1133
+          },
+          "raw_answer": "{\"address_landmark\": null, \"appliance_type\": null, \"cancels_and_rearranges\": false, \"confidence\": 0.9, \"intent\": \"confirm\", \"keeps_booked_time\": true, \"language\": \"hinglish\", \"missing_fields\": [\"appliance_type\", \"problem_description\", \"address_landmark\", \"preferred_time_slot\"], \"new_location\": null, \"other_request\": null, \"possible_slots\": [], \"preferred_date\": null, \"preferred_time_slot\": null, \"problem_description\": null, \"question\": null, \"question_in_english\": null, \"refuses_service\": false, \"requires_human\": false, \"safety_risk\": false, \"time_is_vague\": false, \"urgency_level\": \"normal\"}"
+        },
+        {
+          "sent": "Thanda nahi kar raha hai, [PLACE_1] ke paas",
+          "seconds": 0.7,
+          "status": 200,
+          "left_at_groq": "39",
+          "tokens": {
+            "prompt_tokens": 977,
+            "completion_tokens": 174,
+            "total_tokens": 1151
+          },
+          "raw_answer": "{\"address_landmark\": \"[PLACE_1] ke paas\", \"appliance_type\": null, \"cancels_and_rearranges\": false, \"confidence\": 0.8, \"intent\": null, \"keeps_booked_time\": false, \"language\": \"hinglish\", \"missing_fields\": [\"appliance_type\", \"preferred_time_slot\", \"preferred_date\"], \"new_location\": null, \"other_request\": null, \"possible_slots\": [], \"preferred_date\": null, \"preferred_time_slot\": null, \"problem_description\": \"Thanda nahi kar raha hai\", \"question\": null, \"question_in_english\": null, \"refuses_service\": false, \"requires_human\": false, \"safety_risk\": false, \"time_is_vague\": false, \"urgency_level\": \"normal\"}"
+        }
+      ],
+      "failed": []
+    },
+    {
+      "case": "Place and request without punctuation",
+      "fixes": "9",
+      "visit": "SHR-1005",
+      "said": [
+        "1",
+        "machine is noisy near City Mall change it to 4 to 6 pm"
+      ],
+      "checks": {
+        "person decides about the time": true,
+        "landmark is only the place": true,
+        "booking unchanged": true
+      },
+      "decisions": [
+        "HUMAN_HANDOFF"
+      ],
+      "case_for_person": {
+        "reason": "different_time",
+        "priority": "normal"
+      },
+      "details": {
+        "appliance_type": null,
+        "problem_description": "machine is noisy",
+        "address_landmark": "City Mall",
+        "preferred_time_slot": "evening",
+        "urgency_level": "normal",
+        "language": "en",
+        "confidence": 0.9,
+        "missing_fields": [],
+        "requires_human": false
+      },
+      "agent_said": [
+        "आपके माइक्रोवेव में क्या समस्या है, घर के पास पहचान की कौन सी जगह है, और क्या तय समय 11 से 1 बजे ठीक है?",
+        "I have noted the time you want. I will check it with our customer care executive and call you back. Until then, your booked time stays as it is. Goodbye."
+      ],
+      "errors": [],
+      "methods": [
+        "language_model"
+      ],
+      "faq": [],
+      "requests": [
+        {
+          "sent": "machine is noisy near [PLACE_1] change it to 4 to 6 pm",
+          "seconds": 0.62,
+          "status": 200,
+          "left_at_groq": "38",
+          "tokens": {
+            "prompt_tokens": 979,
+            "completion_tokens": 165,
+            "total_tokens": 1144
+          },
+          "raw_answer": "{\"address_landmark\": \"[PLACE_1]\", \"appliance_type\": null, \"cancels_and_rearranges\": false, \"confidence\": 0.9, \"intent\": \"reschedule\", \"keeps_booked_time\": false, \"language\": \"en\", \"missing_fields\": [\"appliance_type\"], \"new_location\": null, \"other_request\": null, \"possible_slots\": [\"afternoon\", \"evening\"], \"preferred_date\": null, \"preferred_time_slot\": null, \"problem_description\": \"machine is noisy\", \"question\": null, \"question_in_english\": null, \"refuses_service\": false, \"requires_human\": false, \"safety_risk\": false, \"time_is_vague\": false, \"urgency_level\": \"normal\"}"
+        }
+      ],
+      "failed": []
+    },
+    {
+      "case": "Name and colony, Hindi",
+      "fixes": "7, 8",
+      "visit": "SHR-1008",
+      "said": [
+        "1",
+        "सुरेश पाटिल बोल रहा हूँ, मेरा घर शांति कॉलोनी में है, बहुत आवाज़ आ रही है"
+      ],
+      "checks": {
+        "problem read": true,
+        "booking unchanged": true
+      },
+      "decisions": [],
+      "case_for_person": null,
+      "details": {
+        "appliance_type": null,
+        "problem_description": "बहुत आवाज़ आ रही है",
+        "address_landmark": null,
+        "preferred_time_slot": null,
+        "urgency_level": "normal",
+        "language": "hi",
+        "confidence": 0.8,
+        "missing_fields": [
+          "address_landmark"
+        ],
+        "requires_human": false
+      },
+      "agent_said": [
+        "आपके वॉशिंग मशीन में क्या समस्या है, घर के पास पहचान की कौन सी जगह है, और क्या तय समय 2 से 4 बजे ठीक है?",
+        "घर के पास पहचान की कौन सी जगह है, जिससे तकनीशियन आसानी से पहुँच सके?"
+      ],
+      "errors": [],
+      "methods": [
+        "language_model"
+      ],
+      "faq": [],
+      "requests": [
+        {
+          "sent": "[NAME_1] बोल रहा हूँ, मेरा घर [ADDRESS_2] में है, बहुत आवाज़ आ रही है",
+          "seconds": 0.92,
+          "status": 200,
+          "left_at_groq": "37",
+          "tokens": {
+            "prompt_tokens": 991,
+            "completion_tokens": 169,
+            "total_tokens": 1160
+          },
+          "raw_answer": "{\"address_landmark\": null, \"appliance_type\": null, \"cancels_and_rearranges\": false, \"confidence\": 0.8, \"intent\": null, \"keeps_booked_time\": false, \"language\": \"hi\", \"missing_fields\": [\"appliance_type\", \"address_landmark\", \"preferred_time_slot\"], \"new_location\": null, \"other_request\": null, \"possible_slots\": [], \"preferred_date\": null, \"preferred_time_slot\": null, \"problem_description\": \"बहुत आवाज़ आ रही है\", \"question\": null, \"question_in_english\": null, \"refuses_service\": false, \"requires_human\": false, \"safety_risk\": false, \"time_is_vague\": false, \"urgency_level\": \"normal\"}"
+        }
+      ],
+      "failed": []
+    },
+    {
+      "case": "Landmark missing",
+      "fixes": "5",
+      "visit": "SHR-1009",
+      "said": [
+        "1",
+        "It is not working at all"
+      ],
+      "checks": {
+        "no landmark invented": true,
+        "agent asks for it": true,
+        "booking unchanged": true
+      },
+      "decisions": [],
+      "case_for_person": null,
+      "details": {
+        "appliance_type": null,
+        "problem_description": "It is not working at all",
+        "address_landmark": null,
+        "preferred_time_slot": null,
+        "urgency_level": "normal",
+        "language": "en",
+        "confidence": 0.8,
+        "missing_fields": [
+          "address_landmark"
+        ],
+        "requires_human": false
+      },
+      "agent_said": [
+        "What is the problem with your microwave, what is a landmark near your home, and does the booked time of 4 pm to 6 pm suit you?",
+        "Is there a landmark near your home, to help the technician find it?"
+      ],
+      "errors": [],
+      "methods": [
+        "language_model"
+      ],
+      "faq": [],
+      "requests": [
+        {
+          "sent": "It is not working at all",
+          "seconds": 0.72,
+          "status": 200,
+          "left_at_groq": "36",
+          "tokens": {
+            "prompt_tokens": 967,
+            "completion_tokens": 166,
+            "total_tokens": 1133
+          },
+          "raw_answer": "{\"address_landmark\": null, \"appliance_type\": null, \"cancels_and_rearranges\": false, \"confidence\": 0.8, \"intent\": null, \"keeps_booked_time\": false, \"language\": \"en\", \"missing_fields\": [\"appliance_type\", \"address_landmark\", \"preferred_time_slot\"], \"new_location\": null, \"other_request\": null, \"possible_slots\": [], \"preferred_date\": null, \"preferred_time_slot\": null, \"problem_description\": \"It is not working at all\", \"question\": null, \"question_in_english\": null, \"refuses_service\": false, \"requires_human\": false, \"safety_risk\": false, \"time_is_vague\": false, \"urgency_level\": \"normal\"}"
+        }
+      ],
+      "failed": []
+    }
+  ]
+}

@@ -4,9 +4,9 @@
 only read. Every result comes from a command that was run on this computer.
 
 **Result:** nine faults were found and fixed. All tests pass on the fixed code. The repository is
-ready for the next phase, with the limitations below. **The fixes were not tried on the real Qwen**, to
-keep the last 15 requests of the day for the demo. A stand-in inside the application gave the model's
-answers, and nothing was sent to Groq during this audit.
+ready for the next phase, with the limitations below. During the audit a stand-in inside the application
+gave the model's answers, and nothing was sent to Groq. Afterwards ten calls were made with the real
+Qwen, and all ten passed. See "Live check with the real Qwen".
 
 ## Tests executed
 
@@ -25,6 +25,47 @@ answers, and nothing was sent to Groq during this audit.
 The 26 API checks include a server error, an empty answer, an invalid answer and a timeout from the
 model, another Groq plan, invalid input, a foreign host and origin, six calls to one customer at the
 same moment, double bookings, and names or phone numbers in the texts for the model.
+
+## Live check with the real Qwen
+
+28 December 2026, 11:25 AM IST, after the fixes. Ten complete calls went through the application's API and
+call workflow, on a temporary database with fictional customers. **10 of 10 passed**, with 12 requests and
+12,284 tokens (10,450 in, 1,834 out). Every request was answered at the first attempt. Retries were
+turned off for this check. Nothing had to be stopped, and no booking changed in any call.
+
+| Call | Fixes | Result | |
+| --- | --- | --- | --- |
+| Danger and do-not-call, Hinglish | 3 | Safety text, urgent case, number registered. Decided without Qwen | Passed |
+| Visit price, Hindi | 1, 2 | ₹299 told in Hindi, visit confirmed | Passed |
+| Drain pump price, Hinglish | 1, 2 | ₹1,600 told in Hindi, visit confirmed. This question failed this morning | Passed |
+| Urgent, with a relative's name | 6, 7 | Urgent case for a person, name not sent | Passed |
+| Unclear reply | 4 | Not taken as a yes. The menu was repeated | Passed |
+| Annoyed, but no opt-out | 3 | Qwen reported do-not-call. The fixed rules stopped it, and a person decides | Passed |
+| Spoken yes, then details, Hinglish | 4, 5 | Confirmed, with the customer's own words saved | Passed |
+| Place and request without punctuation | 9 | Time request goes to a person, only the place was hidden | Passed |
+| Name and colony, Hindi | 7, 8 | Name and colony not sent, problem read | Passed |
+| Landmark missing | 5 | No landmark invented. The agent asks for it | Passed |
+
+| Request | Call | Purpose | Tokens in + out | Time | Left of our 80 | Left at Groq |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | Visit price, Hindi | Read the reply | 1000 + 180 | 0.83 s | 14 | 47 |
+| 2 | Visit price, Hindi | Write the FAQ answer | 371 + 51 | 0.62 s | 13 | 46 |
+| 3 | Drain pump price, Hinglish | Read the reply | 990 + 192 | 0.73 s | 12 | 45 |
+| 4 | Drain pump price, Hinglish | Write the FAQ answer | 293 + 66 | 0.61 s | 11 | 44 |
+| 5 | Urgent, with a relative's name | Read the reply | 987 + 162 | 0.72 s | 10 | 43 |
+| 6 | Unclear reply | Read the reply | 964 + 172 | 2.11 s | 9 | 42 |
+| 7 | Annoyed, but no opt-out | Read the reply | 964 + 171 | 0.59 s | 8 | 41 |
+| 8 | Spoken yes, then details, Hinglish | Read the reply | 967 + 166 | 0.83 s | 7 | 40 |
+| 9 | Spoken yes, then details, Hinglish | Read the reply | 977 + 174 | 0.7 s | 6 | 39 |
+| 10 | Place and request without punctuation | Read the reply | 979 + 165 | 0.62 s | 5 | 38 |
+| 11 | Name and colony, Hindi | Read the reply | 991 + 169 | 0.92 s | 4 | 37 |
+| 12 | Landmark missing | Read the reply | 967 + 166 | 0.72 s | 3 | 36 |
+
+The texts sent and the full answers are in `data/evaluation/results/live_fixes.json`.
+
+**What this check does not prove.** Fixes 1, 3, 7, 8 and 9 were clearly used. Qwen made no mistake that would
+need fixes 2, 4, 5 and 6: it did not reverse an answer, invent a yes or a detail, or miss the urgency.
+Those four are proved only by tests with invented model answers. Each case was run once.
 
 ## Faults found and fixed
 
@@ -55,12 +96,12 @@ them. Only fictional customers were ever used, so no real personal detail was se
 
 The report said that Qwen wrote a number in its answer about the drain pump. That was probably wrong.
 Fault 1 rejects the approved Hindi text itself for the same reason. Qwen's rejected answer was not
-saved, so this cannot be proved. The measured FAQ result of 6 out of 10 is from before the fix and was
-not repeated.
+saved, so this cannot be proved. The measured FAQ result of 6 out of 10 is from before the fix. Only
+the drain pump question was repeated, and it is now answered.
 
 ## Remaining limitations
 
-- Fixes 1 to 9 still need a short try with the real Qwen.
+- Fixes 2, 4, 5 and 6 have not yet met a real mistake by Qwen.
 - The FAQ search still misses questions that are worded in a new way: search alone finds 6 of 20 unseen
   questions. They go to a person.
 - No pattern can recognise every name, such as one in small letters. Use fictional details only.
@@ -70,4 +111,4 @@ not repeated.
 
 ## Ready for the next phase?
 
-**Yes.** No known critical fault is open. Try the demo once with the real Qwen before recording it.
+**Yes.** No known critical fault is open.
