@@ -33,7 +33,7 @@ The calls use a temporary database and the keyword reader, so no Groq request is
 ## Steps for the owner
 
 **1. Create the key.** Sign up at <https://smith.langchain.com> on the free Developer plan, without a payment
-method. Create an API key under **Settings**. Never put it in chat or in Git.
+method. Create an API key under **Settings**. A Tracing Only key is enough to upload. Never put it in chat or in Git.
 
 **2. Write it in `.env`:**
 
@@ -41,13 +41,11 @@ method. Create an API key under **Settings**. Never put it in chat or in Git.
 LANGSMITH_TRACING=true
 LANGSMITH_API_KEY=your key
 LANGSMITH_PROJECT=shramii-ai
+LANGSMITH_ENDPOINT=https://api.smith.langchain.com
 ```
 
-Only for an account in the EU region, also run this in the PowerShell window:
-
-```powershell
-$env:LANGSMITH_ENDPOINT = "https://eu.api.smith.langchain.com"
-```
+The endpoint must match the region of the account. If LangSmith opens at `eu.smith.langchain.com`, use
+`https://eu.api.smith.langchain.com`. A variable set in the PowerShell window wins over `.env`.
 
 **3. Check first. This sends nothing:**
 
@@ -64,10 +62,16 @@ It must end with `PASS` and "Nothing was sent to LangSmith".
 uv run python -m scripts.make_traces --send
 ```
 
-The command repeats the check and stops if it finds a personal detail. Then it sends the traces, reads them back from
-LangSmith, checks them again, and prints their addresses.
+The command repeats the check and stops if it finds a personal detail. Then it reports two things separately:
 
-**5. Share them.** Open each address, look through the steps yourself, then choose **Share** in the menu at the top of the details. Anyone with that link can
+| Message | Meaning |
+| --- | --- |
+| `PASS  LangSmith accepted both traces` | The upload worked |
+| `FAIL  Not uploaded: HTTP 403` | The upload was refused. Check the region first, then the key and its workspace |
+| `PASS` with an address | The trace was read back and checked again |
+| `SKIP  … this key may not read it` | Normal for a Tracing Only key. Open the project in LangSmith and check the trace yourself |
+
+**5. Share them.** Open each trace, look through the steps yourself, then choose **Share** in the menu at the top of the details. Anyone with that link can
 read the trace. **Settings > Shared URLs** lists the links and can end the sharing. Put both links in [FINAL_SUBMISSION_CHECKLIST.md](FINAL_SUBMISSION_CHECKLIST.md).
 
 **6. Switch tracing off:** set `LANGSMITH_TRACING=false`.
@@ -78,4 +82,5 @@ read the trace. **Settings > Shared URLs** lists the links and can end the shari
   was searched for all names, phone numbers, addresses, landmarks, ids and sentences of the two calls. None was found.
   The list of all distinct values was also read by eye.
 - `backend/tests/test_tracing.py` checks the mask with the state of a real simulated call.
-- **Not tested:** `--send` with a real account.
+- The upload, a refused upload and a refused read-back were tested with a stand-in on this computer.
+- **Not tested:** a successful `--send` with a real account. The first attempt of the owner was refused with HTTP 403.
