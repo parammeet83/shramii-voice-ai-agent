@@ -7,10 +7,11 @@ details a technician needs, rebuilds the schedule, and hands unclear or urgent c
 All customers, technicians and phone numbers are fictional. The numbers start with 0 after the
 country code, so they cannot be dialled.
 
-**Status: Phase 3 of 5.** The calling, detail and decision agents work, as a simulated call by voice
+**Status: all five phases are finished, as a prototype.** It is not ready for production. The calling, detail and decision agents work, as a simulated call by voice
 or text. Qwen on Groq's free plan reads replies and answers questions from an approved FAQ and price
-list. Fixed rules decide about bookings, danger and do-not-call. See
-[docs/DEVELOPMENT_PLAN.md](docs/DEVELOPMENT_PLAN.md).
+list. Fixed rules decide about bookings, danger and do-not-call, and a person decides
+everything unusual. To see it, follow the [demo guide](docs/DEMO_GUIDE.md). What is missing is in
+[known limitations](docs/KNOWN_LIMITATIONS.md).
 
 **The prices and policies are fictional sample data.** They are not real Shramii prices or policies.
 
@@ -40,7 +41,7 @@ flowchart LR
 | `data/seed/` | Fictional demo data |
 | `data/knowledge/` | Fictional prices, FAQ and the bilingual word list |
 | `data/evaluation/` | Test cases and questions, and the results with the real model |
-| `data/training/` | Fine-tuning samples, added in a later phase |
+| `data/training/` | Place for fine-tuning samples. Not written yet |
 | `docs/` | Architecture, database schema and development plan |
 | `tools/` | Portable MongoDB and local database files. Not in git |
 
@@ -129,7 +130,8 @@ npm run dev
 cd backend
 uv run python -m scripts.verify postgres   # counts, and a rejected double booking
 uv run python -m scripts.verify mongodb    # insert, read and delete a test document
-uv run python -m pytest                    # uses separate *_test databases
+uv run python -m pytest                    # uses separate *_test databases. Run one at a time
+uv run python -m pytest tests/test_demo_guide.py   # only the nine demo scenarios
 uv run ruff check .
 uv run mypy
 
@@ -153,7 +155,17 @@ LLM_MODEL=qwen/qwen3.8-27b
 LLM_API_KEY=your key
 ```
 
-The application sends at most 80 requests in 24 hours and five a minute.
+| Variable | Meaning |
+| --- | --- |
+| `POSTGRES_*`, `MONGO_*`, `MONGODB_*` | Addresses, names and passwords of the databases. `create_env.py` fills in the passwords |
+| `API_HOST`, `API_PORT`, `CORS_ORIGINS`, `ALLOWED_HOSTS` | Where the API answers, and for whom. Keep `127.0.0.1` |
+| `BUSINESS_TIMEZONE` | Decides what "tomorrow" is |
+| `LLM_*` | The model, its key and the request limits. Only `groq` is accepted as provider |
+| `RAG_MIN_SCORE` | How well a question must match an approved answer |
+| `LANGSMITH_*` | Optional tracing, off. See [Architecture](docs/ARCHITECTURE.md#langsmith-tracing-optional) |
+
+The application sends at most 80 requests in 24 hours and five a minute. When they are used up, typed and
+spoken replies go to a person until requests are free again.
 [docs/AGENTS.md](docs/AGENTS.md) explains how replies are masked and checked.
 
 If you change a database password in `.env` after the first start, the existing database still has
@@ -161,6 +173,8 @@ the old one.
 
 ## Documentation
 
+- [Demo guide](docs/DEMO_GUIDE.md): nine scenarios with expected results
+- [Test report](docs/TEST_REPORT.md) and [known limitations](docs/KNOWN_LIMITATIONS.md)
 - [Agents](docs/AGENTS.md): the graph, routing rules, language model and API
 - [Executive review](docs/EXECUTIVE_REVIEW.md): what happens when a customer asks for something else
 - [Architecture](docs/ARCHITECTURE.md)
@@ -172,3 +186,4 @@ the old one.
   [verification report](docs/PHASE_3_VERIFICATION.md) and
   [final stabilization report](docs/PHASE_3_FINAL_STABILIZATION_REPORT.md), checked by a
   [final verification](docs/PHASE_3_FINAL_VERIFICATION.md)
+- [Phase 4 report](docs/PHASE_4_REPORT.md) and [verification report](docs/PHASE_4_VERIFICATION.md)

@@ -1,5 +1,29 @@
 # Architecture
 
+## The whole system
+
+```mermaid
+flowchart LR
+    Person["Employee or tester"] --> Dash["Next.js dashboard<br/>port 3000"]
+    Dash --> API["FastAPI<br/>port 8000"]
+    API --> Graph["LangGraph workflow"]
+    Graph --> Calling["Calling agent"] & Detail["Detail agent"] & Decision["Decision agent"]
+    Detail --> RAG["Search in FAQ and prices"]
+    Detail -.->|masked text, within the budget| Qwen["Qwen on Groq, free plan"]
+    Decision --> PG[("PostgreSQL: bookings, cases,<br/>do-not-call, graph state")]
+    Graph --> Mongo[("MongoDB: transcripts, details,<br/>decisions, request count")]
+```
+
+| Subject | How it works | More |
+| --- | --- | --- |
+| Agents and workflow | Calling plays the menu, Detail reads replies, Decision applies fixed rules. The graph pauses for every answer, and its state is in PostgreSQL | [AGENTS.md](AGENTS.md) |
+| Language model | Qwen only reads replies and words answers. It never confirms, moves or cancels. Its answer is compared with fixed checks | [AGENTS.md](AGENTS.md#language-model) |
+| RAG | A local word search in fictional prices and FAQ entries, in English and Hindi. No clear match means a person answers | [AGENTS.md](AGENTS.md#questions-about-prices-and-policies) |
+| Safety | Fixed rules find danger before the model is asked. The advice is fixed text, and an urgent case is opened | [AGENTS.md](AGENTS.md#rules-that-decide-the-route) |
+| Do not call | A registry in PostgreSQL. It is checked before each call and call back, and the dashboard shows no Call button | [AGENTS.md](AGENTS.md#rules-that-decide-the-route) |
+| Executive review | A person decides about unusual requests. The visit changes only after the customer agrees. The backend accepts one final decision for a case | [EXECUTIVE_REVIEW.md](EXECUTIVE_REVIEW.md) |
+| Data | What each table and collection holds | [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md) |
+
 ## Backend layers
 
 ```mermaid
@@ -91,6 +115,21 @@ the setting from `.env`, and the dashboard from its own environment, such as `fr
 The API key of the language model is read only by the backend. It is never sent to the browser or
 written to a log. Error messages from the provider are reduced to their type and status, because the
 full text could repeat what a customer said.
+
+## LangSmith tracing (optional)
+
+The integration is in `configure_tracing` in `backend/app/agents/model.py`. It is **off**, and no key is set up.
+The Settings page shows its state. To use it:
+
+1. Create a LangSmith account on the free Developer plan, without a payment method, and create an API key.
+2. In `.env`, set `LANGSMITH_TRACING=true`, `LANGSMITH_API_KEY` and, if you like, `LANGSMITH_PROJECT`.
+   Both the switch and the key are needed.
+3. Restart the backend, play one call from the [demo guide](DEMO_GUIDE.md), and open the project in LangSmith.
+4. Set `LANGSMITH_TRACING=false` again afterwards.
+
+**A trace sends the conversation and customer details to LangSmith, without the masking that is used for Qwen.**
+Use it only with the fictional demo customers. An account in the EU region needs another endpoint, which the
+settings do not support yet. The application works fully without tracing.
 
 ## Logging
 

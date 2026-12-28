@@ -1,7 +1,6 @@
 # Development plan
 
-Phases 1 to 3 followed the owner's instructions. The
-split of phases 4 and 5 below is a proposal, and can be changed before each phase starts.
+All five phases followed the owner's instructions.
 
 ## Phase 1: foundation (done)
 
@@ -20,16 +19,18 @@ Qwen on Groq's free plan, privacy masking, a request budget, fixed safeguards, a
 fictional FAQ and price list, and the owner's booking and safety decisions. See
 [PHASE_3_REPORT.md](PHASE_3_REPORT.md).
 
-## Phase 4: complete the dashboard
+## Phase 4: dashboard and end-to-end workflow (done)
 
-Live updates without reloading, and a schedule view that shows changes.
+Numbers from the database, danger and do-not-call marks, call status and clear results of executive decisions.
+See [PHASE_4_REPORT.md](PHASE_4_REPORT.md).
 
-## Phase 5: evidence and submission
+## Phase 5: final tests, documentation and demo (done)
 
-1. LangSmith tracing, with one successful and one failed trace.
-2. The one-page integration design and the flow diagram.
-3. Ten JSONL fine-tuning samples in `data/training`.
-4. Results document and a three-minute demo video.
+Final tests, [demo guide](DEMO_GUIDE.md), [test report](TEST_REPORT.md) and
+[known limitations](KNOWN_LIMITATIONS.md).
+
+An earlier plan also had these parts, which are **not done**: LangSmith traces, the one-page integration
+design, ten JSONL fine-tuning samples in `data/training`, and a demo video.
 
 ## Assignment test cases
 
