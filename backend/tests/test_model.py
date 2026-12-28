@@ -12,15 +12,16 @@ from langchain_core.runnables import RunnableLambda
 from pydantic import SecretStr, ValidationError
 from pymongo.database import Database
 from pymongo.errors import ServerSelectionTimeoutError
+from sqlalchemy import func, select
 
 from app.agents import budget, detail, fallback, model, policy, safeguards
 from app.agents.budget import BudgetError
 from app.agents.model import ModelError, ask_model
-from app.agents.types import AssignedSlot, DecisionType, ReplyReading
+from app.agents.types import AssignedSlot, DecisionType, Intent, ReplyReading
 from app.core.config import Settings, get_settings
-from app.core.enums import ApplianceType, EscalationReason, SlotCode
+from app.core.enums import ApplianceType, EscalationReason, Priority, SlotCode, VisitStatus
 from app.graph.state import CallState
-from app.models import Customer
+from app.models import Customer, DoNotCallEntry
 from scripts.setup_databases import main as setup_databases
 from tests.helpers import Desk, key, kinds, says
 from tests.test_unexpected_replies import NEW_REQUESTS
@@ -413,3 +414,41 @@ def test_a_model_that_notices_nothing_never_confirms(said: str) -> None:
     booked = AssignedSlot(day=day, slot=SlotCode.EVENING)
     choice = policy.choose(state, policy.Facts(day, ApplianceType.MICROWAVE, booked))
     assert choice.decision is DecisionType.HUMAN_HANDOFF
+
+
+@pytest.mark.parametrize(
+    "claim",
+    [{"intent": Intent.DO_NOT_CALL}, {"refuses_service": True}, {"intent": Intent.CANCEL}],
+)
+def test_the_model_alone_cannot_opt_out_or_cancel(desk: Desk, use: Any, claim: Any) -> None:
+    use(ReplyReading(confidence=0.95, **claim))
+    before = desk.booked_slot("SHR-1001")
+    call = desk.call("SHR-1001", key("1"), says("The fridge is not cooling"))
+    assert kinds(call) == ["HUMAN_HANDOFF"]
+    assert desk.visit("SHR-1001").status is VisitStatus.NEEDS_HUMAN
+    assert desk.booked_slot("SHR-1001") == before
+    assert desk.session.scalar(select(func.count()).select_from(DoNotCallEntry)) == 0
+
+
+def test_the_model_alone_cannot_say_yes(desk: Desk, use: Any) -> None:
+    use(ReplyReading(confidence=0.95, intent=Intent.CONFIRM, keeps_booked_time=True))
+    call = desk.call("SHR-1001", says("hello hello"))
+    assert call["customer_choice"] is None
+    assert desk.visit("SHR-1001").status is VisitStatus.SCHEDULED
+
+
+def test_details_the_customer_did_not_give_are_not_saved(desk: Desk, use: Any) -> None:
+    invented = {"problem_description": "Water leaks", "address_landmark": "[PLACE_9]"}
+    use(ReplyReading(confidence=0.95, **invented))
+    call = desk.call("SHR-1001", key("1"), says("It shakes a lot"))
+    details = call["extracted_details"]
+    assert details["problem_description"] != "Water leaks"
+    assert details["address_landmark"] is None
+
+
+def test_the_model_cannot_hide_that_it_is_urgent(desk: Desk, use: Any) -> None:
+    said = "It is urgent, the fridge is not cooling, near the bus stop"
+    details = {"problem_description": "the fridge is not cooling", "address_landmark": "bus stop"}
+    use(ReplyReading(confidence=0.95, **details))
+    call = desk.call("SHR-1001", key("1"), says(said))
+    assert desk.case(call).priority is Priority.URGENT

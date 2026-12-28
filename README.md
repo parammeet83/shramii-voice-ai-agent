@@ -168,4 +168,5 @@ the old one.
 - [Development plan](docs/DEVELOPMENT_PLAN.md)
 - [Phase 1 report](docs/PHASE_1_REPORT.md) and [verification report](docs/PHASE_1_VERIFICATION.md)
 - [Phase 2 report](docs/PHASE_2_REPORT.md) and [verification report](docs/PHASE_2_VERIFICATION.md)
-- [Phase 3 report](docs/PHASE_3_REPORT.md), with all test results and a demo script
+- [Phase 3 report](docs/PHASE_3_REPORT.md), with a demo script, and
+  [verification report](docs/PHASE_3_VERIFICATION.md)

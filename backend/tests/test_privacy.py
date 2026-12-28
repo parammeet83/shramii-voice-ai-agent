@@ -121,3 +121,36 @@ def test_the_error_never_repeats_the_text() -> None:
     with pytest.raises(PrivacyError) as error:
         redact("my address is Secret Lane", CALLER)
     assert "Secret" not in str(error.value)
+
+
+@pytest.mark.parametrize(
+    ("said", "name"),
+    [
+        ("I am Ramesh, the fridge is not cooling", "Ramesh"),
+        ("my husband Rahul will be home", "Rahul"),
+        ("ask for Vikram uncle", "Vikram"),
+        ("अनन्या देशपांडे बोल रही हूँ", "अनन्या"),
+        ("Sun\u200bita wants a visit", "ita"),
+        ("मेरा घर शांति कॉलोनी में है", "शांति"),
+    ],
+)
+def test_names_that_are_only_mentioned(said: str, name: str) -> None:
+    assert name not in redact(said, CALLER).text
+
+
+def test_ordinary_words_stay_readable() -> None:
+    said = "I am not at home, my brother will open the door"
+    assert redact(said, CALLER).text == said
+
+
+@pytest.mark.parametrize(
+    ("said", "sent"),
+    [
+        ("noisy near City Mall change it to 4 to 6 pm", "near [PLACE_1] change it to 4 to 6 pm"),
+        ("leaks near the big temple cancel my visit", "near [PLACE_1] cancel my visit"),
+        ("leaks opposite Asha Clinic how much is it", "opposite [PLACE_1] how much is it"),
+    ],
+)
+def test_a_request_after_a_place_is_not_hidden(said: str, sent: str) -> None:
+    """Speech arrives without punctuation."""
+    assert redact(said, CALLER).text.endswith(sent)

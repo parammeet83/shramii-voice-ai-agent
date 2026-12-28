@@ -16,6 +16,7 @@ from app.agents.model import ModelError, ask_model, get_chat_model
 from app.agents.privacy import PrivacyError, Redacted
 from app.agents.types import Asked, Intent, Method, ReplyReading
 from app.core.enums import Priority
+from app.rag.knowledge import normalise
 from app.services import call_records
 
 logger = structlog.get_logger(__name__)
@@ -120,6 +121,10 @@ def read_reply(
         return Reading(empty, "fallback_model_error", problem, sent)
     assert hidden is not None
 
+    for name in ("problem_description", "address_landmark"):
+        # What the customer did not say is not saved. The agent then asks for it.
+        if (value := getattr(details, name)) and not _was_said(value, hidden.text):
+            setattr(details, name, getattr(rules, name))
     for name in ("problem_description", "address_landmark", "new_location", "other_request"):
         if value := getattr(details, name):
             setattr(details, name, hidden.restore(value))
@@ -129,6 +134,15 @@ def read_reply(
     if details.safety_risk:
         details.urgency_level = Priority.URGENT
     return Reading(details, "language_model", sent_text=hidden.text)
+
+
+def _was_said(value: str, text: str) -> bool:
+    """At least half of the words come from the reply. "Noise" and "noisy" are alike."""
+    if set(privacy.MARKER.findall(value)) - set(privacy.MARKER.findall(text)):
+        return False
+    said = {word[:4] for word in normalise(text).split()}
+    words = {word[:4] for word in normalise(value).split()}
+    return bool(words) and len(words & said) >= len(words) / 2
 
 
 def _is_only_a_landmark(rules: ReplyReading) -> bool:

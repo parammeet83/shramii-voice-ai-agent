@@ -7,7 +7,7 @@ must agree. A disagreement is never resolved here: it goes to the executive.
 from datetime import date, timedelta
 
 from app.agents.types import Intent, ReplyReading
-from app.core.enums import SlotCode
+from app.core.enums import Priority, SlotCode
 
 
 def reconcile(model: ReplyReading, rules: ReplyReading, tomorrow: date) -> str | None:
@@ -19,6 +19,19 @@ def reconcile(model: ReplyReading, rules: ReplyReading, tomorrow: date) -> str |
         return "The words contain a cancellation that the model did not report"
     elif model.intent is Intent.CANCEL and rules.intent is not Intent.CANCEL:
         return "The model reported a cancellation that the words do not clearly contain"
+    # The fixed rules find every clear opt-out before the model is asked, so this one is not clear.
+    if model.intent is Intent.DO_NOT_CALL and rules.intent is not Intent.DO_NOT_CALL:
+        return "The model reported a do-not-call request that the words do not clearly contain"
+    if model.refuses_service and not rules.refuses_service:
+        return "The model reported a refusal that the words do not clearly contain"
+    # Only a clear yes settles a visit. Without one, the agent asks again.
+    if model.intent is Intent.CONFIRM and rules.intent is not Intent.CONFIRM:
+        model.intent = rules.intent
+    model.keeps_booked_time = model.keeps_booked_time and rules.keeps_booked_time
+    model.refuses_service = rules.refuses_service
+    model.requires_human = model.requires_human or rules.requires_human
+    if rules.urgency_level is Priority.URGENT:
+        model.urgency_level = Priority.URGENT
 
     if conflict := _check_time(model, rules) or _check_day(model, rules, tomorrow):
         return conflict

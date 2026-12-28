@@ -54,6 +54,8 @@ def load_caller(visit_id: str) -> Caller:
         )
 
 
+# Invisible characters could split a name so that it is not found. Hindi needs the two joiners.
+_INVISIBLE = re.compile(r"[\u00ad\u200b\u2060\ufeff]|(?<=[A-Za-z0-9])[\u200c\u200d]")
 _DIGITS = str.maketrans("०१२३४५६७८९", "0123456789")
 # Words in the demo addresses that are not personal by themselves
 _GENERIC = frozenset(
@@ -73,6 +75,11 @@ _STOP = (
     r"(?:and|but|so|is|it|i|my|the|please|hai|hain|ho|raha|rahi|rahe|nahi|nahin|kar|karta|karti|aur"
     r"|par|pe|se|ka|ki|ke|mera|mere|meri|hamara|hamare|ghar|makan|main|mein|है|हैं|और|पर|से|मेरा|मेरे"
     r"|मेरी|हमारा|हमारे|घर|नहीं|रहा|रही|कर|करता|करती|का|की|के|में|मैं)"
+)
+# Speech has no punctuation. These words start a request, so a place ends before them.
+_REQUEST = (
+    r"change|cancel|re-?schedule|shift|move|postpone|call|phone|send|how|what|when|can|could|will"
+    r"|would|tomorrow|today|kal"
 )
 _WORD = r"[^\s,.;:।?!\[\]]+"
 _BEFORE_MARK = rf"(?<!\S)((?:(?!{_STOP}(?!\S)){_WORD}\s+){{0,2}}(?!{_STOP}(?!\S)){_WORD})"
@@ -115,6 +122,24 @@ _PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
             re.I,
         ),
     ),
+    (
+        "NAME",
+        re.compile(
+            r"(?<!\S)(?!(?:main|mein|मैं)\s)[^\s,.;।\[\]]+(?: [^\s,.;।\[\]]+)?"
+            r"(?= (?:bol (?:raha|rahi)|बोल (?:रहा|रही))(?!\w))",
+            re.I,
+        ),
+    ),
+    # A capital letter shows a name here: "I am Ramesh", "my husband Rahul"
+    (
+        "NAME",
+        re.compile(
+            r"(?:(?<=\b[Ii] am )|(?<=\b[Ii]'m ))[A-Z][a-z]+(?: [A-Z][a-z]+)?"
+            r"|(?:(?<=\bhusband )|(?<=\bwife )|(?<=\bbrother )|(?<=\bsister )|(?<=\bson )"
+            r"|(?<=\bdaughter )|(?<=\bfather )|(?<=\bmother )|(?<=\bneighbour )|(?<=\bask for ))"
+            r"[A-Z][a-z]+(?: [A-Z][a-z]+)?"
+        ),
+    ),
     # Addresses
     (
         "ADDRESS",
@@ -131,7 +156,7 @@ _PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
         "ADDRESS",
         re.compile(
             rf"{_BEFORE_MARK}\s+(?:road|street|nagar|colony|society|residency|apartments?"
-            r"|chowk|layout|vihar|enclave|marg|towers?|heights|रोड|नगर|कॉलोनी|सोसाइटी|चौक|मार्ग)\b",
+            r"|chowk|layout|vihar|enclave|marg|towers?|heights|रोड|नगर|कॉलोनी|सोसाइटी|चौक|मार्ग)(?!\w)",
             re.I,
         ),
     ),
@@ -141,15 +166,15 @@ _PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
         re.compile(
             r"(?<=\bnear )(?!the (?:drum|door|machine|fridge|plug|motor)\b|it\b"
             r"|my (?:home|house)\b)"
-            r"[^,.;।?\n\[\]]+?(?=\s+(?:and|but|please|it|my|the (?:fridge|machine|ac)|i"
-            r"|come|not|is|yes|no)\b"
+            rf"[^,.;।?\n\[\]]+?(?=\s+(?:and|but|please|it|my|the (?:fridge|machine|ac)|i"
+            rf"|come|not|is|yes|no|{_REQUEST})\b"
             r"|[,.;।?\n\[]|$)"
             r"|(?:(?<=\bopposite )|(?<=\bbehind )|(?<=\bbeside )|(?<=\bnext to )"
             r"|(?<=\bin front of )"
             r"|(?<=\bclose to )|(?<=\bacross from ))"
             r"(?!(?:the |my )?(?:drum|door|machine|fridge|refrigerator|plug|motor|unit"
             r"|compressor|panel|microwave|ac|it)\b)[^,.;।?\n\[\]]+?"
-            r"(?=\s+(?:and|but|please|it|my|i|come|not|is|yes|no)\b|[,.;।?\n\[]|$)",
+            rf"(?=\s+(?:and|but|please|it|my|i|come|not|is|yes|no|{_REQUEST})\b|[,.;।?\n\[]|$)",
             re.I,
         ),
     ),
@@ -162,7 +187,7 @@ _PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
         ),
     ),
 )
-_MARKER = re.compile(r"\[(?:NAME|PHONE|ADDRESS|PLACE|ID|CONTACT)_\d+\]")
+MARKER = re.compile(r"\[(?:NAME|PHONE|ADDRESS|PLACE|ID|CONTACT)_\d+\]")
 # After redaction these mean that something personal was announced and may still be there
 _SUSPICIOUS = re.compile(
     r"\d(?:[\s-]?\d){5,}|@"
@@ -179,8 +204,8 @@ def redact(text: str, caller: Caller) -> Redacted:
     """Replace personal details with markers, or raise if that cannot be done safely."""
     if not caller.is_demo:
         raise PrivacyError("The customer is not one of the fictional demo customers")
-    text = unicodedata.normalize("NFC", text).translate(_DIGITS)
-    result = Redacted(_MARKER.sub(" ", text))  # A marker typed by a customer means nothing
+    text = _INVISIBLE.sub("", unicodedata.normalize("NFC", text)).translate(_DIGITS)
+    result = Redacted(MARKER.sub(" ", text))  # A marker typed by a customer means nothing
 
     for label, pattern in (*_known_details(caller), *_PATTERNS):
         result.text = _hide_all(result, label, pattern)
@@ -190,7 +215,7 @@ def redact(text: str, caller: Caller) -> Redacted:
 
 def check_safe_to_send(text: str, caller: Caller) -> None:
     """The last check, on exactly what is about to be sent."""
-    visible = _MARKER.sub("[]", unicodedata.normalize("NFC", text).translate(_DIGITS))
+    visible = MARKER.sub("[]", unicodedata.normalize("NFC", text).translate(_DIGITS))
     for label, pattern in _known_details(caller):
         if pattern.search(visible):
             raise PrivacyError(f"The text may still contain a personal detail ({label.lower()})")
@@ -204,7 +229,7 @@ def _hide_all(result: Redacted, label: str, pattern: re.Pattern[str]) -> str:
 
 def _hide(result: Redacted, label: str, match: re.Match[str]) -> str:
     original = match[0].strip()
-    if not original or ("[" in original and _MARKER.fullmatch(original)):
+    if not original or ("[" in original and MARKER.fullmatch(original)):
         return match[0]
     for marker, known in result.hidden.items():
         if known == original:

@@ -696,12 +696,13 @@ def use_model(monkeypatch: pytest.MonkeyPatch) -> Iterator[Any]:
 def test_model_result_is_used_and_labelled(desk: Desk, use_model: Any) -> None:
     use_model(
         ReplyReading(
-            problem_description="No cooling", address_landmark="City Mall", confidence=0.95
+            problem_description="Thanda nahi karta", address_landmark="[PLACE_1]", confidence=0.95
         )
     )
     call = desk.call("SHR-1001", key("1"), says("Thanda nahi karta, City Mall wali gali"))
     assert kinds(call) == ["CONFIRM_VISIT"]
-    assert call["extracted_details"]["problem_description"] == "No cooling"
+    assert call["extracted_details"]["problem_description"] == "Thanda nahi karta"
+    assert call["extracted_details"]["address_landmark"] == "City Mall"
     saved = desk.mongo["extracted_customer_details"].find_one()
     assert saved is not None
     assert saved["method"] == "language_model"

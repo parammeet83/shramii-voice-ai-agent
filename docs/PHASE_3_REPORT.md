@@ -7,6 +7,9 @@ of the real model are saved word for word in `data/evaluation/results`.
 benchmark cases and the eight assignment cases pass with the real model. The FAQ gave no wrong answer
 in the test, but it answered only 6 of 10 known questions. The other four go to a person.
 
+A later audit found and fixed nine faults. See [PHASE_3_VERIFICATION.md](PHASE_3_VERIFICATION.md).
+The results of the real model below are from before these fixes.
+
 All customers, prices and policies are fictional. They are not real Shramii data.
 
 ## 1. Architecture changes
@@ -80,7 +83,7 @@ found. Results and logs hold no key.
 
 ## 7. Privacy and budget tests
 
-All tests in `test_privacy.py` (47) and `test_model.py` (87) pass. They cover masking, unknown
+All tests in `test_privacy.py` (57) and `test_model.py` (93) pass. They cover masking, unknown
 customers, the limits of 80 a day and five a minute, simultaneous requests, restarts, an unreadable
 budget, provider errors and another plan. In the real run, places were sent as `[PLACE_1]`.
 
@@ -114,7 +117,7 @@ to save budget. Nothing was tuned afterwards.
 | Missed question | Why |
 | --- | --- |
 | Price of refilling the AC gas? | The search was not sure enough |
-| drain pump lagwane ka kitna lagega | Right entry found, but Qwen wrote a number, so the answer was rejected |
+| drain pump lagwane ka kitna lagega | Right entry found, but the answer was rejected. Probably a fault in our check, which is now fixed |
 | Do I have to pay again when he comes a second time for the same problem? | Search score too low |
 | Will I know the cost before the work begins? | Search score too low |
 
@@ -165,7 +168,7 @@ In case 9 Qwen wrote "Tomorrow" instead of a date, because that prompt does not 
 
 ## 11. Backend
 
-**601 of 601 tests pass**, with real PostgreSQL and MongoDB test databases and a stand-in for Qwen. Ruff
+**624 of 624 tests pass** after the audit, with real PostgreSQL and MongoDB test databases and a stand-in for Qwen. Ruff
 and mypy find nothing. `pip-audit` reports no known vulnerability.
 
 ## 12. Frontend

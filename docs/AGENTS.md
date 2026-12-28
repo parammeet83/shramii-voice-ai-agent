@@ -154,7 +154,8 @@ Keep the Groq account on the free plan, without a payment method. Restart the ba
    Groq reports another daily limit than the free plan's, requests stop.
 4. **Qwen fills in a form**, checked with Pydantic. An invalid answer is asked for once more.
 5. **Fixed checks** in `agents/safeguards.py` compare the form with the words. Clock times, dates and
-   cancellations must agree.
+   cancellations must agree. An opt-out, a refusal or a yes counts only if the fixed rules find it too.
+   A problem or landmark must come from the customer's own words.
 
 If a step fails, or the checks disagree, the visit stays unchanged. The executive gets the customer's
 own words and the reason. The keyword reader never replaces a failed model.
@@ -177,7 +178,8 @@ the agent says so with every answer.
 - The question must contain every subject an entry requires, and none that it does not cover.
 - Two entries with almost the same score mean that the question is unclear.
 - Qwen sees markers such as `[PRICE_1]` instead of numbers. Code fills in the amounts.
-- An answer with a number, a promise, or words that are not in the entry is rejected.
+- An answer with a number, a promise, or words that are not in the entry is rejected. So is one that
+  turns a "no" of the entry into a "yes", or the other way round.
 
 A question without a clear answer goes to a person and does not hold up the visit.
 

@@ -11,7 +11,7 @@ from app.agents import detail
 from app.agents.types import ReplyReading
 from app.core.config import REPO_ROOT
 from app.graph import workflow
-from app.rag.answer import FaqAnswer, find_problem
+from app.rag.answer import FaqAnswer, _number_markers, find_problem
 from app.rag.knowledge import KNOWLEDGE_DIR, Entry, _get_index, search
 from app.services import calls
 from tests.helpers import Desk, Json, key, kinds, says
@@ -283,3 +283,31 @@ def test_a_crash_never_asks_the_model_twice(
     ended = desk.client.get(f"/api/v1/agents/runs/{call['call_id']}").json()
     assert kinds(ended) == ["CONFIRM_VISIT"]
     assert agent_words(ended).count("₹299") == 1
+
+
+@pytest.mark.parametrize(
+    ("entry_id", "language", "answer"),
+    [
+        ("visit_charge", "en", "The visit costs [PRICE_1]. It is not payable if you decline it."),
+        ("change_visit", "en", "There is a charge to change or cancel the appointment."),
+        ("ac_gas_refill", "en", "It costs [PRICE_1] per AC. Repair of a leaking pipe is included."),
+        ("duration", "en", "A visit takes about [MINUTES_1]. This is a guarantee."),
+        ("payment", "en", "You can't pay the technician by card."),
+        ("change_visit", "hi", "विज़िट से पहले अपॉइंटमेंट बदलने या रद्द करने का शुल्क है।"),
+    ],
+)
+def test_an_answer_with_the_opposite_meaning_is_rejected(
+    entry_id: str, language: str, answer: str
+) -> None:
+    entry = next(entry for entry in _get_index().entries if entry.id == entry_id)
+    texts, _ = _number_markers([entry], language)
+    reply = FaqAnswer(complete=True, entry_ids=[entry_id], answer=answer)
+    assert "into a no" in (find_problem(reply, texts, [entry]) or "")
+
+
+def test_every_approved_text_passes_its_own_check() -> None:
+    for entry in _get_index().entries:
+        for language in ("en", "hi"):
+            texts, _ = _number_markers([entry], language)
+            reply = FaqAnswer(complete=True, entry_ids=[entry.id], answer=texts[entry.id])
+            assert find_problem(reply, texts, [entry]) is None, (entry.id, language)

@@ -14,7 +14,7 @@ from pydantic import BaseModel, Field
 from app.agents import privacy
 from app.agents.model import ModelError, ask_model, get_chat_model
 from app.agents.privacy import PrivacyError
-from app.rag.knowledge import Entry, normalise, search
+from app.rag.knowledge import HINDI_END, HINDI_START, Entry, normalise, search
 
 logger = structlog.get_logger(__name__)
 
@@ -46,8 +46,8 @@ _NUMBERS = re.compile(
     r"\d|[₹%०-९]"  # noqa: RUF001
     r"|\b(?:two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty|thirty|forty"
     r"|fifty|sixty|seventy|eighty|ninety|hundred|thousand|lakh|percent|rupees?|sau|hazaa?r)\b"
-    r"|(?<!\w)(?:तीन|चार|पांच|पाँच|छह|सात|आठ|नौ|दस|बीस|तीस|चालीस|पैंतालीस|पचास|साठ|सौ|हज़ार|हजार|लाख"
-    r"|प्रतिशत|रुपये|रुपए|रुपया)(?!\w)",
+    rf"|{HINDI_START}(?:तीन|चार|पांच|पाँच|छह|सात|आठ|नौ|दस|बीस|तीस|चालीस|पैंतालीस|पचास|साठ|सौ|हज़ार|हजार|लाख"
+    rf"|प्रतिशत|रुपये|रुपए|रुपया){HINDI_END}",
     re.IGNORECASE,
 )
 _PROMISES = re.compile(
@@ -55,6 +55,14 @@ _PROMISES = re.compile(
     r"|मुफ़्त|मुफ्त|निःशुल्क|छूट|रिफंड|वारंटी|गारंटी|ऑफर|मुआवज़ा",
     re.IGNORECASE,
 )
+_NEGATIONS = re.compile(
+    r"\b(?:no|not|never|cannot|without|\w+n['’]t)\b"  # noqa: RUF001
+    rf"|{HINDI_START}(?:नहीं|नही|न|मत|बिना){HINDI_END}",
+    re.IGNORECASE,
+)
+_SENTENCE_END = re.compile(r"(?<=[.।!?])\s+")
+_CLAUSE_END = re.compile(r"[,;]\s+")
+_OPENING = re.compile(r"^(?:yes|no|जी हाँ|जी नहीं|हाँ|नहीं)\s*[,.।]\s*", re.IGNORECASE)
 _SMALL_WORDS = frozenset(
     """
     a an the is are was be will would can could you your we our i it its this that these of for to
@@ -136,11 +144,32 @@ def find_problem(reply: FaqAnswer, texts: dict[str, str], entries: list[Entry]) 
         prices = [m for m in _MARKER.findall(texts[entry.id]) if m.startswith("[PRICE_")]
         if entry.is_price and entry.id in reply.entry_ids and not markers & set(prices):
             return "the price is missing"
+    if _changes_a_no(plain, _MARKER.sub(" ", source)):
+        return "it turns a yes into a no, or a no into a yes"
     words = _content_words(plain)
     known = _content_words(_MARKER.sub(" ", source))
     if not words or len(words & known) / len(words) < _MIN_GROUNDED:
         return "it does not stay close to the approved text"
     return None
+
+
+def _changes_a_no(answer: str, source: str) -> bool:
+    """Compare each part of the answer with the approved part that has the most words in common."""
+    sentences = _SENTENCE_END.split(source)
+    approved = [*sentences, *(part for text in sentences for part in _CLAUSE_END.split(text))]
+    for sentence in _SENTENCE_END.split(_OPENING.sub("", answer.strip())):
+        for part in (sentence, *_CLAUSE_END.split(sentence)):
+            if not (words := _content_words(part)):
+                continue
+            common = [len(words & _content_words(text)) for text in approved]
+            closest = [t for t, n in zip(approved, common, strict=True) if n == max(common)]
+            if max(common) and not any(_says_no(part) == _says_no(text) for text in closest):
+                return True
+    return False
+
+
+def _says_no(text: str) -> bool:
+    return bool(_NEGATIONS.search(text))
 
 
 def _number_markers(entries: list[Entry], language: str) -> tuple[dict[str, str], dict[str, str]]:

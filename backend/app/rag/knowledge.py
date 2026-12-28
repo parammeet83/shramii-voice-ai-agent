@@ -30,6 +30,9 @@ _APPLIANCES = frozenset(ApplianceType)
 # These say what a question is about, not what is asked.
 _GENERAL = _APPLIANCES | {"technician"}
 
+# Python does not count Hindi vowel signs as letters. With \b, "चार" (four) is found in "चार्ज".
+HINDI_START, HINDI_END = r"(?<![\wऀ-ॣ०-ॿ])", r"(?![\wऀ-ॣ०-ॿ])"
+
 Vector = dict[str, float]
 
 
@@ -143,7 +146,7 @@ def _pieces(text: str) -> list[str]:
 
 def normalise(text: str) -> str:
     text = unicodedata.normalize("NFC", text.lower())
-    return " ".join(re.sub(r"[^\w/ऀ-ॿ]+", " ", text).split())
+    return " ".join(re.sub(r"[^\w/ऀ-ॣ०-ॿ]+", " ", text).split())
 
 
 def _vector(terms: list[str], weight: Callable[[str], float]) -> Vector:
