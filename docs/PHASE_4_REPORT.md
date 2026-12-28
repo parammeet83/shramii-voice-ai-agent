@@ -96,9 +96,10 @@ browser and API scripts are not in the repository.
 
 - Two of my test runs used the same test database at once and blocked each other. The repeated baseline
   run was therefore stopped. The baseline is the run of the same code shortly before: 890 of 890 passed.
-- The first versions of the "accept" check asked for a time without a free suitable technician. The
-  backend was right to refuse. The check now uses a customer who can be moved.
-- In one of those early runs, a click on the call page timed out. It did not happen again in seven more
+- The "accept" check itself was wrong twice. First it asked for the time that was already booked, so the
+  visit was confirmed. Then it asked for a time without a suitable technician, and the page showed "No
+  suitable technician is free". Both answers were right. The check now uses a customer who can be moved.
+- In one of those early runs, a click on the call page timed out. It did not happen again in five more
   desktop runs, and the cause is not known.
 
 ## 6. Files changed
@@ -125,4 +126,5 @@ started and used as before.
 ## 8. Commit
 
 `feat: integrate dashboard with repair workflow`, on branch `phase-3`. A commit cannot contain its own
-hash. `git log -1 --format=%h -- docs/PHASE_4_REPORT.md` shows it. Nothing was pushed.
+hash. `git log -1 --format=%h -- docs/PHASE_4_REPORT.md` shows the
+latest commit of this report. A small second commit corrected two sentences in section 5. Nothing was pushed.
