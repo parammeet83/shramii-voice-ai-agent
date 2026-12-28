@@ -29,8 +29,8 @@ See [PHASE_4_REPORT.md](PHASE_4_REPORT.md).
 Final tests, [demo guide](DEMO_GUIDE.md), [test report](TEST_REPORT.md) and
 [known limitations](KNOWN_LIMITATIONS.md).
 
-After Phase 5, the integration design, ten JSONL samples and the demo video were added. The two LangSmith traces are
-prepared and wait for the owner's account. See the [submission checklist](FINAL_SUBMISSION_CHECKLIST.md).
+After Phase 5, the integration design, ten JSONL samples and the demo video were added. Both LangSmith traces, one
+of a successful and one of a failed call, have been uploaded and publicly shared. See the [submission checklist](FINAL_SUBMISSION_CHECKLIST.md).
 
 ## Assignment test cases
 
