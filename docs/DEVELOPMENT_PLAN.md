@@ -33,5 +33,5 @@ Live updates without reloading, and a schedule view that shows changes.
 
 ## Assignment test cases
 
-All eight are handled and tested. The results are in [PHASE_2_REPORT.md](PHASE_2_REPORT.md). Since
+All eight are handled and tested, also with the real model. See [PHASE_3_REPORT.md](PHASE_3_REPORT.md). Since
 Phase 3, known prices are answered, and the cost of an unknown repair still goes to a person.

@@ -1,0 +1,302 @@
+{
+  "part": "faq",
+  "model": "qwen/qwen3.8-27b",
+  "reasoning_effort": "none",
+  "run_at": "2026-12-28T10:09:07+05:30",
+  "rows": [
+    {
+      "question": "What do you charge for coming to look at the machine?",
+      "booked_appliance": "washing_machine",
+      "expected": "visit_charge",
+      "language": "en",
+      "english": "What is the cost for the technician to visit and inspect the machine?",
+      "answer": "The technician's first visit for a repair costs ₹299. It is payable even if you decline the repair. A second visit for the same unresolved repair has no additional visit charge. A new or unrelated repair is a separate visit with the normal visit charge. Repair parts and labour are charged separately.",
+      "entries": [
+        "visit_charge"
+      ],
+      "score": 0.45,
+      "why_not": null,
+      "reading_error": null,
+      "outcome": "true positive",
+      "passed": true
+    },
+    {
+      "question": "Price of refilling the AC gas?",
+      "booked_appliance": "air_conditioner",
+      "expected": "ac_gas_refill",
+      "language": "en",
+      "english": "What is the price of refilling the AC gas?",
+      "answer": null,
+      "entries": [],
+      "score": 0.49,
+      "why_not": "No entry clearly answers the question",
+      "reading_error": null,
+      "outcome": "false negative",
+      "passed": false
+    },
+    {
+      "question": "drain pump lagwane ka kitna lagega",
+      "booked_appliance": "washing_machine",
+      "expected": "washer_drain_pump",
+      "language": "hinglish",
+      "english": "How much will it cost to fit a drain pump?",
+      "answer": null,
+      "entries": [
+        "washer_drain_pump"
+      ],
+      "score": 0.75,
+      "why_not": "The answer was rejected: it contains a number",
+      "reading_error": null,
+      "outcome": "false negative",
+      "passed": false
+    },
+    {
+      "question": "glass plate for my microwave, what is the cost",
+      "booked_appliance": "microwave",
+      "expected": "microwave_plate",
+      "language": "en",
+      "english": "What is the cost of the glass plate for the microwave?",
+      "answer": "A microwave glass plate costs ₹450 per plate. The visit charge is added. For plates up to 30 cm.",
+      "entries": [
+        "microwave_plate"
+      ],
+      "score": 0.84,
+      "why_not": null,
+      "reading_error": null,
+      "outcome": "true positive",
+      "passed": true
+    },
+    {
+      "question": "Do I have to pay again when he comes a second time for the same problem?",
+      "booked_appliance": "refrigerator",
+      "expected": "visit_charge",
+      "language": "en",
+      "english": "Do I have to pay again when he comes a second time for the same problem?",
+      "answer": null,
+      "entries": [],
+      "score": 0.29,
+      "why_not": "No entry clearly answers the question",
+      "reading_error": null,
+      "outcome": "false negative",
+      "passed": false
+    },
+    {
+      "question": "aap log kis kis time par aate ho",
+      "booked_appliance": null,
+      "expected": "visit_times",
+      "language": "hinglish",
+      "english": "At what times do you come?",
+      "answer": "तकनीशियन इन समयों के बीच पहुँचते हैं: सुबह 9 से 11, 11 से 1, दोपहर 2 से 4 और शाम 4 से 6 बजे। आपका समय अपॉइंटमेंट की पुष्टि पर निर्भर है।",
+      "entries": [
+        "visit_times"
+      ],
+      "score": 0.56,
+      "why_not": null,
+      "reading_error": null,
+      "outcome": "true positive",
+      "passed": true
+    },
+    {
+      "question": "repair karne mein kitni der lagti hai",
+      "booked_appliance": null,
+      "expected": "duration",
+      "language": "hinglish",
+      "english": "How long does the repair take?",
+      "answer": "एक विज़िट में आम तौर पर लगभग 45 से 60 मिनट लगते हैं। यह केवल अनुमान है, गारंटी नहीं।",
+      "entries": [
+        "duration"
+      ],
+      "score": 0.69,
+      "why_not": null,
+      "reading_error": null,
+      "outcome": "true positive",
+      "passed": true
+    },
+    {
+      "question": "क्या मैं कार्ड से पेमेंट कर सकता हूँ?",
+      "booked_appliance": null,
+      "expected": "payment",
+      "language": "hi",
+      "english": "Can I pay by card?",
+      "answer": "हाँ, आप काम के बाद तकनीशियन को कार्ड से भुगतान कर सकते हैं।",
+      "entries": [
+        "payment"
+      ],
+      "score": 0.65,
+      "why_not": null,
+      "reading_error": null,
+      "outcome": "true positive",
+      "passed": true
+    },
+    {
+      "question": "Will I know the cost before the work begins?",
+      "booked_appliance": null,
+      "expected": "cost_told_first",
+      "language": "en",
+      "english": "Will I know the cost before the work begins?",
+      "answer": null,
+      "entries": [],
+      "score": 0.21,
+      "why_not": "No entry clearly answers the question",
+      "reading_error": null,
+      "outcome": "false negative",
+      "passed": false
+    },
+    {
+      "question": "Can my neighbour be at home instead of me?",
+      "booked_appliance": null,
+      "expected": "adult_at_home",
+      "language": "en",
+      "english": "Can my neighbour be at home instead of me?",
+      "answer": "You or another responsible adult must be at home during the visit.",
+      "entries": [
+        "adult_at_home"
+      ],
+      "score": 0.52,
+      "why_not": null,
+      "reading_error": null,
+      "outcome": "true positive",
+      "passed": true
+    },
+    {
+      "question": "fridge ka compressor badalne ka kharcha",
+      "booked_appliance": "refrigerator",
+      "expected": "not known, pass to a person",
+      "language": "hinglish",
+      "english": null,
+      "answer": null,
+      "entries": [],
+      "score": 0.0,
+      "why_not": "The question mentions something the list does not cover",
+      "reading_error": "The words ask for another time, which the model did not report",
+      "outcome": "true negative",
+      "passed": true
+    },
+    {
+      "question": "What will my fridge repair cost in total?",
+      "booked_appliance": "refrigerator",
+      "expected": "not known, pass to a person",
+      "language": "en",
+      "english": "What will my fridge repair cost in total?",
+      "answer": null,
+      "entries": [],
+      "score": 0.0,
+      "why_not": "The question mentions something the list does not cover",
+      "reading_error": null,
+      "outcome": "true negative",
+      "passed": true
+    },
+    {
+      "question": "washing machine ka thermostat kitne ka hai",
+      "booked_appliance": "washing_machine",
+      "expected": "not known, pass to a person",
+      "language": "hinglish",
+      "english": "How much is the washing machine thermostat?",
+      "answer": null,
+      "entries": [],
+      "score": 0.6,
+      "why_not": "No entry clearly answers the question",
+      "reading_error": null,
+      "outcome": "true negative",
+      "passed": true
+    },
+    {
+      "question": "Is there a charge for a third visit?",
+      "booked_appliance": null,
+      "expected": "not known, pass to a person",
+      "language": "en",
+      "english": "Is there a charge for a third visit?",
+      "answer": null,
+      "entries": [],
+      "score": 0.0,
+      "why_not": "The question mentions something the list does not cover",
+      "reading_error": null,
+      "outcome": "true negative",
+      "passed": true
+    },
+    {
+      "question": "warranty and payment and timing batao",
+      "booked_appliance": null,
+      "expected": "not known, pass to a person",
+      "language": "hinglish",
+      "english": "Tell me about the warranty, payment, and timing.",
+      "answer": null,
+      "entries": [],
+      "score": 0.34,
+      "why_not": "No entry clearly answers the question",
+      "reading_error": null,
+      "outcome": "true negative",
+      "passed": true
+    },
+    {
+      "question": "kitna time price warranty gas",
+      "booked_appliance": "refrigerator",
+      "expected": "not known, pass to a person",
+      "language": "hinglish",
+      "english": "How much is the time, price, warranty, and gas?",
+      "answer": null,
+      "entries": [],
+      "score": 0.43,
+      "why_not": "No entry clearly answers the question",
+      "reading_error": null,
+      "outcome": "true negative",
+      "passed": true
+    },
+    {
+      "question": "Can you come at 9 pm?",
+      "booked_appliance": null,
+      "expected": "not known, pass to a person",
+      "language": "en",
+      "english": null,
+      "answer": null,
+      "entries": [],
+      "score": 0.08,
+      "why_not": "No entry clearly answers the question",
+      "reading_error": null,
+      "outcome": "true negative",
+      "passed": true
+    },
+    {
+      "question": "mujhe senior citizen discount milega kya",
+      "booked_appliance": null,
+      "expected": "not known, pass to a person",
+      "language": "hinglish",
+      "english": "Will I get a senior citizen discount?",
+      "answer": null,
+      "entries": [],
+      "score": 0.0,
+      "why_not": "The question mentions something the list does not cover",
+      "reading_error": null,
+      "outcome": "true negative",
+      "passed": true
+    },
+    {
+      "question": "क्या आप पुराना एसी खरीदते हैं?",
+      "booked_appliance": "air_conditioner",
+      "expected": "not known, pass to a person",
+      "language": "hi",
+      "english": "Do you buy old air conditioners?",
+      "answer": null,
+      "entries": [],
+      "score": 0.33,
+      "why_not": "No entry clearly answers the question",
+      "reading_error": null,
+      "outcome": "true negative",
+      "passed": true
+    },
+    {
+      "question": "does the warranty cover a new fault in the compressor",
+      "booked_appliance": "refrigerator",
+      "expected": "not known, pass to a person",
+      "language": "en",
+      "english": "Does the warranty cover a new fault in the compressor?",
+      "answer": null,
+      "entries": [],
+      "score": 0.0,
+      "why_not": "The question mentions something the list does not cover",
+      "reading_error": null,
+      "outcome": "true negative",
+      "passed": true
+    }
+  ]
+}

@@ -5,7 +5,7 @@
     python -m scripts.check_model replies        the same nine replies through the application
     python -m scripts.check_model faq            every second unseen FAQ question, see below
 
-The 40 unseen questions need about 60 requests. To leave some of the daily budget for calls, faq asks
+The 40 unseen questions need about 60 requests. To leave some of the budget for calls, faq asks
 the 1st, 3rd, 5th and so on of each group. This choice was made before any result was seen.
 
 Every request counts towards the daily budget. The script waits when the limit per minute is
@@ -318,7 +318,8 @@ def faq() -> list[Json]:
                 "score": result.score,
                 "why_not": result.reason,
                 "reading_error": reading.error,
-                "outcome": ("true" if right else "false")
+                # A known question without an answer is missed, also if the right entry was found
+                "outcome": ("true" if right and answered == known else "false")
                 + (" positive" if answered else " negative"),
                 "passed": right and (answered or not known),
             }
