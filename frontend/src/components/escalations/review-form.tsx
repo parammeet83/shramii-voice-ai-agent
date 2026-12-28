@@ -62,7 +62,12 @@ export function ReviewForm({ escalation }: { escalation: Escalation }) {
     startTransition(async () => {
       const result = await resolveEscalation(escalation.id, decision)
       setError("error" in result ? result.error : null)
-      showFeedback("call" in result ? outcome(escalation, result.call) : null)
+      // Also at the top: a case that a colleague settled first leaves the list with its form.
+      showFeedback(
+        "call" in result
+          ? { text: outcome(escalation, result.call) }
+          : { text: `Not saved for ${escalation.customer.full_name}. ${result.error}`, failed: true }
+      )
       router.refresh()
     })
   }
