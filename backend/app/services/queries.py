@@ -17,6 +17,7 @@ from app.core.enums import (
 from app.core.slots import SLOTS, day_bounds
 from app.models import (
     Customer,
+    DoNotCallEntry,
     HumanEscalation,
     Technician,
     TechnicianSchedule,
@@ -60,6 +61,14 @@ def get_overview(session: Session, day: date, tz: ZoneInfo) -> OverviewOut:
             select(func.count()).where(HumanEscalation.status != EscalationStatus.RESOLVED)
         )
         or 0,
+        urgent_escalations=session.scalar(
+            select(func.count()).where(
+                HumanEscalation.status != EscalationStatus.RESOLVED,
+                HumanEscalation.priority == Priority.URGENT,
+            )
+        )
+        or 0,
+        do_not_call=session.scalar(select(func.count()).select_from(DoNotCallEntry)) or 0,
         slots=get_slot_loads(session, day, tz),
     )
 

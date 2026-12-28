@@ -1,7 +1,7 @@
 import Link from "next/link"
 import type { ReactNode } from "react"
 
-import { PriorityBadge } from "@/components/badges"
+import { DangerBadge, DoNotCallBadge, PriorityBadge } from "@/components/badges"
 import { NoteForm, ReviewForm } from "@/components/escalations/review-form"
 import { Transcript } from "@/components/transcript"
 import { Badge } from "@/components/ui/badge"
@@ -39,10 +39,9 @@ export function ReviewCase({ escalation }: { escalation: Escalation }) {
               {sentenceCase(escalation.reason)}, raised {formatMoment(escalation.created_at)}
             </p>
           </div>
-          <div className="flex gap-2">
-            {escalation.do_not_phone && (
-              <Badge className="bg-destructive/10 font-semibold text-destructive">DO NOT PHONE</Badge>
-            )}
+          <div className="flex flex-wrap gap-2">
+            {escalation.do_not_phone && <DoNotCallBadge />}
+            {escalation.danger && <DangerBadge danger={escalation.danger} />}
             <Badge className={STAGE_STYLES[stage]}>{STAGE_LABELS[stage]}</Badge>
             <PriorityBadge priority={escalation.priority} />
           </div>

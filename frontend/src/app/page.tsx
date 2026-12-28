@@ -1,4 +1,13 @@
-import { CalendarCheck, Hourglass, LifeBuoy, Wrench } from "lucide-react"
+import {
+  CalendarCheck,
+  CalendarX,
+  CircleCheck,
+  Hourglass,
+  LifeBuoy,
+  PhoneCall,
+  PhoneOff,
+  TriangleAlert,
+} from "lucide-react"
 
 import { SlotChart } from "@/components/overview/slot-chart"
 import { PageHeader } from "@/components/page-header"
@@ -7,35 +16,62 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { getOverview } from "@/lib/api"
 import { APPLIANCE_LABELS, formatDay } from "@/lib/format"
 import type { Appliance, VisitStatus } from "@/lib/types"
+import { cn } from "@/lib/utils"
 
 export default async function OverviewPage() {
   const overview = await getOverview()
   const freeSlots = overview.slots.reduce((sum, slot) => sum + slot.free, 0)
-  const confirmed = overview.visits_by_status.confirmed ?? 0
+  const count = (status: VisitStatus) => overview.visits_by_status[status] ?? 0
   const stats = [
     {
       label: "Visits tomorrow",
-      value: overview.visits,
-      detail: `${confirmed} confirmed`,
+      value: overview.visits - count("cancelled"),
+      detail: "Not cancelled",
       icon: CalendarCheck,
     },
     {
-      label: "Technicians",
-      value: overview.technicians,
-      detail: `${freeSlots} free slots left`,
-      icon: Wrench,
+      label: "Confirmed",
+      value: count("confirmed"),
+      detail: "The customer agreed",
+      icon: CircleCheck,
     },
     {
-      label: "Waiting list",
-      value: overview.waiting,
-      detail: "Customers without a visit",
-      icon: Hourglass,
+      label: "Not answered yet",
+      value: count("scheduled"),
+      detail: "Waiting for the customer",
+      icon: PhoneCall,
+    },
+    {
+      label: "Cancelled",
+      value: count("cancelled"),
+      detail: "For tomorrow",
+      icon: CalendarX,
     },
     {
       label: "Need a person",
       value: overview.unresolved_escalations,
       detail: "Cases not resolved",
       icon: LifeBuoy,
+    },
+    {
+      label: "Urgent",
+      value: overview.urgent_escalations,
+      detail: "Of the cases not resolved",
+      icon: TriangleAlert,
+      alarm: true,
+    },
+    {
+      label: "Do not call",
+      value: overview.do_not_call,
+      detail: "Customers who opted out",
+      icon: PhoneOff,
+      alarm: true,
+    },
+    {
+      label: "Waiting list",
+      value: overview.waiting,
+      detail: `${freeSlots} free slots, ${overview.technicians} technicians`,
+      icon: Hourglass,
     },
   ]
   const appliances = Object.entries(overview.visits_by_appliance) as [Appliance, number][]
@@ -56,7 +92,12 @@ export default async function OverviewPage() {
                 <p className="text-sm">{stat.label}</p>
                 <stat.icon className="size-4 shrink-0" aria-hidden />
               </div>
-              <p className="mt-3 text-3xl font-semibold tracking-tight tabular-nums">
+              <p
+                className={cn(
+                  "mt-3 text-3xl font-semibold tracking-tight tabular-nums",
+                  stat.alarm && stat.value > 0 && "text-destructive"
+                )}
+              >
                 {stat.value}
               </p>
               <p className="mt-1 text-xs text-muted-foreground">{stat.detail}</p>

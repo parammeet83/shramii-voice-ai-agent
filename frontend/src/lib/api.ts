@@ -54,9 +54,18 @@ export const getOverview = () => getJson<Overview>("/api/v1/overview")
 export const getCustomers = () => getJson<CustomerPage>("/api/v1/customers?limit=100")
 export const getSchedule = () => getJson<Schedule>("/api/v1/schedule")
 export const getWaitingList = () => getJson<WaitingEntry[]>("/api/v1/waiting-list")
-export const getEscalations = () => getJson<Escalation[]>("/api/v1/escalations")
-export const getSettledEscalations = () =>
-  getJson<Escalation[]>("/api/v1/escalations?resolved=true&limit=20")
+
+/**
+ * Open and settled cases. Open cases are read first: a case that is settled in between is then in
+ * both lists and is shown as settled. The other way round it would be missing from both.
+ */
+export async function getReviewCases(): Promise<{ open: Escalation[]; settled: Escalation[] }> {
+  const open = await getJson<Escalation[]>("/api/v1/escalations")
+  const settled = await getJson<Escalation[]>("/api/v1/escalations?resolved=true&limit=20")
+  const done = new Set(settled.map((escalation) => escalation.id))
+  return { open: open.filter((escalation) => !done.has(escalation.id)), settled }
+}
+
 export const getVisits = () => getJson<Visit[]>("/api/v1/visits")
 export const getConversations = () => getJson<Conversation[]>("/api/v1/conversations")
 export const getActiveCalls = () =>

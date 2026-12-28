@@ -35,6 +35,9 @@ export type Overview = {
   technicians: number
   waiting: number
   unresolved_escalations: number
+  urgent_escalations: number
+  /** Phone numbers on the do-not-call registry */
+  do_not_call: number
   slots: SlotLoad[]
 }
 
@@ -47,6 +50,8 @@ export type Customer = {
   landmark: string | null
   city: string
   postal_code: string
+  /** The number is on the do-not-call registry */
+  do_not_phone: boolean
 }
 
 export type CustomerPage = { total: number; items: Customer[] }
@@ -110,6 +115,8 @@ export type Escalation = {
   stage: ReviewStage
   /** The customer is on the do-not-call registry */
   do_not_phone: boolean
+  /** The danger the customer was warned about */
+  danger: "gas" | "electrical" | null
   customer_request: string | null
   requested_day: string | null
   requested_slots: SlotCode[] | null
@@ -209,6 +216,8 @@ export type Call = {
   conversation_history: Turn[]
   extracted_details: ExtractedDetails | null
   decisions: { decision: DecisionType; reason: string; method: string }[]
+  human_handoff_required: boolean
+  handoff_reason: string | null
   errors: { step: string; message: string; at: string }[]
 }
 

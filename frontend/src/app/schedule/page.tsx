@@ -1,6 +1,6 @@
 import type { Metadata } from "next"
 
-import { StatusBadge } from "@/components/badges"
+import { DoNotCallBadge, StatusBadge } from "@/components/badges"
 import { PageHeader } from "@/components/page-header"
 import { Card } from "@/components/ui/card"
 import { getSchedule } from "@/lib/api"
@@ -72,6 +72,7 @@ function VisitBlock({ visit }: { visit: Visit }) {
     <div className="flex h-full min-h-28 flex-col items-start rounded-lg bg-primary/8 p-3">
       <p className="font-medium">{visit.customer.full_name}</p>
       <p className="text-muted-foreground">{APPLIANCE_LABELS[visit.appliance_type]}</p>
+      {visit.customer.do_not_phone && <DoNotCallBadge />}
       <div className="mt-auto flex w-full flex-wrap items-center justify-between gap-1 pt-2">
         <StatusBadge status={visit.status} />
         <span className="font-mono text-xs text-muted-foreground">{visit.reference}</span>

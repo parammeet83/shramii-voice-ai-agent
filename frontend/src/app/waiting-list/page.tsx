@@ -1,7 +1,7 @@
 import { Hourglass } from "lucide-react"
 import type { Metadata } from "next"
 
-import { PriorityBadge } from "@/components/badges"
+import { DoNotCallBadge, PriorityBadge } from "@/components/badges"
 import { EmptyState } from "@/components/empty-state"
 import { PageHeader } from "@/components/page-header"
 import { Card } from "@/components/ui/card"
@@ -47,7 +47,10 @@ export default async function WaitingListPage() {
             <TableBody>
               {entries.map((entry) => (
                 <TableRow key={entry.id}>
-                  <TableCell className="pl-4 font-medium">{entry.customer.full_name}</TableCell>
+                  <TableCell className="pl-4 font-medium">
+                    <p>{entry.customer.full_name}</p>
+                    {entry.customer.do_not_phone && <DoNotCallBadge />}
+                  </TableCell>
                   <TableCell className="min-w-64 py-3 whitespace-normal">
                     <p>{APPLIANCE_LABELS[entry.appliance_type]}</p>
                     <p className="text-muted-foreground">{entry.issue_description}</p>

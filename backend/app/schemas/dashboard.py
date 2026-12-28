@@ -2,6 +2,7 @@
 
 import uuid
 from datetime import date, datetime, time
+from typing import Literal
 
 from pydantic import BaseModel, ConfigDict
 
@@ -42,6 +43,10 @@ class OverviewOut(BaseModel):
     technicians: int
     waiting: int
     unresolved_escalations: int
+    # Open cases with the highest priority, such as a danger
+    urgent_escalations: int
+    # Phone numbers on the do-not-call registry
+    do_not_call: int
     slots: list[SlotLoad]
 
 
@@ -54,6 +59,8 @@ class CustomerOut(FromRow):
     landmark: str | None
     city: str
     postal_code: str
+    # True when the number is on the do-not-call registry
+    do_not_phone: bool = False
 
 
 class CustomerPage(BaseModel):
@@ -162,3 +169,5 @@ class EscalationOut(FromRow):
     calling_back: bool = False
     # True when the number is on the do-not-call registry, whatever the reason for the case
     do_not_phone: bool = False
+    # The danger the customer was warned about. Fire, smoke and sparks count as electrical.
+    danger: Literal["gas", "electrical"] | None = None

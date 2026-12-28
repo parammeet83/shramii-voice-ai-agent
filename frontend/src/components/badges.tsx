@@ -1,6 +1,8 @@
+import { PhoneOff, TriangleAlert } from "lucide-react"
+
 import { Badge } from "@/components/ui/badge"
 import { STATUS_LABELS, sentenceCase } from "@/lib/format"
-import type { Priority, VisitStatus } from "@/lib/types"
+import type { Escalation, Priority, VisitStatus } from "@/lib/types"
 
 const STATUS_STYLES: Record<VisitStatus, string> = {
   scheduled: "bg-secondary text-secondary-foreground",
@@ -23,4 +25,23 @@ const PRIORITY_STYLES: Record<Priority, string> = {
 
 export function PriorityBadge({ priority }: { priority: Priority }) {
   return <Badge className={PRIORITY_STYLES[priority]}>{sentenceCase(priority)}</Badge>
+}
+
+/** Solid, unlike every other badge, so that it is not overlooked. */
+export function DoNotCallBadge() {
+  return (
+    <Badge className="bg-destructive font-semibold text-white">
+      <PhoneOff aria-hidden />
+      DO NOT CALL
+    </Badge>
+  )
+}
+
+export function DangerBadge({ danger }: { danger: NonNullable<Escalation["danger"]> }) {
+  return (
+    <Badge className="bg-destructive font-semibold text-white">
+      <TriangleAlert aria-hidden />
+      {danger === "gas" ? "GAS DANGER" : "ELECTRICAL DANGER"}
+    </Badge>
+  )
 }

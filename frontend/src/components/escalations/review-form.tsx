@@ -4,10 +4,11 @@ import { useRouter } from "next/navigation"
 import { useState, useTransition, type FormEvent, type ReactNode } from "react"
 
 import { addNote, resolveEscalation } from "@/app/actions"
+import { useFeedback } from "@/components/escalations/feedback"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { SLOT_LABELS, SLOT_TIMES } from "@/lib/format"
-import type { Escalation, OperatorDecision, ReviewAction, SlotCode } from "@/lib/types"
+import type { Call, Escalation, OperatorDecision, ReviewAction, SlotCode } from "@/lib/types"
 
 const SELECT =
   "h-8 w-full rounded-lg border border-input bg-transparent px-2 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50"
@@ -32,6 +33,7 @@ export function ReviewForm({ escalation }: { escalation: Escalation }) {
   const [agreed, setAgreed] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [busy, startTransition] = useTransition()
+  const showFeedback = useFeedback()
 
   const wantsTime = escalation.reason === "different_time"
   const choosesTime = action === "move" || (action === "accept" && wantsTime)
@@ -60,6 +62,7 @@ export function ReviewForm({ escalation }: { escalation: Escalation }) {
     startTransition(async () => {
       const result = await resolveEscalation(escalation.id, decision)
       setError("error" in result ? result.error : null)
+      showFeedback("call" in result ? outcome(escalation, result.call) : null)
       router.refresh()
     })
   }
@@ -168,6 +171,12 @@ export function ReviewForm({ escalation }: { escalation: Escalation }) {
       </Button>
     </form>
   )
+}
+
+function outcome({ customer }: Escalation, call: Call): string {
+  return call.call_status === "calling_back"
+    ? `Saved. The agent is calling ${customer.full_name}. The appointment stays until they accept.`
+    : `Saved. The case of ${customer.full_name} is settled.`
 }
 
 /** Notes are for colleagues. The agent never reads them to the customer. */

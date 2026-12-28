@@ -2,16 +2,17 @@ import { LifeBuoy } from "lucide-react"
 import type { Metadata } from "next"
 
 import { EmptyState } from "@/components/empty-state"
+import { FeedbackProvider } from "@/components/escalations/feedback"
 import { ReviewCase } from "@/components/escalations/review-case"
 import { PageHeader } from "@/components/page-header"
-import { getEscalations, getSettledEscalations } from "@/lib/api"
+import { getReviewCases } from "@/lib/api"
 
 export const metadata: Metadata = { title: "Human Escalations" }
 
 export default async function EscalationsPage() {
-  const [open, settled] = await Promise.all([getEscalations(), getSettledEscalations()])
+  const { open, settled } = await getReviewCases()
   return (
-    <>
+    <FeedbackProvider>
       <PageHeader
         title="Human Escalations"
         description="Requests the agent must not decide alone. You decide, the agent calls the customer, and the appointment changes only if they accept."
@@ -45,6 +46,6 @@ export default async function EscalationsPage() {
           </ul>
         </details>
       )}
-    </>
+    </FeedbackProvider>
   )
 }

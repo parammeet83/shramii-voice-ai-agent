@@ -6,12 +6,20 @@ import { useRouter } from "next/navigation"
 import { useEffect, useRef, useState, useTransition, type FormEvent } from "react"
 
 import { continueCall, sendReply, startCall } from "@/app/actions"
-import { StatusBadge } from "@/components/badges"
+import { DoNotCallBadge, StatusBadge } from "@/components/badges"
 import { ExtractedDetailsList } from "@/components/extracted-details"
 import { MethodBadge } from "@/components/method-badge"
 import { Transcript } from "@/components/transcript"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Badge } from "@/components/ui/badge"
+import {
+  Card,
+  CardAction,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import {
   Table,
@@ -23,6 +31,7 @@ import {
 } from "@/components/ui/table"
 import {
   APPLIANCE_LABELS,
+  CALL_STATUS_LABELS,
   DECISION_LABELS,
   formatPeriod,
   formatPhone,
@@ -145,7 +154,9 @@ export function CallDesk({
                   <StatusBadge status={visit.status} />
                 </TableCell>
                 <TableCell className="pr-4 text-right">
-                  {(visit.status === "scheduled" || activeCalls[visit.reference]) && (
+                  {visit.customer.do_not_phone ? (
+                    <DoNotCallBadge />
+                  ) : (visit.status === "scheduled" || activeCalls[visit.reference]) && (
                     <Button
                       size="sm"
                       variant={activeCalls[visit.reference]?.callingBack ? "default" : "outline"}
@@ -167,6 +178,7 @@ export function CallDesk({
         <CallPanel
           key={call?.call_id}
           call={call}
+          visit={visits.find((visit) => visit.id === call?.visit_id)}
           error={error}
           busy={busy}
           voice={voice}
@@ -200,12 +212,14 @@ function callLabel(active?: { callingBack: boolean }): string {
 
 function CallPanel({
   call,
+  visit,
   error,
   busy,
   onReply,
   ...voiceProps
 }: {
   call: Call | null
+  visit?: Visit
   error: string | null
   busy: boolean
   onReply: (reply: CustomerReply) => void
@@ -221,6 +235,17 @@ function CallPanel({
     <Card>
       <CardHeader>
         <CardTitle>{call ? `Call with ${call.customer_name}` : "Call simulator"}</CardTitle>
+        {call && (
+          <CardAction>
+            <Badge variant="secondary">{CALL_STATUS_LABELS[call.call_status]}</Badge>
+          </CardAction>
+        )}
+        {call && visit && (
+          <CardDescription>
+            {visit.customer.address_line}
+            {visit.customer.landmark && `, ${visit.customer.landmark}`}
+          </CardDescription>
+        )}
       </CardHeader>
       <CardContent className="space-y-4">
         {error && (
@@ -250,7 +275,7 @@ function CallPanel({
                 <ReplyControls expects={call.expects} busy={busy} onReply={onReply} />
               </>
             ) : (
-              <CallResult call={call} />
+              <CallResult call={call} visitOptedOut={visit?.customer.do_not_phone ?? false} />
             )}
           </>
         )}
@@ -424,7 +449,7 @@ function ReplyControls({
   )
 }
 
-function CallResult({ call }: { call: Call }) {
+function CallResult({ call, visitOptedOut }: { call: Call; visitOptedOut: boolean }) {
   return (
     <div className="space-y-4 border-t pt-4 text-sm">
       {call.call_status === "waiting_for_human" && (
@@ -434,6 +459,17 @@ function CallResult({ call }: { call: Call }) {
             Human Escalations
           </Link>{" "}
           page. After that, the agent calls this customer back.
+        </p>
+      )}
+      {call.human_handoff_required && call.handoff_reason && (
+        <p>
+          <span className="font-medium">Human review needed: </span>
+          {call.handoff_reason}
+        </p>
+      )}
+      {visitOptedOut && call.call_status !== "not_called" && (
+        <p className="rounded-lg bg-destructive/10 p-3 font-medium text-destructive">
+          This customer is on the do-not-call list. Do not call them again.
         </p>
       )}
       {call.call_status === "not_called" && (

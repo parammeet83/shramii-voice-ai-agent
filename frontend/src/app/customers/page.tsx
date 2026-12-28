@@ -1,5 +1,6 @@
 import type { Metadata } from "next"
 
+import { DoNotCallBadge } from "@/components/badges"
 import { PageHeader } from "@/components/page-header"
 import { Card } from "@/components/ui/card"
 import {
@@ -37,7 +38,10 @@ export default async function CustomersPage() {
             {customers.items.map((customer) => (
               <TableRow key={customer.id}>
                 <TableCell className="pl-4 font-medium">{customer.full_name}</TableCell>
-                <TableCell className="tabular-nums">{formatPhone(customer.phone_number)}</TableCell>
+                <TableCell className="tabular-nums">
+                  <p>{formatPhone(customer.phone_number)}</p>
+                  {customer.do_not_phone && <DoNotCallBadge />}
+                </TableCell>
                 <TableCell>{LANGUAGE_LABELS[customer.preferred_language]}</TableCell>
                 <TableCell className="min-w-72 py-3 pr-4 whitespace-normal">
                   <p>
