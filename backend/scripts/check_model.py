@@ -3,7 +3,10 @@
     python -m scripts.check_model connection     one request with a synthetic reply
     python -m scripts.check_model benchmark      the nine benchmark cases, word for word
     python -m scripts.check_model replies        the same nine replies through the application
-    python -m scripts.check_model faq            the unseen FAQ questions
+    python -m scripts.check_model faq            every second unseen FAQ question, see below
+
+The 40 unseen questions need about 60 requests. To leave some of the daily budget for calls, faq asks
+the 1st, 3rd, 5th and so on of each group. This choice was made before any result was seen.
 
 Every request counts towards the daily budget. The script waits when the limit per minute is
 reached, and stops when the daily budget is used up. Results go to data/evaluation/results.
@@ -294,7 +297,7 @@ def faq() -> list[Json]:
     questions = _load("faq_unseen_questions.json")
     day, visits, rows = tomorrow(get_settings().tz), _visits(), []
     for group, known in (("answerable", True), ("not_answerable", False)):
-        for question in questions[group]:
+        for question in questions[group][::2]:
             booked = question["booked_appliance"]
             visit = visits[booked or "microwave"]
             _wait_for_a_place()
@@ -321,6 +324,7 @@ def faq() -> list[Json]:
             }
             print(_mark(row), row["outcome"], "|", question["question"], "|", english, "|", result)
             rows.append(row)
+            _save("faq", rows)  # Kept if the run is interrupted
     return rows
 
 

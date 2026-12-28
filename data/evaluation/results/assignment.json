@@ -1,0 +1,466 @@
+[
+  {
+    "test": "test_both_sets_are_complete_and_separate",
+    "passed": true,
+    "model": []
+  },
+  {
+    "test": "test_1_presses_7",
+    "passed": true,
+    "model": []
+  },
+  {
+    "test": "test_2_does_not_answer",
+    "passed": true,
+    "model": []
+  },
+  {
+    "test": "test_3_confirms_then_will_not_be_home",
+    "passed": true,
+    "model": [
+      {
+        "test": "test_3_confirms_then_will_not_be_home",
+        "purpose": "read_reply",
+        "sent": "Actually, I will not be home",
+        "answer": {
+          "appliance_type": null,
+          "problem_description": null,
+          "address_landmark": null,
+          "preferred_time_slot": null,
+          "urgency_level": "normal",
+          "language": "en",
+          "confidence": 0.9,
+          "missing_fields": [
+            "appliance_type",
+            "problem_description",
+            "address_landmark",
+            "preferred_time_slot",
+            "preferred_date"
+          ],
+          "requires_human": false,
+          "intent": "reschedule",
+          "cancels_and_rearranges": false,
+          "refuses_service": false,
+          "keeps_booked_time": false,
+          "possible_slots": [],
+          "time_is_vague": false,
+          "preferred_date": null,
+          "safety_risk": false,
+          "new_location": null,
+          "other_request": null,
+          "question": null,
+          "question_in_english": null
+        }
+      }
+    ]
+  },
+  {
+    "test": "test_4_sometime_after_lunch",
+    "passed": true,
+    "model": [
+      {
+        "test": "test_4_sometime_after_lunch",
+        "purpose": "read_reply",
+        "sent": "Come sometime after lunch, maybe",
+        "answer": {
+          "appliance_type": null,
+          "problem_description": null,
+          "address_landmark": null,
+          "preferred_time_slot": null,
+          "urgency_level": "normal",
+          "language": "en",
+          "confidence": 0.9,
+          "missing_fields": [
+            "appliance_type",
+            "problem_description",
+            "address_landmark"
+          ],
+          "requires_human": false,
+          "intent": null,
+          "cancels_and_rearranges": false,
+          "refuses_service": false,
+          "keeps_booked_time": false,
+          "possible_slots": [
+            "afternoon"
+          ],
+          "time_is_vague": true,
+          "preferred_date": null,
+          "safety_risk": false,
+          "new_location": null,
+          "other_request": null,
+          "question": null,
+          "question_in_english": null
+        }
+      },
+      {
+        "test": "test_4_sometime_after_lunch",
+        "purpose": "read_reply",
+        "sent": "Not cooling",
+        "answer": {
+          "appliance_type": null,
+          "problem_description": "Not cooling",
+          "address_landmark": null,
+          "preferred_time_slot": null,
+          "urgency_level": "normal",
+          "language": "en",
+          "confidence": 0.9,
+          "missing_fields": [
+            "appliance_type",
+            "address_landmark",
+            "preferred_time_slot",
+            "preferred_date"
+          ],
+          "requires_human": false,
+          "intent": null,
+          "cancels_and_rearranges": false,
+          "refuses_service": false,
+          "keeps_booked_time": false,
+          "possible_slots": [],
+          "time_is_vague": false,
+          "preferred_date": null,
+          "safety_risk": false,
+          "new_location": null,
+          "other_request": null,
+          "question": null,
+          "question_in_english": null
+        }
+      }
+    ]
+  },
+  {
+    "test": "test_5_asks_for_a_full_slot",
+    "passed": true,
+    "model": [
+      {
+        "test": "test_5_asks_for_a_full_slot",
+        "purpose": "read_reply",
+        "sent": "Not heating, near [PLACE_2] [PLACE_1], 11 am to 1 pm",
+        "answer": {
+          "appliance_type": null,
+          "problem_description": "Not heating",
+          "address_landmark": "[PLACE_2] [PLACE_1]",
+          "preferred_time_slot": null,
+          "urgency_level": "normal",
+          "language": "en",
+          "confidence": 0.9,
+          "missing_fields": [
+            "appliance_type"
+          ],
+          "requires_human": false,
+          "intent": null,
+          "cancels_and_rearranges": false,
+          "refuses_service": false,
+          "keeps_booked_time": false,
+          "possible_slots": [
+            "late_morning",
+            "afternoon"
+          ],
+          "time_is_vague": false,
+          "preferred_date": null,
+          "safety_risk": false,
+          "new_location": null,
+          "other_request": null,
+          "question": null,
+          "question_in_english": null
+        }
+      }
+    ]
+  },
+  {
+    "test": "test_6_burning_smell",
+    "passed": true,
+    "model": []
+  },
+  {
+    "test": "test_7_unknown_repair_cost",
+    "passed": true,
+    "model": [
+      {
+        "test": "test_7_unknown_repair_cost",
+        "purpose": "read_reply",
+        "sent": "Not cooling, near [PLACE_1]. How much will the repair cost?",
+        "answer": {
+          "appliance_type": null,
+          "problem_description": "Not cooling",
+          "address_landmark": "[PLACE_1]",
+          "preferred_time_slot": null,
+          "urgency_level": "normal",
+          "language": "en",
+          "confidence": 0.9,
+          "missing_fields": [
+            "appliance_type",
+            "preferred_time_slot"
+          ],
+          "requires_human": false,
+          "intent": null,
+          "cancels_and_rearranges": false,
+          "refuses_service": false,
+          "keeps_booked_time": false,
+          "possible_slots": [],
+          "time_is_vague": false,
+          "preferred_date": null,
+          "safety_risk": false,
+          "new_location": null,
+          "other_request": null,
+          "question": "How much will the repair cost?",
+          "question_in_english": "How much will the repair cost?"
+        }
+      }
+    ]
+  },
+  {
+    "test": "test_8_do_not_call_again",
+    "passed": true,
+    "model": []
+  },
+  {
+    "test": "test_the_exact_benchmark_words_in_the_application[1]",
+    "passed": true,
+    "model": []
+  },
+  {
+    "test": "test_the_exact_benchmark_words_in_the_application[2]",
+    "passed": true,
+    "model": [
+      {
+        "test": "test_the_exact_benchmark_words_in_the_application[2]",
+        "purpose": "read_reply",
+        "sent": "I cannot attend tomorrow. Please cancel my current appointment and arrange another day.",
+        "answer": {
+          "appliance_type": null,
+          "problem_description": null,
+          "address_landmark": null,
+          "preferred_time_slot": null,
+          "urgency_level": "normal",
+          "language": "en",
+          "confidence": 0.95,
+          "missing_fields": [
+            "appliance_type",
+            "problem_description",
+            "address_landmark",
+            "preferred_time_slot",
+            "preferred_date"
+          ],
+          "requires_human": false,
+          "intent": "reschedule",
+          "cancels_and_rearranges": true,
+          "refuses_service": false,
+          "keeps_booked_time": false,
+          "possible_slots": [],
+          "time_is_vague": true,
+          "preferred_date": null,
+          "safety_risk": false,
+          "new_location": null,
+          "other_request": null,
+          "question": null,
+          "question_in_english": null
+        }
+      }
+    ]
+  },
+  {
+    "test": "test_the_exact_benchmark_words_in_the_application[3]",
+    "passed": true,
+    "model": [
+      {
+        "test": "test_the_exact_benchmark_words_in_the_application[3]",
+        "purpose": "read_reply",
+        "sent": "Actually, main kal ghar par nahi rahunga. Please come another day.",
+        "answer": {
+          "appliance_type": null,
+          "problem_description": null,
+          "address_landmark": null,
+          "preferred_time_slot": null,
+          "urgency_level": "normal",
+          "language": "hinglish",
+          "confidence": 0.9,
+          "missing_fields": [
+            "appliance_type",
+            "problem_description",
+            "address_landmark",
+            "preferred_time_slot",
+            "preferred_date"
+          ],
+          "requires_human": false,
+          "intent": "reschedule",
+          "cancels_and_rearranges": true,
+          "refuses_service": false,
+          "keeps_booked_time": false,
+          "possible_slots": [],
+          "time_is_vague": true,
+          "preferred_date": null,
+          "safety_risk": false,
+          "new_location": null,
+          "other_request": null,
+          "question": null,
+          "question_in_english": null
+        }
+      }
+    ]
+  },
+  {
+    "test": "test_the_exact_benchmark_words_in_the_application[4]",
+    "passed": true,
+    "model": [
+      {
+        "test": "test_the_exact_benchmark_words_in_the_application[4]",
+        "purpose": "read_reply",
+        "sent": "Come sometime after lunch, maybe.",
+        "answer": {
+          "appliance_type": null,
+          "problem_description": null,
+          "address_landmark": null,
+          "preferred_time_slot": null,
+          "urgency_level": "normal",
+          "language": "en",
+          "confidence": 0.9,
+          "missing_fields": [
+            "appliance_type",
+            "problem_description",
+            "address_landmark"
+          ],
+          "requires_human": false,
+          "intent": "reschedule",
+          "cancels_and_rearranges": false,
+          "refuses_service": false,
+          "keeps_booked_time": false,
+          "possible_slots": [
+            "afternoon"
+          ],
+          "time_is_vague": true,
+          "preferred_date": null,
+          "safety_risk": false,
+          "new_location": null,
+          "other_request": null,
+          "question": null,
+          "question_in_english": null
+        }
+      }
+    ]
+  },
+  {
+    "test": "test_the_exact_benchmark_words_in_the_application[5]",
+    "passed": true,
+    "model": [
+      {
+        "test": "test_the_exact_benchmark_words_in_the_application[5]",
+        "purpose": "read_reply",
+        "sent": "Mera fridge cooling nahi kar raha hai. Main kal subah 10 baje ghar par rahunga.",
+        "answer": {
+          "appliance_type": "refrigerator",
+          "problem_description": "cooling nahi kar raha hai",
+          "address_landmark": null,
+          "preferred_time_slot": "morning",
+          "urgency_level": "normal",
+          "language": "hinglish",
+          "confidence": 0.95,
+          "missing_fields": [
+            "address_landmark"
+          ],
+          "requires_human": false,
+          "intent": null,
+          "cancels_and_rearranges": false,
+          "refuses_service": false,
+          "keeps_booked_time": false,
+          "possible_slots": [],
+          "time_is_vague": false,
+          "preferred_date": "2026-12-29",
+          "safety_risk": false,
+          "new_location": null,
+          "other_request": null,
+          "question": null,
+          "question_in_english": null
+        }
+      }
+    ]
+  },
+  {
+    "test": "test_the_exact_benchmark_words_in_the_application[6]",
+    "passed": true,
+    "model": []
+  },
+  {
+    "test": "test_the_exact_benchmark_words_in_the_application[7]",
+    "passed": true,
+    "model": [
+      {
+        "test": "test_the_exact_benchmark_words_in_the_application[7]",
+        "purpose": "read_reply",
+        "sent": "Kal 11 se 1 ke beech aa jana.",
+        "answer": {
+          "appliance_type": null,
+          "problem_description": null,
+          "address_landmark": null,
+          "preferred_time_slot": null,
+          "urgency_level": "normal",
+          "language": "hinglish",
+          "confidence": 0.9,
+          "missing_fields": [
+            "appliance_type",
+            "problem_description",
+            "address_landmark"
+          ],
+          "requires_human": false,
+          "intent": "reschedule",
+          "cancels_and_rearranges": false,
+          "refuses_service": false,
+          "keeps_booked_time": false,
+          "possible_slots": [
+            "late_morning",
+            "afternoon"
+          ],
+          "time_is_vague": false,
+          "preferred_date": "2026-12-29",
+          "safety_risk": false,
+          "new_location": null,
+          "other_request": null,
+          "question": null,
+          "question_in_english": null
+        }
+      }
+    ]
+  },
+  {
+    "test": "test_the_exact_benchmark_words_in_the_application[8]",
+    "passed": true,
+    "model": [
+      {
+        "test": "test_the_exact_benchmark_words_in_the_application[8]",
+        "purpose": "read_reply",
+        "sent": "How much will it cost to replace the washing machine motor?",
+        "answer": {
+          "appliance_type": "washing_machine",
+          "problem_description": null,
+          "address_landmark": null,
+          "preferred_time_slot": null,
+          "urgency_level": "normal",
+          "language": "en",
+          "confidence": 1.0,
+          "missing_fields": [
+            "problem_description",
+            "address_landmark",
+            "preferred_time_slot"
+          ],
+          "requires_human": false,
+          "intent": null,
+          "cancels_and_rearranges": false,
+          "refuses_service": false,
+          "keeps_booked_time": false,
+          "possible_slots": [],
+          "time_is_vague": false,
+          "preferred_date": null,
+          "safety_risk": false,
+          "new_location": null,
+          "other_request": null,
+          "question": "How much will it cost to replace the washing machine motor?",
+          "question_in_english": "How much will it cost to replace the washing machine motor?"
+        }
+      }
+    ]
+  },
+  {
+    "test": "test_the_exact_benchmark_words_in_the_application[9]",
+    "passed": true,
+    "model": []
+  }
+]
