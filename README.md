@@ -7,11 +7,9 @@ details a technician needs, rebuilds the schedule, and hands unclear or urgent c
 All customers, technicians and phone numbers are fictional. The numbers start with 0 after the
 country code, so they cannot be dialled.
 
-**Status: all five phases are finished, as a prototype.** It is not ready for production. The calling, detail and decision agents work, as a simulated call by voice
-or text. Qwen on Groq's free plan reads replies and answers questions from an approved FAQ and price
-list. Fixed rules decide about bookings, danger and do-not-call, and a person decides
-everything unusual. To see it, follow the [demo guide](docs/DEMO_GUIDE.md). What is missing is in
-[known limitations](docs/KNOWN_LIMITATIONS.md).
+**Status: a working prototype, not ready for production.** Calls are simulated in the browser, by voice or text. Watch the
+[three-minute demo video](submission/Shramii_AI_Demo.mp4), or try it with the [demo guide](docs/DEMO_GUIDE.md).
+The [submission checklist](docs/FINAL_SUBMISSION_CHECKLIST.md) shows what is finished and what is not.
 
 **The prices and policies are fictional sample data.** They are not real Shramii prices or policies.
 
@@ -41,9 +39,28 @@ flowchart LR
 | `data/seed/` | Fictional demo data |
 | `data/knowledge/` | Fictional prices, FAQ and the bilingual word list |
 | `data/evaluation/` | Test cases and questions, and the results with the real model |
-| `data/training/` | Place for fine-tuning samples. Not written yet |
-| `docs/` | Architecture, database schema and development plan |
+| `data/training/` | Ten example pairs for fine-tuning. No model was fine-tuned |
+| `docs/` | Design, test results and reports |
+| `submission/` | The demo video |
 | `tools/` | Portable MongoDB and local database files. Not in git |
+
+## How the agents work
+
+| Agent | Job |
+| --- | --- |
+| Calling | Checks the do-not-call registry, plays the menu (1 confirm, 2 cancel, 3 reschedule), reads the key or speech |
+| Detail | Turns the reply into checked JSON, asks for what is missing, answers questions |
+| Decision | Confirms, cancels, moves, fills freed slots, or hands the case to a person |
+
+- **LangGraph** connects them in one graph with a typed state. Conditional edges choose the next step, and wrong or incomplete
+  answers loop back. The graph pauses for the customer and the executive, and its state is saved in PostgreSQL, so it
+  continues after a restart. See the [workflow diagram](docs/AGENT_WORKFLOW.md).
+- **LangChain** connects to Qwen on Groq's free plan and returns its answer as a Pydantic form. The model only reads and
+  words text. **Fixed rules decide**, and find danger and do-not-call before the model is asked.
+- **RAG** searches an approved FAQ and price list on this computer. Qwen words the answer from the entry it found, and code
+  fills in the amounts. Without a clear match, a person answers.
+
+[docs/AGENTS.md](docs/AGENTS.md) describes every step and rule.
 
 ## Why two databases
 
@@ -58,6 +75,14 @@ different details. These records are written once, read whole, and change shape 
 improve, so fixed tables would only get in the way.
 
 A `call_session_id` appears in both, so a call result can be matched with its transcript.
+
+## How double booking is prevented
+
+1. Every schedule change is one transaction and waits for the same lock, so changes happen one after the other.
+2. An exclusion constraint in PostgreSQL refuses two bookings of one technician whose times overlap, whatever the code
+   does. A test sends eight requests for one slot at the same moment.
+
+Details are in [Architecture](docs/ARCHITECTURE.md).
 
 ## First-time setup (Windows PowerShell)
 
@@ -131,7 +156,9 @@ cd backend
 uv run python -m scripts.verify postgres   # counts, and a rejected double booking
 uv run python -m scripts.verify mongodb    # insert, read and delete a test document
 uv run python -m pytest                    # uses separate *_test databases. Run one at a time
-uv run python -m pytest tests/test_demo_guide.py   # only the nine demo scenarios
+uv run python -m pytest tests/test_assignment_cases.py   # the eight cases of the assignment
+uv run python -m pytest tests/test_demo_guide.py   # the nine demo scenarios
+uv run python -m scripts.make_traces       # both example traces, checked on this computer, not sent
 uv run ruff check .
 uv run mypy
 
@@ -162,29 +189,50 @@ LLM_API_KEY=your key
 | `BUSINESS_TIMEZONE` | Decides what "tomorrow" is |
 | `LLM_*` | The model, its key and the request limits. Only `groq` is accepted as provider |
 | `RAG_MIN_SCORE` | How well a question must match an approved answer |
-| `LANGSMITH_*` | Optional tracing, off. See [Architecture](docs/ARCHITECTURE.md#langsmith-tracing-optional) |
+| `LANGSMITH_*` | Tracing, off. See [LangSmith setup](docs/LANGSMITH_SETUP.md) |
 
 The application sends at most 80 requests in 24 hours and five a minute. When they are used up, typed and
 spoken replies go to a person until requests are free again.
-[docs/AGENTS.md](docs/AGENTS.md) explains how replies are masked and checked.
 
 If you change a database password in `.env` after the first start, the existing database still has
 the old one.
 
+## Known limitations
+
+- No telephone line, no sign-in, no backups. It must stay on one computer.
+- Masking cannot find every name, and the browser's speech service hears everything. **Use fictional details only.**
+- The free plan allows few requests, and the search misses many newly worded questions, which then go to a person.
+
+The full list is in [known limitations](docs/KNOWN_LIMITATIONS.md).
+
 ## Documentation
 
+**For the submission**
+
+- [Submission checklist](docs/FINAL_SUBMISSION_CHECKLIST.md)
+- [Demo video](submission/Shramii_AI_Demo.mp4) and its [script](docs/DEMO_VIDEO_SCRIPT.md)
+- [Agent workflow diagram](docs/AGENT_WORKFLOW.md)
+- [Integration design](docs/INTEGRATION_DESIGN.md)
+- [Results of the eight test cases](docs/ASSIGNMENT_TEST_RESULTS.md)
+- [Ten training examples](data/training/README.md)
+- [LangSmith setup](docs/LANGSMITH_SETUP.md)
+- [Interview preparation](docs/INTERVIEW_PREPARATION.md)
+
+**About the system**
+
 - [Demo guide](docs/DEMO_GUIDE.md): nine scenarios with expected results
-- [Test report](docs/TEST_REPORT.md), [known limitations](docs/KNOWN_LIMITATIONS.md) and
-  [Phase 5 verification](docs/PHASE_5_VERIFICATION.md)
-- [Agents](docs/AGENTS.md): the graph, routing rules, language model and API
-- [Executive review](docs/EXECUTIVE_REVIEW.md): what happens when a customer asks for something else
-- [Architecture](docs/ARCHITECTURE.md)
+- [Architecture](docs/ARCHITECTURE.md), [agents](docs/AGENTS.md) and
+  [executive review](docs/EXECUTIVE_REVIEW.md)
 - [Database schema](docs/DATABASE_SCHEMA.md), with the schedule query and the human handoff query
-- [Development plan](docs/DEVELOPMENT_PLAN.md)
-- [Phase 1 report](docs/PHASE_1_REPORT.md) and [verification report](docs/PHASE_1_VERIFICATION.md)
-- [Phase 2 report](docs/PHASE_2_REPORT.md) and [verification report](docs/PHASE_2_VERIFICATION.md)
-- [Phase 3 report](docs/PHASE_3_REPORT.md), with a demo script, and
-  [verification report](docs/PHASE_3_VERIFICATION.md) and
-  [final stabilization report](docs/PHASE_3_FINAL_STABILIZATION_REPORT.md), checked by a
+- [Known limitations](docs/KNOWN_LIMITATIONS.md), [test report](docs/TEST_REPORT.md) and
+  [development plan](docs/DEVELOPMENT_PLAN.md)
+
+**Reports of the five phases**
+
+- Phase 1: [report](docs/PHASE_1_REPORT.md), [verification](docs/PHASE_1_VERIFICATION.md)
+- Phase 2: [report](docs/PHASE_2_REPORT.md), [verification](docs/PHASE_2_VERIFICATION.md)
+- Phase 3: [report](docs/PHASE_3_REPORT.md), [verification](docs/PHASE_3_VERIFICATION.md),
+  [stabilization](docs/PHASE_3_FINAL_STABILIZATION_REPORT.md),
   [final verification](docs/PHASE_3_FINAL_VERIFICATION.md)
-- [Phase 4 report](docs/PHASE_4_REPORT.md) and [verification report](docs/PHASE_4_VERIFICATION.md)
+- Phase 4: [report](docs/PHASE_4_REPORT.md), [verification](docs/PHASE_4_VERIFICATION.md)
+- Phase 5: [verification](docs/PHASE_5_VERIFICATION.md)

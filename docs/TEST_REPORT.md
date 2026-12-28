@@ -92,6 +92,6 @@ All were mistakes in the new demo test or its browser script, not in the applica
 
 - Live Qwen, because it was not approved.
 - LangSmith traces, because no key is set up. See
-  [Architecture](ARCHITECTURE.md#langsmith-tracing-optional).
+  [LangSmith setup](LANGSMITH_SETUP.md).
 - A fresh installation. It was tested earlier today, and the dependency lists have not changed since.
 - Docker Compose, because Docker is not installed here.

@@ -4,7 +4,6 @@ Every request goes through ask_model, which respects the budget and repeats at m
 free plan of Groq is supported, and there is no other provider or model to fall back to.
 """
 
-import os
 import re
 import time
 from datetime import UTC, datetime
@@ -20,7 +19,7 @@ from pydantic import BaseModel
 
 from app.agents import budget
 from app.agents.budget import BudgetError
-from app.core.config import Settings, get_settings
+from app.core.config import get_settings
 
 logger = structlog.get_logger(__name__)
 
@@ -212,11 +211,3 @@ def _seconds(value: str | None) -> float | None:
     units = {"ms": 0.001, "s": 1, "m": 60, "h": 3600, "d": 86400}
     parts = re.findall(r"(\d+(?:\.\d+)?)(ms|[smhd])", value)
     return sum(float(number) * units[unit] for number, unit in parts) if parts else None
-
-
-def configure_tracing(settings: Settings) -> None:
-    """LangSmith reads environment variables, and values in .env do not get there by themselves."""
-    os.environ["LANGSMITH_TRACING"] = "true" if settings.langsmith_configured else "false"
-    if settings.langsmith_configured:
-        os.environ["LANGSMITH_API_KEY"] = settings.langsmith_api_key.get_secret_value()
-        os.environ["LANGSMITH_PROJECT"] = settings.langsmith_project

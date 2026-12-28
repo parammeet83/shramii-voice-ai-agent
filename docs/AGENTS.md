@@ -193,7 +193,8 @@ A question without a clear answer goes to a person and does not hold up the visi
 `replies` and `faq` are the other parts. They use the same budget, and save their results in
 `data/evaluation/results`. `python -m scripts.evaluate_faq` measures the search alone and sends nothing.
 
-LangSmith tracing must stay off, because a trace contains what customers said.
+LangSmith tracing is off. If it is switched on, `agents/tracing.py` hides everything that is not known to be harmless. See
+[LANGSMITH_SETUP.md](LANGSMITH_SETUP.md).
 
 ## Voice
 

@@ -29,8 +29,8 @@ See [PHASE_4_REPORT.md](PHASE_4_REPORT.md).
 Final tests, [demo guide](DEMO_GUIDE.md), [test report](TEST_REPORT.md) and
 [known limitations](KNOWN_LIMITATIONS.md).
 
-An earlier plan also had these parts, which are **not done**: LangSmith traces, the one-page integration
-design, ten JSONL fine-tuning samples in `data/training`, and a demo video.
+After Phase 5, the integration design, ten JSONL samples and the demo video were added. The two LangSmith traces are
+prepared and wait for the owner's account. See the [submission checklist](FINAL_SUBMISSION_CHECKLIST.md).
 
 ## Assignment test cases
 

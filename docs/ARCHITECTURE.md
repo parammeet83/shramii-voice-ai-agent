@@ -118,19 +118,12 @@ full text could repeat what a customer said.
 
 ## LangSmith tracing (optional)
 
-The integration is in `configure_tracing` in `backend/app/agents/model.py`. It is **off**, and no real key is set up.
-The Settings page shows its state. To use it:
+The code is in `backend/app/agents/tracing.py`. Tracing is **off**, and no real key is set up. The Settings page
+shows its state. If it is switched on, only values that are known to be harmless leave this computer. Everything else,
+such as names, phone numbers and the conversation, becomes `[hidden]` first.
+[LANGSMITH_SETUP.md](LANGSMITH_SETUP.md) has the steps.
 
-1. Create a LangSmith account on the free Developer plan, without a payment method, and create an API key.
-2. In `.env`, set `LANGSMITH_TRACING=true`, `LANGSMITH_API_KEY` and, if you like, `LANGSMITH_PROJECT`.
-   Both the switch and the key are needed.
-3. Restart the backend, play one call from the [demo guide](DEMO_GUIDE.md), and open the project in LangSmith.
-4. Set `LANGSMITH_TRACING=false` again afterwards.
-
-**A trace sends the conversation and customer details to LangSmith, without the masking that is used for Qwen.**
-Use it only with the fictional demo customers. An account in the EU region needs another endpoint. It is not read from
-`.env`, so set `$env:LANGSMITH_ENDPOINT` in the PowerShell window before you run the start script. The
-application works fully without tracing, and calls continue if LangSmith cannot be reached.
+The application works fully without tracing, and calls continue if LangSmith cannot be reached.
 
 ## Logging
 

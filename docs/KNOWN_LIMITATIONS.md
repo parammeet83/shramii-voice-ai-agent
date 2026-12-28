@@ -6,12 +6,10 @@ Shramii AI is a working prototype for an assignment. It is not ready for product
 
 | Part of the assignment | State |
 | --- | --- |
-| Integration design | Not written. The Integration Design page lists only the four planned parts |
-| Ten fine-tuning samples in JSONL | Not written. `data/training` has only a note |
-| LangSmith traces | The code supports tracing, but no key is set up and no trace was made |
-| Demo video | Not recorded. [DEMO_GUIDE.md](DEMO_GUIDE.md) can be used as the script |
+| Two LangSmith traces | Prepared, masked and tested on this computer. Not sent, because the owner's account is needed. See [LANGSMITH_SETUP.md](LANGSMITH_SETUP.md) |
 
-The Phase 5 instructions did not ask for the first two, and did not allow new features.
+The integration design is a proposal. The ten training examples are samples, and no model was trained with them. The
+[demo video](DEMO_VIDEO_SCRIPT.md) has a computer voice and shows a saved answer of Qwen, not a live one.
 
 ## Calls and voice
 

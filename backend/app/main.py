@@ -9,7 +9,7 @@ from fastapi.concurrency import run_in_threadpool
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.trustedhost import TrustedHostMiddleware
 
-from app.agents.model import configure_tracing
+from app.agents.tracing import configure_tracing
 from app.api.errors import register_error_handlers
 from app.api.middleware import log_requests
 from app.api.routes import calls, dashboard, health

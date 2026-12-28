@@ -31,8 +31,9 @@ from app.agents import budget, reader
 from app.agents import model as models
 from app.agents.budget import BudgetError
 from app.agents.fallback import read_reply as read_by_rules
-from app.agents.model import configure_tracing, get_chat_model
+from app.agents.model import get_chat_model
 from app.agents.reader import read_reply
+from app.agents.tracing import configure_tracing
 from app.agents.types import Language, ReplyReading
 from app.core.config import REPO_ROOT, get_settings
 from app.core.enums import ApplianceType, SlotCode

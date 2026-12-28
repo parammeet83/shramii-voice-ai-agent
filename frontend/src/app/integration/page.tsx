@@ -10,22 +10,22 @@ const SECTIONS = [
   {
     icon: Unplug,
     title: "APIs",
-    text: "How the booking platform sends visits in and reads the final schedule.",
+    text: "The booking platform keeps customers, bookings and technicians. An integration service reads them over REST and sends back only agreed changes, each with an idempotency key.",
   },
   {
     icon: Webhook,
     title: "Webhooks",
-    text: "How telephony events and visit changes are delivered between the two systems.",
+    text: "Signed events for new, changed and cancelled bookings, the waiting list and technicians. In return: call completed, and human review required.",
   },
   {
     icon: Database,
     title: "Database tables",
-    text: "Which tables are shared, and which system owns each record.",
+    text: "PostgreSQL holds bookings, cases and the schedule, and refuses to book a technician twice. MongoDB holds conversations, extracted details and decisions.",
   },
   {
     icon: ShieldAlert,
     title: "Failure handling",
-    text: "Retries, duplicate events, missed calls and what happens when a service is down.",
+    text: "Agreed changes wait until the platform accepts them. Repeated events change nothing. When in doubt, the booking stays and a person decides.",
   },
 ]
 
@@ -34,7 +34,7 @@ export default function IntegrationPage() {
     <>
       <PageHeader
         title="Integration Design"
-        description="How this would plug into an existing booking platform. The design is not written yet. These are the four parts it will cover."
+        description="How this would plug into an existing booking platform. This is a proposal: no platform is connected. The full design is in docs/INTEGRATION_DESIGN.md."
       />
       <div className="grid gap-4 sm:grid-cols-2">
         {SECTIONS.map((section) => (
