@@ -1,12 +1,13 @@
 """The request budget, the handling of provider errors, and what happens to a call then."""
 
+import json
 from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, date, datetime, timedelta
 from typing import Any
 
 import httpx
 import pytest
-from langchain_core.messages import HumanMessage
+from langchain_core.messages import HumanMessage, SystemMessage
 from langchain_core.runnables import RunnableLambda
 from pydantic import SecretStr, ValidationError
 from pymongo.database import Database
@@ -66,7 +67,7 @@ def limits(monkeypatch: pytest.MonkeyPatch) -> Any:
 
 
 def ask(stand_in: StandIn) -> ReplyReading:
-    return ask_model(stand_in, [HumanMessage("x")], ReplyReading, "test")  # type: ignore[arg-type]
+    return ask_model(stand_in, [SystemMessage("s"), HumanMessage("x")], ReplyReading, "test")  # type: ignore[arg-type]
 
 
 def used() -> int:
@@ -226,6 +227,38 @@ def test_the_real_client_cannot_repeat_by_itself(
     assert (client.model_name, client.max_retries) == ("qwen/qwen3.8-27b", 0)
     assert client.temperature < 0.001
     assert "not-a-key" not in repr(client)
+
+
+def test_the_model_sees_the_form_and_must_fill_it_in(
+    monkeypatch: pytest.MonkeyPatch, mongo: Database, limits: Any
+) -> None:
+    """The first real request came back as an empty form, as every field was optional."""
+    limits(llm_provider="groq", llm_model="qwen/qwen3.8-27b", llm_api_key=SecretStr("not-a-key"))
+    model.get_chat_model.cache_clear()
+    client: Any = model.get_chat_model()
+    model.get_chat_model.cache_clear()
+    sent: list[Any] = []
+
+    def respond(request: httpx.Request) -> httpx.Response:
+        sent.append(json.loads(request.content))
+        content = "{}" if len(sent) == 1 else '{"appliance_type": "microwave"}'
+        choice = {"index": 0, "finish_reason": "stop", "message": {"role": "assistant"}}
+        choice["message"]["content"] = content  # type: ignore[index]
+        body = {"id": "1", "object": "chat.completion", "created": 1, "model": "m"}
+        headers = {"x-ratelimit-limit-requests": "100", "x-ratelimit-remaining-requests": "90"}
+        return httpx.Response(200, headers=headers, json=body | {"choices": [choice]})
+
+    client.http_client._transport = httpx.MockTransport(respond)
+    client.http_client._mounts = {}
+    answer = ask(client)
+
+    assert answer.appliance_type == "microwave"
+    assert len(sent) == 2, "An empty form is asked again"
+    assert "the form was empty" in sent[1]["messages"][-1]["content"]
+    schema = sent[0]["response_format"]["json_schema"]["schema"]
+    assert set(schema["required"]) == set(ReplyReading.model_fields)
+    for name in ReplyReading.model_fields:
+        assert f"- {name} (" in sent[0]["messages"][0]["content"]
 
 
 # --- In a call ---

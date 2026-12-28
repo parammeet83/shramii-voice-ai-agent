@@ -14,19 +14,21 @@ import json
 import sys
 import time
 from collections.abc import Callable
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
+import httpx
 from langchain_core.messages import HumanMessage, SystemMessage
 from pydantic import BaseModel, ConfigDict
 from sqlalchemy import select
 
-from app.agents import budget
+from app.agents import budget, reader
 from app.agents import model as models
 from app.agents.budget import BudgetError
 from app.agents.fallback import read_reply as read_by_rules
-from app.agents.model import get_chat_model
+from app.agents.model import configure_tracing, get_chat_model
 from app.agents.reader import read_reply
+from app.agents.types import ReplyReading
 from app.core.config import REPO_ROOT, get_settings
 from app.core.logging import configure_logging
 from app.core.slots import tomorrow
@@ -164,6 +166,7 @@ def main() -> int:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
     configure_logging(get_settings())
+    configure_tracing(get_settings())
     if get_chat_model() is None:
         print("Set LLM_PROVIDER, LLM_MODEL and LLM_API_KEY in .env first")
         return 1
@@ -181,14 +184,50 @@ def main() -> int:
 
 
 def connection() -> list[Json]:
-    """One controlled request, with an invented reply and no customer record."""
-    row = _ask(
-        "Return JSON only. Keys: status, language. Set status to ok.",
-        "The washing machine is noisy.",
-        100,
+    """Exactly one request, never repeated: an invented reply, read with the application's form."""
+    client: Any = get_chat_model()
+    said, day = (
+        "The washing machine is noisy. Please come in the afternoon.",
+        tomorrow(get_settings().tz),
     )
-    row["passed"] = _low(row["answer"], "status") == "ok"
-    print(json.dumps(row, ensure_ascii=False, indent=2))
+    messages = reader._PROMPT.format_messages(
+        reply=said,
+        asked=reader._ASKED["all"],
+        today=f"{day - timedelta(days=1):%A %Y-%m-%d}",
+        tomorrow=f"{day:%A %Y-%m-%d}",
+    )
+    http: Json = {"requests": 0}
+
+    def note(response: httpx.Response) -> None:
+        http["requests"] += 1
+        http["status"] = response.status_code
+        http["limits"] = {k: v for k, v in response.headers.items() if "ratelimit" in k}
+
+    client.http_client.event_hooks["response"].append(note)
+    entry, started = budget.reserve("connection"), time.monotonic()
+    row: Json = {"said": said, "http": http, "answer": {}, "parsed": False}
+    try:
+        result = client.with_structured_output(
+            ReplyReading, method="json_schema", include_raw=True
+        ).invoke(models.describe_form(messages, ReplyReading))
+        raw = result["raw"]
+        budget.record_tokens(entry, models._tokens(raw))
+        row["model"] = raw.response_metadata.get("model_name")
+        row["finish_reason"] = raw.response_metadata.get("finish_reason")
+        row["tokens"] = raw.usage_metadata
+        if result["parsed"] is not None:
+            row["parsed"] = True
+            row["answer"] = result["parsed"].model_dump(mode="json")
+        else:
+            row["error"] = type(result["parsing_error"]).__name__
+            row["raw_answer"] = raw.content
+    except Exception as exc:
+        row["error"] = models._explain(exc)[0]
+        body = getattr(exc, "body", None)
+        row["provider_message"] = body.get("error") if isinstance(body, dict) else None
+    row["seconds"] = round(time.monotonic() - started, 2)
+    row["passed"] = row["parsed"] and row["answer"]["appliance_type"] == "washing_machine"
+    print(json.dumps(row, ensure_ascii=False, indent=2, default=str))
     return [row]
 
 

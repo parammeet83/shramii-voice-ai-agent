@@ -1,0 +1,56 @@
+{
+  "part": "connection",
+  "model": "qwen/qwen3.8-27b",
+  "reasoning_effort": "none",
+  "run_at": "2026-12-28T09:42:13+05:30",
+  "rows": [
+    {
+      "said": "The washing machine is noisy. Please come in the afternoon.",
+      "http": {
+        "requests": 1,
+        "status": 200,
+        "limits": {
+          "x-ratelimit-limit-requests": "100",
+          "x-ratelimit-limit-tokens": "8000",
+          "x-ratelimit-remaining-requests": "99",
+          "x-ratelimit-remaining-tokens": "7459",
+          "x-ratelimit-reset-requests": "14m24s",
+          "x-ratelimit-reset-tokens": "4.057s"
+        }
+      },
+      "answer": {
+        "appliance_type": null,
+        "problem_description": null,
+        "address_landmark": null,
+        "preferred_time_slot": null,
+        "urgency_level": "normal",
+        "language": "en",
+        "confidence": 0.0,
+        "missing_fields": [],
+        "requires_human": false,
+        "intent": null,
+        "cancels_and_rearranges": false,
+        "refuses_service": false,
+        "keeps_booked_time": false,
+        "possible_slots": [],
+        "time_is_vague": false,
+        "preferred_date": null,
+        "safety_risk": false,
+        "new_location": null,
+        "other_request": null,
+        "question": null,
+        "question_in_english": null
+      },
+      "parsed": true,
+      "model": "qwen/qwen3.8-27b",
+      "finish_reason": "stop",
+      "tokens": {
+        "input_tokens": 377,
+        "output_tokens": 3,
+        "total_tokens": 380
+      },
+      "seconds": 0.5,
+      "passed": false
+    }
+  ]
+}

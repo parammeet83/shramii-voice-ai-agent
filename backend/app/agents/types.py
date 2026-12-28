@@ -2,9 +2,9 @@
 
 from datetime import date
 from enum import StrEnum
-from typing import Literal
+from typing import Any, Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 from app.core.enums import ApplianceType, EscalationReason, Priority, SlotCode
 
@@ -54,7 +54,10 @@ class ExtractedDetails(BaseModel):
     )
     language: Language = Language.ENGLISH
     confidence: float = Field(
-        0.0, ge=0, le=1, description="How sure you are that you understood the whole reply"
+        0.0,
+        ge=0,
+        le=1,
+        description="From 0 to 1: how sure you are that you understood the whole reply",
     )
     missing_fields: list[str] = Field(
         default_factory=list, description="Names of the fields above that the reply does not give"
@@ -64,8 +67,17 @@ class ExtractedDetails(BaseModel):
     )
 
 
+def _require_every_field(schema: dict[str, Any]) -> None:
+    schema["required"] = list(schema["properties"])
+    for field in schema["properties"].values():
+        field.pop("default", None)
+
+
 class ReplyReading(ExtractedDetails):
     """Everything one reply says. This is the form the language model fills in."""
+
+    # Without this, every field is optional and the model may answer with an empty form.
+    model_config = ConfigDict(json_schema_extra=_require_every_field)
 
     intent: Intent | None = Field(
         None,
