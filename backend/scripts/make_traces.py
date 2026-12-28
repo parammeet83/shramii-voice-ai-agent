@@ -10,6 +10,7 @@ the check finds a personal detail. --send needs LANGSMITH_TRACING=true and LANGS
 
 import argparse
 import json
+import logging
 import os
 import re
 import sys
@@ -53,6 +54,8 @@ from app.schemas.calls import SimulateCallIn  # noqa: E402
 from app.services.calls import simulate_call  # noqa: E402
 from app.services.scheduling import get_booking  # noqa: E402
 from app.services.seeding import clear_demo_activity, seed  # noqa: E402
+
+READ_ATTEMPTS, READ_WAIT_SECONDS = 10, 3.0
 
 CALLS: dict[str, tuple[str, list[dict[str, str]]]] = {
     "Successful call: visit confirmed": (
@@ -242,33 +245,79 @@ def check_locally(save_to: Path | None) -> bool:
 
 
 def send() -> bool:
-    """Send both traces, read them back from LangSmith, and check them again."""
-    client = masked_client(api_key=_real.langsmith_api_key.get_secret_value())
+    """Upload both traces, then try to read them back. The two results are reported separately,
+    because a Tracing Only key may upload but not read. Returns False if something went wrong."""
+    # Its warnings can contain a part of the key. Everything that matters is printed here instead.
+    logging.getLogger("langsmith").setLevel(logging.CRITICAL)
+    refused: list[Exception] = []
+    client = masked_client(
+        api_url=_real.langsmith_endpoint,
+        api_key=_real.langsmith_api_key.get_secret_value(),
+        tracing_error_callback=refused.append,
+    )
     ids = play(client, _real.langsmith_project)
-    good = True
-    for name, run_id in ids.items():
-        run = _read_back(client, run_id)
-        if run is None:
-            print(f"FAIL  {name}: LangSmith does not have it")
-            good = False
-            continue
-        steps = list(client.list_runs(project_name=_real.langsmith_project, trace_id=run_id))
-        found = leaks(json.dumps([step.model_dump(mode="json") for step in steps], default=str))
-        good = good and bool(steps) and not found
-        print(
-            f"{'FAIL' if found else 'PASS'}  {name}: {len(steps)} steps. Found: {found or 'none'}"
-        )
-        print(f"      {client.get_run_url(run=run)}")
-    return good
+    print(f"Upload to {_real.langsmith_endpoint}, project {_real.langsmith_project}:")
+    if refused or (client.tracing_queue and client.tracing_queue.unfinished_tasks):
+        for problem in sorted({_explain(error) for error in refused}) or ["no answer in time"]:
+            print(f"FAIL  Not uploaded: {problem}")
+        print("      Nothing was read back. Check the region of the account and the key")
+        return False
+    print("PASS  LangSmith accepted both traces")
+    print("Reading them back:")
+    return all([_verify(client, name, run_id) for name, run_id in ids.items()])
 
 
-def _read_back(client: langsmith.Client, run_id: UUID) -> Any:
-    for _ in range(10):
+def _verify(client: langsmith.Client, name: str, run_id: UUID) -> bool:
+    """Read one trace from LangSmith and check it again. A key that may not read is no failure."""
+    problem = ""
+    for attempt in range(READ_ATTEMPTS):
+        if attempt:
+            threading.Event().wait(READ_WAIT_SECONDS)  # LangSmith needs a moment to store a trace
         try:
-            return client.read_run(run_id)
-        except langsmith.utils.LangSmithError:
-            threading.Event().wait(3)  # LangSmith needs a moment to store a trace
+            run = client.read_run(run_id)
+            steps = list(client.list_runs(project_name=_real.langsmith_project, trace_id=run_id))
+            address = client.get_run_url(run=run)
+        except langsmith.utils.LangSmithError as error:
+            problem = _explain(error)
+            if _status(error) in (401, 403):
+                print(f"SKIP  {name}: uploaded, but this key may not read it ({problem})")
+                print(f"      Open the project in LangSmith and check trace {run_id} yourself")
+                return True
+            continue
+        found = leaks(json.dumps([step.model_dump(mode="json") for step in steps], default=str))
+        good = bool(steps) and not found
+        print(f"{'PASS' if good else 'FAIL'}  {name}: {len(steps)} steps. Found: {found or 'none'}")
+        print(f"      {address}")
+        return good
+    print(f"FAIL  {name}: uploaded, but not found afterwards ({problem})")
+    print(f"      Look for trace {run_id} in LangSmith")
+    return False
+
+
+def _response(error: BaseException | None) -> Any:
+    """The answer of the server that caused an error, if there was one."""
+    while error is not None:
+        if (response := getattr(error, "response", None)) is not None:
+            return response
+        error = error.__cause__ or error.__context__
     return None
+
+
+def _status(error: BaseException) -> int | None:
+    return getattr(_response(error), "status_code", None)
+
+
+def _explain(error: BaseException) -> str:
+    """The status and the server's short reason. The whole text could contain a part of the key."""
+    if (status := _status(error)) is None:
+        return type(error).__name__
+    try:
+        reason = _response(error).json()["error"]
+    except (ValueError, KeyError, TypeError):
+        reason = None
+    # Only a short code or a few plain words. An echoed key has digits.
+    known = isinstance(reason, str) and re.fullmatch(r"[A-Za-z_ ]{1,60}", reason)
+    return f"HTTP {status}, {reason}" if known else f"HTTP {status}"
 
 
 def main() -> int:
@@ -289,8 +338,8 @@ def main() -> int:
         if not options.send:
             print("Nothing was sent to LangSmith.")
             return 0
-        os.environ.pop("LANGSMITH_DISABLE_RUN_COMPRESSION", None)
-        print("Sending to LangSmith:")
+        # Compression stays off, as in the check, so that every upload is known to have ended.
+        print("Playing both calls again for LangSmith:")
         return 0 if send() else 1
 
 

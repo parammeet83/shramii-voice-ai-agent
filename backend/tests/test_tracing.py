@@ -8,10 +8,10 @@ import langsmith
 import pytest
 from langsmith.run_trees import get_cached_client
 from langsmith.utils import tracing_is_enabled
-from pydantic import SecretStr
+from pydantic import SecretStr, ValidationError
 
 from app.agents.tracing import HIDDEN, configure_tracing, mask
-from app.core.config import get_settings
+from app.core.config import Settings, get_settings
 from app.graph.workflow import get_workflow
 from tests.helpers import Desk, key, says
 
@@ -77,3 +77,24 @@ def test_off_means_off(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("LANGCHAIN_TRACING_V2", "true")
     configure_tracing(get_settings())
     assert not tracing_is_enabled()
+
+
+def test_the_endpoint_comes_from_the_settings(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("LANGSMITH_ENDPOINT", "https://eu.api.smith.langchain.com/")
+    settings = Settings().model_copy(
+        update={"langsmith_tracing": True, "langsmith_api_key": SecretStr("not-a-real-key")}
+    )
+    monkeypatch.delenv("LANGSMITH_ENDPOINT")
+    configure_tracing(settings)
+    assert get_cached_client().api_url == "https://eu.api.smith.langchain.com"
+
+
+def test_an_empty_endpoint_means_the_default(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("LANGSMITH_ENDPOINT", "")
+    assert Settings().langsmith_endpoint == "https://api.smith.langchain.com"
+
+
+def test_the_key_is_never_sent_without_encryption(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("LANGSMITH_ENDPOINT", "http://api.smith.langchain.com")
+    with pytest.raises(ValidationError, match="must start with https"):
+        Settings()

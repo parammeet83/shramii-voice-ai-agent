@@ -28,6 +28,9 @@ REAL_MODEL = os.environ.get("REAL_MODEL") == "1"
 if not REAL_MODEL:
     os.environ["LLM_PROVIDER"] = os.environ["LLM_API_KEY"] = ""
     os.environ["LLM_REQUESTS_PER_MINUTE"] = "10"
+# Nor do they send traces, even if .env switches tracing on.
+os.environ["LANGSMITH_TRACING"] = "false"
+os.environ["LANGSMITH_API_KEY"] = ""
 os.environ["POSTGRES_DB"] = f"{_base.postgres_db}_test"
 os.environ["MONGODB_DB"] = f"{_base.mongodb_db}_test"
 get_settings.cache_clear()

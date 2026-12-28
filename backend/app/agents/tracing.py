@@ -91,7 +91,10 @@ def configure_tracing(settings: Settings) -> None:
     could switch it on are overruled."""
     os.environ["LANGSMITH_TRACING"] = "true" if settings.langsmith_configured else "false"
     if settings.langsmith_configured:
-        client = masked_client(api_key=settings.langsmith_api_key.get_secret_value())
+        client = masked_client(
+            api_url=settings.langsmith_endpoint,
+            api_key=settings.langsmith_api_key.get_secret_value(),
+        )
         langsmith.configure(client=client, enabled=True, project_name=settings.langsmith_project)
     else:
         langsmith.configure(enabled=False)

@@ -55,6 +55,8 @@ class Settings(BaseSettings):
     langsmith_tracing: bool = False
     langsmith_api_key: SecretStr = SecretStr("")
     langsmith_project: str = "shramii-ai"
+    # Depends on the region of the LangSmith account
+    langsmith_endpoint: str = "https://api.smith.langchain.com"
 
     @field_validator("business_timezone")
     @classmethod
@@ -63,6 +65,15 @@ class Settings(BaseSettings):
             ZoneInfo(value)
         except (KeyError, ValueError) as exc:
             raise ValueError(f"unknown time zone: {value}") from exc
+        return value
+
+    @field_validator("langsmith_endpoint")
+    @classmethod
+    def _endpoint_is_encrypted(cls, value: str) -> str:
+        """The key is sent to this address, so it must use HTTPS. Empty means the default."""
+        value = value.strip().rstrip("/") or "https://api.smith.langchain.com"
+        if not value.startswith("https://"):
+            raise ValueError("LANGSMITH_ENDPOINT must start with https://")
         return value
 
     @model_validator(mode="after")
