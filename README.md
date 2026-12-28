@@ -174,7 +174,8 @@ the old one.
 ## Documentation
 
 - [Demo guide](docs/DEMO_GUIDE.md): nine scenarios with expected results
-- [Test report](docs/TEST_REPORT.md) and [known limitations](docs/KNOWN_LIMITATIONS.md)
+- [Test report](docs/TEST_REPORT.md), [known limitations](docs/KNOWN_LIMITATIONS.md) and
+  [Phase 5 verification](docs/PHASE_5_VERIFICATION.md)
 - [Agents](docs/AGENTS.md): the graph, routing rules, language model and API
 - [Executive review](docs/EXECUTIVE_REVIEW.md): what happens when a customer asks for something else
 - [Architecture](docs/ARCHITECTURE.md)

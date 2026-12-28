@@ -16,7 +16,7 @@ test plays all of them in this order (`backend/tests/test_demo_guide.py`).
 | Result | The same every time, as described here | The wording can differ. Not tried with these exact sentences |
 
 With Qwen and a used-up budget, a typed reply goes to a person, so scenarios 1 and 4 would not be
-confirmed. The AI Calling page shows which mode is active and how many requests were used.
+confirmed. The AI Calling page shows which mode is active and, with Qwen, how many requests are left.
 
 **2. Restart with fresh demo data.** Close the backend window first, because `.env` is read only at the start.
 `-ResetDemo` deletes the calls and cases of the demo customers and puts their visits on the new tomorrow.
