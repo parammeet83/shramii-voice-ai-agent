@@ -1,17 +1,18 @@
 # Final submission checklist
 
-28 December 2026. Branch `phase-3`, not pushed anywhere.
+28 December 2026. Branch `phase-3`, published in the private repository
+<https://github.com/parammeet83/shramii-voice-ai-agent>.
 
 ## Can the assignment now be submitted as fully complete?
 
 **YES.** Every required item exists, some with the limitations listed below. One step is left for the owner: the reviewer
-needs a way to reach the repository, because it is only on this computer.
+has no access yet, because the repository is private and an invitation has not been sent.
 
 ## Each requirement
 
 | Requirement | Status | Where, and what to know |
 | --- | --- | --- |
-| Repository | COMPLETE WITH LIMITATIONS | Clean and committed. No remote is set up |
+| Repository | COMPLETE WITH LIMITATIONS | [parammeet83/shramii-voice-ai-agent](https://github.com/parammeet83/shramii-voice-ai-agent), private, branch `phase-3`. Commit `5c914a9c98d0c8024697e39d67def44589e31813` was compared with GitHub: all commits and files matched. The reviewer has not been invited yet |
 | README and setup | COMPLETE | [README](../README.md). Setup was followed on a fresh copy on 28 December |
 | Three-minute demo video | COMPLETE WITH LIMITATIONS | [Video](../submission/Shramii_AI_Demo.mp4), 2:58. Real application, computer voice, one saved Qwen answer replayed. [Script](DEMO_VIDEO_SCRIPT.md) |
 | LangSmith trace of a successful run | COMPLETE | [Successful call: visit confirmed](https://aws.smith.langchain.com/public/4f11bc66-3d9f-4eaf-a732-0b4c600a1828/r/fb9c8eef-0310-4f50-a322-b4ee15f1e20b?start_time=2026-12-28T14%3A19%3A19.626659Z) |
@@ -54,8 +55,8 @@ The package was built on `82d0f67`.
 
 ## What the owner has to do
 
-1. **Required: hand over the repository**, for example as a private GitHub repository that the reviewer may open, or as a
-   ZIP made with `git archive -o shramii.zip HEAD`. Do not zip the folder itself, because it contains `.env`.
+1. **Required: give the reviewer access.** Invite them under
+   [Settings, Collaborators](https://github.com/parammeet83/shramii-voice-ai-agent/settings/access), or send a ZIP made with `git archive -o shramii.zip HEAD`. Do not zip the folder itself, because it contains `.env`.
 2. **Check how long the trace links stay available.** LangSmith deletes traces after a retention period that depends on the
    account. Look it up there, and keep a screenshot of both traces.
 3. **Watch the video.** Replace it with your own recording if you prefer your own voice.
